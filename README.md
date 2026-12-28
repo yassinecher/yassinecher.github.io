@@ -8,7 +8,7 @@ My portfolio. Each project has a case study, and nearly every one has a drawing 
 
 - **A tree of the projects**, in five branches, on large cards. A project opens the same way: its chapters are cards.
 - **A page for each project** under `/projects/<slug>`: a summary to read in two minutes, then the decisions, the problems and their solutions, with links to the files that prove them.
-- **A drawing for each architecture**, as a plan, as a 3D model and as a list. Every part is an object of its own: a safe for the accounts, a bell for the notifications. Choose one to see who it talks to, or follow a request step by step.
+- **A drawing for each architecture**, as a plan, as a 3D model and as a list. On a phone it is one column that opens in place. Every part is an object of its own: a safe for the accounts, a bell for the notifications. Choose one to see who it talks to, or follow a request step by step.
 - **A home page with a 3D room**, where I type, drink coffee and answer when I am called. The room comes from [My Room in 3D](https://github.com/brunosimon/my-room-in-3d) by Bruno Simon.
 - **Daylight and evening**: the site follows the hour in Tunis, or the switch in the menu.
 

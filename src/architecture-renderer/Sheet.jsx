@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Segmented } from "../design-system/Segmented.jsx";
 import { useMedia } from "../lib/useMedia.js";
+import { Column } from "./Column.jsx";
 import { Key } from "./Key.jsx";
 import { PartsList } from "./PartsList.jsx";
 import { Plan } from "./Plan.jsx";
@@ -8,7 +9,7 @@ import { Strip } from "./Strip.jsx";
 import { calm } from "./useViewer.js";
 
 // The drawing of a project and everything to read it with. Plan, model and list are three views of
-// the same data and share one selection.
+// the same data and share one selection. A phone has one column instead (Column.jsx).
 
 const Model = lazy(() => import("./Model.jsx").then((m) => ({ default: m.Model })));
 
@@ -39,8 +40,22 @@ const canDraw3D = (fast) => {
   }
 };
 
+/** A phone, upright or on its side. The same as in column.css. */
+const PHONE = "screen and (max-width: 47.9375rem), screen and (max-width: 64rem) and (max-height: 32rem)";
+
 export const Sheet = ({ viewer, project, loadSolids }) => {
-  const { architecture, index, setView, flow, follow, pick, pickMine, clear, lit, sheetRef } = viewer;
+  // The build does not know who will read: it writes both, and column.css shows one of them
+  const phone = useMedia(PHONE, null);
+  return (
+    <section ref={viewer.sheetRef} id="drawing" aria-label="The architecture" className="sheet">
+      {phone !== false && <Column viewer={viewer} project={project} />}
+      {phone !== true && <Board viewer={viewer} project={project} loadSolids={loadSolids} />}
+    </section>
+  );
+};
+
+const Board = ({ viewer, project, loadSolids }) => {
+  const { architecture, index, setView, flow, follow, pick, pickMine, clear, lit } = viewer;
   // (until the application runs, the choice is there on wide screens only: sheet.css)
   const [webgl, setWebgl] = useState(true);
   useEffect(() => setWebgl(canDraw3D(false)), []);
@@ -95,7 +110,7 @@ export const Sheet = ({ viewer, project, loadSolids }) => {
     setView(id);
   };
   return (
-    <section ref={sheetRef} id="drawing" aria-label="The architecture" className="sheet">
+    <div className="board">
       <div className="sheet-wide">
         <div className="sheet-tools">
           <Segmented label="How to look at it" options={views} value={view} onChange={choose} />
@@ -130,6 +145,6 @@ export const Sheet = ({ viewer, project, loadSolids }) => {
           <Strip viewer={viewer} sources={project.sources} />
         </div>
       </div>
-    </section>
+    </div>
   );
 };

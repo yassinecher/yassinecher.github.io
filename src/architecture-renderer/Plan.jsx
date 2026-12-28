@@ -13,7 +13,7 @@ import { isLanguage } from "../data/technologies.js";
 const NAME = 13.5; // sizes as in sheet.css
 const MADE = 12;
 /** What a part says about itself when the code does not say it. */
-const NOTES = { planned: "installed, not used", unknown: "not seen in the code", stated: "from my CV" };
+export const NOTES = { planned: "installed, not used", unknown: "not seen in the code", stated: "from my CV" };
 
 const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo }) => {
   const { box } = part;
@@ -49,6 +49,7 @@ const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo
       aria-label={label}
       aria-pressed={state === "on"}
       tabIndex={tabIndex}
+      onMouseDown={(e) => e.preventDefault()} // chosen by hand, it needs no ring: that is for the keyboard
       onClick={() => onPick(part.id)}
       onFocus={() => onFocus(part.id)}
       onKeyDown={(e) => {
@@ -61,7 +62,8 @@ const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo
       <rect className="ring" x="-7" y="-14" width={box.w + 14} height={box.h + 21} rx="9" />
       <rect className="shape" width={box.w} height={box.h} rx="6" />
       {!hollow && <path className="tile" fill={object.tile} d={card(tile.x, tile.y, tile.w, tile.h, box.tall ? [0, 0, 6, 6] : [0, 6, 6, 0])} />}
-      <g className={hollow ? "object hollow" : "object"} transform={`translate(${place.x} ${place.y}) scale(${place.k})`} dangerouslySetInnerHTML={{ __html: object.markup }} />
+      {/* (named, so that the column of a phone can show the same one: PartObject.jsx) */}
+      <g transform={`translate(${place.x} ${place.y}) scale(${place.k})`} dangerouslySetInnerHTML={{ __html: `<g id="object-${part.id}" class="${hollow ? "object hollow" : "object"}">${object.markup}</g>` }} />
       {box.terminal ? <path className="tag" d={card(0, 0, 23, box.h, [6, 0, 0, 6])} /> : <rect className="tag" x="8" y="-8" width="22" height="16" rx="3" />}
       <text className="tag-number" x={box.terminal ? 11.5 : 19} y={box.terminal ? box.h / 2 + 4 : 4}>{part.n}</text>{" "}
       {names.map((line, i) => [<text key={i} className="name" x={left} y={top + i * 15} style={fitting(line, NAME)}>{line}</text>, " "])}
@@ -120,7 +122,7 @@ const nextPart = (parts, from, key) => {
   return best?.p ?? null;
 };
 
-export const Plan = ({ viewer, title }) => {
+export const Plan = ({ viewer, title, hint = "Slide the drawing sideways to see all of it." }) => {
   const { drawing, index, lit, shows, flow, step, pick, pickPart, pickLine, clear, setAt, sheetRef, coming } = viewer;
   const [stop, setStop] = useState(index.parts[0].id);
   const refs = useRef({});
@@ -145,7 +147,9 @@ export const Plan = ({ viewer, title }) => {
     const box = scroller.current;
     if (!one || box.closest("[data-covered]")) return; // (the model has its own camera)
     const uncover = () => {
-      const end = Math.min(window.innerHeight, sheetRef.current.querySelector(".strip").getBoundingClientRect().top) - 12;
+      const strip = sheetRef.current.querySelector(".strip"); // (a phone has none: Column.jsx)
+      if (!strip) return;
+      const end = Math.min(window.innerHeight, strip.getBoundingClientRect().top) - 12;
       const { top, height } = refs.current[one].getBoundingClientRect();
       const hidden = top + Math.min(height, 110) - end; // of a tall part, only its name
       if (top < 0) window.scrollBy({ top: top - 12, behavior: behavior() });
@@ -174,7 +178,7 @@ export const Plan = ({ viewer, title }) => {
 
   return (
     <>
-      <p className="plan-hint">Slide the drawing sideways to see all of it.</p>
+      <p className="plan-hint">{hint}</p>
       <div ref={scroller} className="plan-scroll" tabIndex={-1}>
         <svg
           className="plan"

@@ -14,7 +14,7 @@ import { useCase } from "./CaseContext";
 const usePart = (id) => {
   const { viewer } = useCase();
   const part = viewer.index?.part(id);
-  return part && { ...part, open: () => { viewer.pickPart(id); viewer.show(); } };
+  return part && { ...part, open: () => { viewer.open(id); viewer.show(); } };
 };
 
 /** A part named in a sentence, with its number. Choosing it opens it on the drawing. */

@@ -5,6 +5,7 @@
 @import "./design-system/base.css";
 @import "./design-system/components.css";
 @import "./architecture-renderer/sheet.css";
+@import "./architecture-renderer/column.css";
 @import "./components/site/site.css";
 @import "./pages/pages.css";
 @import "./pages/tree.css";

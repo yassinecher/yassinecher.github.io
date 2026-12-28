@@ -24,6 +24,7 @@ export function useViewer(architecture, drawing, { technology: firstTechnology =
   const [at, setAt] = useState(null); // the part the keyboard is on
   const [muted, setMuted] = useState(() => new Set()); // kinds of line switched off in the key
   const sheetRef = useRef(null);
+  const [asked, setAsked] = useState(0); // how many times the text has asked to see something
   const coming = useRef(false); // the sheet is on its way into view
 
   const flow = following ? index.flows.find((f) => f.id === following.id) : null;
@@ -34,6 +35,13 @@ export function useViewer(architecture, drawing, { technology: firstTechnology =
     setPlaying(false);
     setTechnologyState(null);
     setPickState((now) => (id && !(now?.kind === "part" && now.id === id) ? { kind: "part", id } : null));
+  }, []);
+  /** The same, for a link: asked twice, it stays open. */
+  const open = useCallback((id) => {
+    setFollowing(null);
+    setPlaying(false);
+    setTechnologyState(null);
+    setPickState({ kind: "part", id });
   }, []);
   const pickLine = useCallback((id) => {
     setFollowing(null);
@@ -104,12 +112,13 @@ export function useViewer(architecture, drawing, { technology: firstTechnology =
   /** Brings the sheet into view, for links that come from the text. */
   const show = useCallback(() => {
     coming.current = true;
+    setAsked((times) => times + 1);
     window.addEventListener("scrollend", () => (coming.current = false), { once: true });
     sheetRef.current?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
   }, []);
 
   return {
-    architecture, drawing, index, view, setView, pick, pickPart, pickLine, pickMine, technology, setTechnology,
+    architecture, drawing, index, view, setView, pick, pickPart, open, asked, pickLine, pickMine, technology, setTechnology,
     flow, step, follow, goTo, playing, play, pause, clear, lit, shows, toggleType, sheetRef, show, coming, at, setAt,
   };
 }

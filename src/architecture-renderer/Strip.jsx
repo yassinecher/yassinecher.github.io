@@ -56,9 +56,25 @@ const SIZES = {
 /** "159 REST endpoints", or "14 routes" where the project calls them so. */
 const sizeOf = (key, value, height) => `${value.toLocaleString("en-US")} ${value > 1 && height?.of === key ? height.label : SIZES[key][value > 1 ? 1 : 0]}`;
 
+/** What a part is made of, and where that was read. */
+export const MadeWith = ({ part, viewer, sources }) => {
+  const sizes = Object.entries(part.size ?? {}).filter(([key, value]) => value && key in SIZES);
+  return (
+    <div>
+      <h3 className="strip-title">Made with</h3>
+      <p>{part.technologies.length ? part.technologies.map(withVersion).join(", ") : "Not known. It belongs to another company."}</p>
+      {part.holds?.length > 0 && <p className="strip-quiet">Holds {part.holds.join(", ")}.</p>}
+      {sizes.length > 0 && <p className="strip-quiet">{sizes.map(([key, value]) => sizeOf(key, value, viewer.architecture.height)).join(", ")}, counted in the code.</p>}
+      {part.by && <p className="strip-quiet">{madeBy(part)}.</p>}
+      <h3 className="strip-title strip-gap">Proof</h3>
+      <p><Evidence status={part.status} /></p>
+      <SourceList references={part.evidence ?? []} sources={sources} />
+    </div>
+  );
+};
+
 const PartStrip = ({ part, viewer, sources }) => {
   const { index } = viewer;
-  const sizes = Object.entries(part.size ?? {}).filter(([key, value]) => value && key in SIZES);
   return (
     <div className="strip-grid">
       <div>
@@ -80,16 +96,7 @@ const PartStrip = ({ part, viewer, sources }) => {
       </div>
       <Talks title="Receives from" empty={part.kind === "web" || part.kind === "mobile" ? "The person using it." : "Nothing in this drawing."} lines={index.into(part.id)} end="from" viewer={viewer} />
       <Talks title="Sends to" empty="Nothing. It answers whoever asks." lines={index.outOf(part.id)} end="to" viewer={viewer} />
-      <div>
-        <h3 className="strip-title">Made with</h3>
-        <p>{part.technologies.length ? part.technologies.map(withVersion).join(", ") : "Not known. It belongs to another company."}</p>
-        {part.holds?.length > 0 && <p className="strip-quiet">Holds {part.holds.join(", ")}.</p>}
-        {sizes.length > 0 && <p className="strip-quiet">{sizes.map(([key, value]) => sizeOf(key, value, viewer.architecture.height)).join(", ")}, counted in the code.</p>}
-        {part.by && <p className="strip-quiet">{madeBy(part)}.</p>}
-        <h3 className="strip-title strip-gap">Proof</h3>
-        <p><Evidence status={part.status} /></p>
-        <SourceList references={part.evidence ?? []} sources={sources} />
-      </div>
+      <MadeWith part={part} viewer={viewer} sources={sources} />
     </div>
   );
 };
@@ -258,7 +265,8 @@ const Start = ({ viewer }) => {
 export const Strip = ({ viewer, sources }) => {
   const { flow, pick, technology, index, clear } = viewer;
   return (
-    <div onKeyDown={(e) => e.key === "Escape" && clear()}>
+    <div className="strip-inside" onKeyDown={(e) => e.key === "Escape" && clear()}>
+      {(pick?.kind === "part" || pick?.kind === "line") && !flow && <button type="button" className="link strip-close" onClick={clear}>Close</button>}
       {flow ? (
         <FlowStrip viewer={viewer} />
       ) : pick?.kind === "part" ? (
