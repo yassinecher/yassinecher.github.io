@@ -1,0 +1,728 @@
+{
+  "summary": "There is no server. The drawings, the texts and the pages are made once, when the site is built. Every page asks the same small file for its projects.",
+  "height": {
+    "of": "lines",
+    "label": "lines of code"
+  },
+  "zones": [
+    {
+      "id": "files",
+      "label": "Written once"
+    },
+    {
+      "id": "build",
+      "label": "When the site is built"
+    },
+    {
+      "id": "pages",
+      "label": "Pages"
+    },
+    {
+      "id": "views",
+      "label": "What the pages show"
+    },
+    {
+      "id": "outside",
+      "label": "Run by others"
+    }
+  ],
+  "components": [
+    {
+      "id": "projects",
+      "name": "src/projects",
+      "kind": "file",
+      "zone": "files",
+      "at": [
+        0,
+        1
+      ],
+      "tech": [
+        "mdx"
+      ],
+      "does": "One folder for each project: its facts, its architecture, its colour, the problems, the decisions and the text.",
+      "why": "Everything else on the site is made from it, so a fact is written once.",
+      "holds": [
+        "project.json",
+        "architecture.json",
+        "look.json",
+        "challenges.json",
+        "decisions.json",
+        "documentation.mdx"
+      ],
+      "status": "verified",
+      "evidence": [
+        "code:src/projects"
+      ]
+    },
+    {
+      "id": "objects",
+      "name": "objects",
+      "kind": "file",
+      "zone": "files",
+      "at": [
+        0,
+        2
+      ],
+      "does": "More than a hundred objects for the parts of the drawings, each in a file of its own: a safe, a bell, a cash register, a rocket.",
+      "why": "A part can be told from the others before its name is read.",
+      "status": "verified",
+      "evidence": [
+        "code:src/architecture-renderer/objects"
+      ]
+    },
+    {
+      "id": "check",
+      "name": "check-projects.mjs",
+      "kind": "job",
+      "zone": "build",
+      "at": [
+        1,
+        0
+      ],
+      "tech": [
+        "node"
+      ],
+      "does": "Reads every project and stops the build when two files disagree.",
+      "why": "A wrong name or a request that jumps is found before anybody sees it.",
+      "size": {
+        "lines": 249
+      },
+      "status": "verified",
+      "evidence": [
+        "code:scripts/check-projects.mjs"
+      ]
+    },
+    {
+      "id": "drawings",
+      "name": "drawings.js",
+      "kind": "job",
+      "zone": "build",
+      "at": [
+        1,
+        1
+      ],
+      "tech": [
+        "vite@7"
+      ],
+      "does": "Places the parts, finds a way for each line, and draws the object of each part.",
+      "why": "It takes a second or two for each project, so no visitor has to wait for it.",
+      "size": {
+        "lines": 767
+      },
+      "status": "verified",
+      "evidence": [
+        "code:vite-plugins/drawings.js",
+        "code:src/architecture-renderer/layout.js",
+        "code:src/architecture-renderer/miniature.js",
+        "code:src/architecture-renderer/card.js"
+      ]
+    },
+    {
+      "id": "casestudy",
+      "name": "case-study.js",
+      "kind": "job",
+      "zone": "build",
+      "at": [
+        1,
+        2
+      ],
+      "tech": [
+        "vite@7",
+        "mdx"
+      ],
+      "does": "Turns the text of a project into page components, and makes its menu.",
+      "size": {
+        "lines": 80
+      },
+      "status": "verified",
+      "evidence": [
+        "code:vite-plugins/case-study.js"
+      ]
+    },
+    {
+      "id": "written",
+      "name": "pages.js",
+      "kind": "job",
+      "zone": "build",
+      "at": [
+        1,
+        3
+      ],
+      "tech": [
+        "vite@7",
+        "react@18"
+      ],
+      "does": "Runs the application once for each address and writes the page into its file, with its text, its styles and its drawing.",
+      "why": "GitHub Pages only serves files. This way a page can be read before any code has arrived, and a search engine can find it.",
+      "size": {
+        "lines": 188
+      },
+      "status": "verified",
+      "evidence": [
+        "code:vite-plugins/pages.js",
+        "code:src/prerender.jsx",
+        "code:src/main.jsx"
+      ]
+    },
+    {
+      "id": "index",
+      "name": "projects/index.js",
+      "kind": "module",
+      "zone": "pages",
+      "at": [
+        2,
+        1
+      ],
+      "tech": [
+        "vite@7"
+      ],
+      "does": "The only door to the projects. The list comes at once, the rest of a project when its page is opened.",
+      "size": {
+        "lines": 65
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/projects/index.js"
+      ]
+    },
+    {
+      "id": "register",
+      "name": "ProjectsIndex",
+      "kind": "web",
+      "zone": "pages",
+      "at": [
+        3,
+        0
+      ],
+      "tech": [
+        "react@18"
+      ],
+      "does": "The projects as a tree: five branches of large cards. A technology can be chosen, and its parts are then marked on the small drawings.",
+      "size": {
+        "lines": 200
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/pages/ProjectsIndex.jsx",
+        "code:src/projects/tree.js"
+      ]
+    },
+    {
+      "id": "detail",
+      "name": "ProjectDetail",
+      "kind": "web",
+      "zone": "pages",
+      "at": [
+        3,
+        1
+      ],
+      "tech": [
+        "react@18",
+        "tailwind@4"
+      ],
+      "does": "The page of one project: the drawing, a summary for two minutes, then the whole story in chapters.",
+      "size": {
+        "lines": 894
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/pages/ProjectDetail.jsx",
+        "code:src/components/project/blocks.jsx",
+        "code:src/components/project/Chapters.jsx",
+        "code:src/components/project/SectionNav.jsx"
+      ]
+    },
+    {
+      "id": "home",
+      "name": "Home",
+      "kind": "web",
+      "zone": "pages",
+      "at": [
+        3,
+        3
+      ],
+      "tech": [
+        "react@18",
+        "lenis",
+        "jotai"
+      ],
+      "does": "My introduction, over the room. It knows which section is on screen and what the visitor is doing.",
+      "size": {
+        "lines": 746
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/pages/Home.jsx"
+      ]
+    },
+    {
+      "id": "renderer",
+      "name": "architecture-renderer",
+      "kind": "module",
+      "zone": "views",
+      "at": [
+        4,
+        0.5
+      ],
+      "tech": [
+        "react@18",
+        "r3f@8",
+        "threejs"
+      ],
+      "does": "Shows one drawing in three ways: a plan, a 3D model and a list. Also the small drawings on the cards.",
+      "why": "The three can never say different things: they read the same numbers.",
+      "size": {
+        "lines": 1793
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/architecture-renderer/Sheet.jsx",
+        "code:src/architecture-renderer/Plan.jsx",
+        "code:src/architecture-renderer/Model.jsx",
+        "code:src/architecture-renderer/PartsList.jsx",
+        "code:src/architecture-renderer/PartObject.jsx",
+        "code:src/architecture-renderer/Strip.jsx",
+        "code:src/architecture-renderer/Thumbnail.jsx",
+        "code:src/architecture-renderer/Key.jsx",
+        "code:src/architecture-renderer/useViewer.js",
+        "code:src/architecture-renderer/graph.js",
+        "code:src/architecture-renderer/solid.js",
+        "code:src/architecture-renderer/print.js",
+        "code:src/architecture-renderer/labels.js",
+        "code:src/architecture-renderer/shapes.js"
+      ]
+    },
+    {
+      "id": "room",
+      "name": "Scene, Room",
+      "kind": "module",
+      "zone": "views",
+      "at": [
+        4,
+        2.5
+      ],
+      "tech": [
+        "r3f@8",
+        "threejs"
+      ],
+      "does": "The room, its light and the camera, which moves from section to section.",
+      "size": {
+        "lines": 1126
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/scene/HomeRoom.jsx",
+        "code:src/scene/Scene.jsx",
+        "code:src/scene/Room.jsx",
+        "code:src/scene/bakedMaterial.js",
+        "code:src/scene/surface.js",
+        "code:src/scene/pictures.js",
+        "code:src/scene/files.js",
+        "code:src/scene/mug.js"
+      ]
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "kind": "module",
+      "zone": "views",
+      "at": [
+        5,
+        2
+      ],
+      "tech": [
+        "r3f@8",
+        "threejs"
+      ],
+      "does": "Types, drinks coffee, turns to the visitor and reads the message being written.",
+      "why": "His arms are worked out for every frame, so the hands really reach the keys and the mug.",
+      "size": {
+        "lines": 1369
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/components/Avatar.jsx",
+        "code:src/scene/avatarLook.js",
+        "code:src/lib/faceShapes.js"
+      ]
+    },
+    {
+      "id": "screens",
+      "name": "screens.js",
+      "kind": "module",
+      "zone": "views",
+      "at": [
+        5,
+        3
+      ],
+      "tech": [
+        "threejs"
+      ],
+      "does": "What the monitor, the laptop and the television show, painted on canvases.",
+      "size": {
+        "lines": 1091
+      },
+      "status": "verified",
+      "evidence": [
+        "code:src/scene/screens.js",
+        "code:src/scene/tvFilm.js"
+      ]
+    },
+    {
+      "id": "formspree",
+      "name": "Formspree",
+      "kind": "external",
+      "zone": "outside",
+      "at": [
+        4,
+        3.6
+      ],
+      "does": "Receives the contact form and forwards it to my mailbox.",
+      "why": "There is no server of mine to send an e-mail.",
+      "status": "verified",
+      "evidence": [
+        "code:src/pages/Home.jsx"
+      ],
+      "outside": true
+    }
+  ],
+  "connections": [
+    {
+      "id": "projects-check",
+      "from": "projects",
+      "to": "check",
+      "type": "file",
+      "label": "Every file"
+    },
+    {
+      "id": "projects-drawings",
+      "from": "projects",
+      "to": "drawings",
+      "type": "file",
+      "label": "Parts, lines and objects",
+      "main": true
+    },
+    {
+      "id": "objects-drawings",
+      "from": "objects",
+      "to": "drawings",
+      "type": "file",
+      "label": "Their shapes"
+    },
+    {
+      "id": "projects-casestudy",
+      "from": "projects",
+      "to": "casestudy",
+      "type": "file",
+      "label": "documentation.mdx",
+      "main": true
+    },
+    {
+      "id": "projects-written",
+      "from": "projects",
+      "to": "written",
+      "type": "file",
+      "label": "Titles and lights"
+    },
+    {
+      "id": "drawings-index",
+      "from": "drawings",
+      "to": "index",
+      "type": "file",
+      "label": "Boxes, lines and objects, as numbers",
+      "main": true
+    },
+    {
+      "id": "casestudy-index",
+      "from": "casestudy",
+      "to": "index",
+      "type": "file",
+      "label": "The text, as components",
+      "main": true
+    },
+    {
+      "id": "register-index",
+      "from": "register",
+      "to": "index",
+      "type": "call",
+      "label": "All the projects",
+      "main": true
+    },
+    {
+      "id": "detail-index",
+      "from": "detail",
+      "to": "index",
+      "type": "call",
+      "label": "One project",
+      "main": true
+    },
+    {
+      "id": "home-index",
+      "from": "home",
+      "to": "index",
+      "type": "call",
+      "label": "The chosen ones",
+      "main": true
+    },
+    {
+      "id": "written-register",
+      "from": "written",
+      "to": "register",
+      "type": "call",
+      "label": "Its text"
+    },
+    {
+      "id": "written-detail",
+      "from": "written",
+      "to": "detail",
+      "type": "call",
+      "label": "Its text"
+    },
+    {
+      "id": "written-home",
+      "from": "written",
+      "to": "home",
+      "type": "call",
+      "label": "Its text"
+    },
+    {
+      "id": "register-renderer",
+      "from": "register",
+      "to": "renderer",
+      "type": "call",
+      "label": "Small drawings"
+    },
+    {
+      "id": "detail-renderer",
+      "from": "detail",
+      "to": "renderer",
+      "type": "call",
+      "label": "The drawing",
+      "main": true
+    },
+    {
+      "id": "home-room",
+      "from": "home",
+      "to": "room",
+      "type": "call",
+      "label": "Section, project, message",
+      "main": true
+    },
+    {
+      "id": "room-avatar",
+      "from": "room",
+      "to": "avatar",
+      "type": "call",
+      "label": "Where to look, what to do",
+      "main": true
+    },
+    {
+      "id": "room-screens",
+      "from": "room",
+      "to": "screens",
+      "type": "call",
+      "label": "What to show",
+      "main": true
+    },
+    {
+      "id": "home-formspree",
+      "from": "home",
+      "to": "formspree",
+      "type": "http",
+      "label": "The message",
+      "main": true
+    }
+  ],
+  "flows": [
+    {
+      "id": "build",
+      "title": "A fact becomes a drawing",
+      "steps": [
+        {
+          "who": "I",
+          "via": [
+            "projects-check"
+          ],
+          "text": "I change a fact about a project. The check reads every file. An unknown part, or a proof that points nowhere, stops the build."
+        },
+        {
+          "who": "When all agree",
+          "via": [
+            "projects-drawings"
+          ],
+          "text": "Each part is placed. Each line looks for its way on a grid, where a bend or a crossing has a price."
+        },
+        {
+          "via": [
+            "drawings-index"
+          ],
+          "text": "What comes out is a list of numbers. The browser has no way left to look for."
+        }
+      ]
+    },
+    {
+      "id": "written",
+      "title": "A page is there before the application",
+      "steps": [
+        {
+          "who": "The build",
+          "via": [
+            "projects-written"
+          ],
+          "text": "The name, the description and the light of each page go into the head of its file."
+        },
+        {
+          "via": [
+            "written-detail"
+          ],
+          "text": "The application runs once without a browser. The page of the project gives its text and its drawing, and they go into the file."
+        },
+        {
+          "who": "Visitor",
+          "at": "detail",
+          "text": "The file arrives with the text in it. It can be read before any code has come."
+        },
+        {
+          "via": [
+            "detail-index"
+          ],
+          "text": "The application arrives and asks for the same project."
+        },
+        {
+          "via": [
+            "detail-index"
+          ],
+          "back": true,
+          "text": "It takes the page over as it is, without drawing it again."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Somebody opens a project",
+      "steps": [
+        {
+          "who": "Visitor",
+          "via": [
+            "detail-index"
+          ],
+          "text": "The page asks for one project."
+        },
+        {
+          "via": [
+            "detail-index"
+          ],
+          "back": true,
+          "text": "Its facts, its drawing and its text arrive. Of the others, only what is on their cards."
+        },
+        {
+          "via": [
+            "detail-renderer"
+          ],
+          "text": "The same numbers make the plan, the list and the 3D model. The 3D engine only comes when the model is about to be shown."
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Somebody writes to me",
+      "steps": [
+        {
+          "who": "Visitor",
+          "via": [
+            "home-room",
+            "room-avatar"
+          ],
+          "text": "They reach the contact section. He looks up: the head first, then the body, then the chair."
+        },
+        {
+          "who": "While they type",
+          "via": [
+            "home-room",
+            "room-screens"
+          ],
+          "text": "The message is also written on his monitor, as an e-mail, and he reads it."
+        },
+        {
+          "who": "Visitor",
+          "via": [
+            "home-formspree"
+          ],
+          "text": "They send it. Formspree forwards it to my mailbox."
+        },
+        {
+          "via": [
+            "home-formspree"
+          ],
+          "back": true,
+          "text": "The page says that it is sent, and so does the monitor."
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "title": "He is called while he drinks",
+      "steps": [
+        {
+          "who": "Visitor",
+          "via": [
+            "home-room",
+            "room-avatar"
+          ],
+          "text": "They click him while he has the mug in his hand."
+        },
+        {
+          "at": "avatar",
+          "text": "The movement jumps to the moment where he puts the mug down, at the height where his arm is now."
+        },
+        {
+          "at": "avatar",
+          "text": "The mug is on the desk. Now he turns, head first."
+        }
+      ]
+    }
+  ],
+  "delivery": [
+    {
+      "name": "Push on main",
+      "tech": [
+        "github-actions"
+      ],
+      "does": "GitHub Actions takes the code and installs the packages.",
+      "evidence": [
+        "code:.github/workflows/deploy.yml"
+      ]
+    },
+    {
+      "name": "Check",
+      "tech": [
+        "node"
+      ],
+      "does": "Every project is read. One disagreement stops everything here.",
+      "evidence": [
+        "code:scripts/check-projects.mjs"
+      ]
+    },
+    {
+      "name": "Build",
+      "tech": [
+        "vite@7"
+      ],
+      "does": "The drawings are made, the texts become components, and each page is written into a file of its own, with its text.",
+      "evidence": [
+        "code:vite.config.js",
+        "code:vite-plugins/pages.js"
+      ]
+    },
+    {
+      "name": "GitHub Pages",
+      "tech": [
+        "github-pages"
+      ],
+      "does": "Serves the files. There is no server to look after.",
+      "evidence": [
+        "code:.github/workflows/deploy.yml"
+      ]
+    }
+  ]
+}

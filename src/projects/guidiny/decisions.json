@@ -1,0 +1,22 @@
+{
+  "decisions": [
+    {
+      "id": "server-pages",
+      "title": "Pages prepared by the server",
+      "status": "inferred",
+      "context": "Four students, one term, a course about Symfony.",
+      "decision": "Twig pages, with JavaScript only where a page needs it: the map, the upload, the chat.",
+      "consequences": "Little code in the browser. Each action loads a page.",
+      "evidence": ["code:templates/base.html.twig"]
+    },
+    {
+      "id": "one-upload",
+      "title": "One upload for every form",
+      "status": "verified",
+      "context": "Every subject needs pictures.",
+      "decision": "A small address that receives a picture and returns where it is. The forms only keep that text.",
+      "consequences": "Each student could add pictures with a few lines. Pictures of a form that was never sent stay on the disk.",
+      "evidence": ["code:src/Controller/ImageUploadApi.php"]
+    }
+  ]
+}

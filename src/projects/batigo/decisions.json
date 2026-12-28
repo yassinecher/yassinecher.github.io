@@ -1,0 +1,22 @@
+{
+  "decisions": [
+    {
+      "id": "one-application",
+      "title": "One application, not microservices",
+      "status": "inferred",
+      "context": "Six people, one term, one server to start on each computer.",
+      "decision": "One Spring Boot application with folders for controllers, services, entities and repositories.",
+      "consequences": "Simple to start and to join. Each subject is less separate than it looks on the drawing.",
+      "evidence": ["api:src/main/resources/application.properties"]
+    },
+    {
+      "id": "reused-sign-in",
+      "title": "The sign-in came from an earlier project",
+      "status": "verified",
+      "context": "I had already built accounts, tokens and password reset for OscarRecrutement.",
+      "decision": "Start from that code instead of writing it again.",
+      "consequences": "The team could begin with working accounts. Some rules of the first project stayed in the configuration.",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/config/SecurityConfiguration.java"]
+    }
+  ]
+}

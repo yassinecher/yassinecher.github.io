@@ -1,10 +1,12 @@
 import { useGLTF, useTexture } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame, useLoader } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { asset } from "../lib/asset";
 import { NIGHT_LIGHTS, createBakedMaterial } from "./bakedMaterial";
 import { createCoffeeSteamMaterial } from "./coffeeSteamMaterial";
+import { DRACO, LED_MASK, MODELS, PAINT, firstPaint } from "./files";
+import { createMug } from "./mug";
+import { PictureLoader } from "./pictures";
 import { createMacScreen, createPcScreen, createTvScreen } from "./screens";
 import { strum, tvSound } from "../lib/sound";
 import { roomFx } from "../components/RoomFx";
@@ -17,20 +19,8 @@ const CHAIR_STEM = [0.8117, 1.3047, -1.5329];
 export const CHAIR_PULL = [-0.2, -0.42];
 export const CHAIR_PIVOT = [CHAIR_STEM[0] + CHAIR_PULL[0], CHAIR_STEM[1], CHAIR_STEM[2] + CHAIR_PULL[1]];
 
-const model = (name) => asset(`models/${name}`);
-const texture = (name) => asset(`textures/${name}`);
-
-const MODELS = [
-  "roomModel.glb",
-  "topChairModel.glb",
-  "pcScreenModel.glb",
-  "macScreenModel.glb",
-  "coffeeSteamModel.glb",
-  "elgatoLightModel.glb",
-  "googleHomeLedsModel.glb",
-  "loupedeckButtonsModel.glb",
-];
-MODELS.forEach((name) => useGLTF.preload(model(name)));
+useGLTF.setDecoderPath(DRACO);
+MODELS.forEach((file) => useGLTF.preload(file));
 
 const setMaterial = (object, material) =>
   object.traverse((child) => {
@@ -103,12 +93,14 @@ export const roomInteractive = (label, action, onAction) => ({
 });
 
 // The coffee mug is baked into the room mesh: its triangles (all within this little cylinder on
-// the desk, measured) are lifted out into a mesh of their own, so he can pick it up.
+// the desk, measured) are taken out, and a mug he can pick up (mug.js) stands on the coaster instead.
 const MUG = new THREE.Vector3(-1.3956, 1.925, -3.4155);
 const MUG_RADIUS = 0.25;
 const MUG_TOP = 2.25;
+// which way the handle points: toward the hand that comes for it
+const MUG_HANDLE = new THREE.Vector3(0.8, 0, 0.6);
 const mugs = new WeakMap();
-const liftMug = (mesh, material) => {
+const liftMug = (mesh) => {
   const geometry = mesh.geometry;
   if (mugs.has(geometry)) return mugs.get(geometry);
   mesh.updateWorldMatrix(true, false);
@@ -123,47 +115,54 @@ const liftMug = (mesh, material) => {
     return v.y < MUG_TOP && ((v.y > MUG.y + 0.02 && r < MUG_RADIUS) || (v.y > MUG.y && r < 0.12));
   };
   const keep = [];
-  const take = [];
   for (let t = 0; t < index.count; t += 3) {
-    const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2);
-    (inMug(a) && inMug(b) && inMug(c) ? take : keep).push(a, b, c);
+    const corners = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+    if (!corners.every(inMug)) keep.push(...corners);
   }
-  if (!take.length) return null;
-  const mugGeometry = new THREE.BufferGeometry();
-  for (const [name, attribute] of Object.entries(geometry.attributes)) {
-    const size = attribute.itemSize;
-    const out = new Float32Array(take.length * size);
-    const get = [attribute.getX, attribute.getY, attribute.getZ, attribute.getW];
-    take.forEach((vertex, k) => {
-      for (let c = 0; c < size; c++) out[k * size + c] = get[c].call(attribute, vertex);
-    });
-    mugGeometry.setAttribute(name, new THREE.BufferAttribute(out, size));
-  }
-  mugGeometry.applyMatrix4(mesh.matrixWorld);
-  mugGeometry.translate(-MUG.x, -MUG.y, -MUG.z);
+  if (keep.length === index.count) return null;
   geometry.setIndex(keep);
   const group = new THREE.Group();
   group.position.copy(MUG);
-  group.add(new THREE.Mesh(mugGeometry, material));
+  group.add(createMug(MUG_HANDLE));
   // an easier target for the pointer than the mug itself
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.y = 0.15;
   group.add(hit);
   group.userData.rest = MUG.clone();
+  group.userData.handle = MUG_HANDLE.clone();
   mugs.set(geometry, group);
   return group;
 };
 
-export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRef, children }) => {
-  const [room, chair, pc, mac, steam, elgato, leds, loupedeck] = MODELS.map((name) => useGLTF(model(name)));
-  const [day, night, lightMap, ledMask] = useTexture([
-    texture("bakedDay.jpg"),
-    texture("bakedNight.jpg"),
-    texture("lightMap.jpg"),
-    texture("googleHomeLedMask.png"),
-  ]);
+// The paint of the room is a picture for each light. The room shows with the one of the moment (half
+// the download); the other one comes after it, and only then can the light change.
+const usePaint = (evening, onComplete) => {
+  const [first] = useState(() => firstPaint(evening));
+  const pictures = useLoader(PictureLoader, first.map((name) => PAINT[name]));
+  const baked = useMemo(() => createBakedMaterial(Object.fromEntries(first.map((name, i) => [name, pictures[i]]))), [first, pictures]);
+  useEffect(() => {
+    let gone = false;
+    const rest = Object.keys(PAINT).filter((name) => !first.includes(name));
+    const loader = new PictureLoader();
+    Promise.all(rest.map((name) => loader.loadAsync(PAINT[name])))
+      .then((late) => {
+        if (gone) return;
+        baked.paint(Object.fromEntries(rest.map((name, i) => [name, late[i]])));
+        onComplete();
+      })
+      .catch(() => {}); // the room keeps the light it started with
+    return () => {
+      gone = true;
+    };
+  }, [baked]);
+  return baked;
+};
 
-  const baked = useMemo(() => createBakedMaterial({ day, night, lightMap }), [day, night, lightMap]);
+export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRef, onPainted, children }) => {
+  const [room, chair, pc, mac, steam, elgato, leds, loupedeck] = MODELS.map((file) => useGLTF(file));
+  const ledMask = useTexture(LED_MASK);
+
+  const baked = usePaint(nightRef.current > 0.5, onPainted);
   const steamMaterial = useMemo(() => createCoffeeSteamMaterial(), []);
   const programs = useMemo(() => ({ pc: createPcScreen(), mac: createMacScreen(), tv: createTvScreen() }), []);
 
@@ -201,7 +200,7 @@ export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRe
     setMaterial(elgato.scene, new THREE.MeshBasicMaterial({ color: "#ffffff" }));
   }, [room, chair, steam, elgato, baked, steamMaterial]);
 
-  const mug = useMemo(() => liftMug(room.scene.getObjectByProperty("isMesh", true), baked), [room, baked]);
+  const mug = useMemo(() => liftMug(room.scene.getObjectByProperty("isMesh", true)), [room]);
   useLayoutEffect(() => {
     if (!coffeeRef || !mug) return;
     coffeeRef.current.mug = mug;
@@ -218,7 +217,7 @@ export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRe
     } else if (action === "guitar") strum();
     else onAction?.(action);
   };
-  const guitarHover = roomInteractive("The guitar · give it a strum", "guitar", handle);
+  const guitarHover = roomInteractive("The guitar. Give it a strum", "guitar", handle);
   const guitar = {
     ...guitarHover,
     onPointerOver: (e) => {
@@ -280,6 +279,7 @@ export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRe
     });
 
     programs.pc.setContent(screenRef.current);
+    programs.mac.setProject(screenRef.current.project);
 
     // Screens the camera can see redraw at their own rate, and at most one per frame: a redraw
     // plus its texture upload is the most expensive thing in a frame, and two or three landing
@@ -323,19 +323,19 @@ export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRe
         <primitive object={chair.scene} />
         {children}
       </group>
-      <primitive object={pc.scene} {...roomInteractive("My monitor · see my work", "work", handle)} />
-      <primitive object={mac.scene} {...roomInteractive("MacBook · what I work with", "about", handle)} />
+      <primitive object={pc.scene} {...roomInteractive("My monitor. See my projects", "work", handle)} />
+      <primitive object={mac.scene} {...roomInteractive("The laptop. What I work with", "skills", handle)} />
       <primitive object={steam.scene} />
-      {mug && <primitive object={mug} {...roomInteractive("My coffee · let him take a sip", "coffee", handle)} />}
+      {mug && <primitive object={mug} {...roomInteractive("My coffee. Let him take a sip", "coffee", handle)} />}
       {/* The guitar is part of the baked room: a box around it takes the pointer */}
       <mesh position={[-3.1, 1.3, -3.75]} {...guitar}>
         <boxGeometry args={[0.8, 2.5, 0.8]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      <primitive object={elgato.scene} {...roomInteractive("The ring light · switch the lights", "lights", handle)} />
+      <primitive object={elgato.scene} {...roomInteractive("The ring light. Switch the lights", "lights", handle)} />
       <primitive object={leds.scene} />
       <primitive object={loupedeck.scene} />
-      <primitive object={tvMesh} {...roomInteractive("The TV · switch it off and on", "tv", handle)} />
+      <primitive object={tvMesh} {...roomInteractive("The TV. Switch it off and on", "tv", handle)} />
     </group>
   );
 };

@@ -1,11 +1,24 @@
-import { drawFilm } from "./tvFilm";
+import { LINES } from "../architecture-renderer/lines.js";
+import { curve } from "../architecture-renderer/shapes.js";
+import { readColors } from "../design-system/colors.js";
 import { TOKEN_COLORS, tokenizeLine } from "../lib/highlight";
+import { drawFilm } from "./tvFilm";
 
 // Canvas "programs" for the room's screens. Each exposes draw(ctx, w, h, time, dt) and is redrawn
 // into a CanvasTexture by <ScreenMesh>.
 
-const MONO = '"JetBrains Mono", Consolas, monospace';
-const SANS = '"Inter", system-ui, sans-serif';
+const MONO = '"Iosevka", Consolas, monospace';
+const SANS = '"Archivo Variable", system-ui, sans-serif';
+// The screens stay as bright in the evening: these do not follow the theme
+const INK = "#3b1a1c";
+const GROUND = "#fff1e2";
+const WASH = "#f5d3b6";
+const SOFT = "#7d4a3e";
+const RULE = "#e3b593";
+const MARK = "#ffc845";
+const VEIL = "rgba(255,241,226,0.95)"; // over a message that has been sent
+/** The colours of a project's board (design-system/tokens.css), under its own light. */
+const boardOf = (light) => readColors(["sheet", "zone", "part", "chalk", "pencil-chalk", ...new Set(Object.values(LINES).map(({ color }) => `line-${color}`))], { light });
 
 const roundRect = (ctx, x, y, w, h, r) => {
   ctx.beginPath();
@@ -18,7 +31,8 @@ const roundRect = (ctx, x, y, w, h, r) => {
 };
 
 // ---------------------------------------------------------------------------------------------
-// PC monitor: an editor where code gets typed like a person would, or a project in a browser.
+// PC monitor: an editor where code gets typed like a person would, the drawing of a project, or the
+// message a visitor is writing.
 
 const FILES = [
   {
@@ -79,26 +93,8 @@ export const createPcScreen = () => {
     wait: 0.6,
     hold: 0,
     typo: null, // { at, wrong, removed }
-    project: null, // { image, title, url, since }
+    project: null, // { title, slug, light, thumb, technologies, colors, since }
     previous: null,
-  };
-
-  const images = new Map();
-  // Images are decoded off the main thread before their first draw (a first drawImage of an
-  // undecoded image decodes it right there, in the middle of a frame)
-  const loadImage = (src) => {
-    if (!images.has(src)) {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = src;
-      img.ready = false;
-      img.decode().then(
-        () => (img.ready = true),
-        () => {}
-      );
-      images.set(src, img);
-    }
-    return images.get(src);
   };
 
   // Typing with human rhythm: uneven speed, pauses at line ends, the odd typo fixed with backspace.
@@ -134,61 +130,61 @@ export const createPcScreen = () => {
 
   const drawEditor = (ctx, w, h, time) => {
     const file = FILES[state.file];
-    ctx.fillStyle = "#1e1f24";
+    ctx.fillStyle = "#2c1a20";
     ctx.fillRect(0, 0, w, h);
 
     // Activity bar + explorer
-    ctx.fillStyle = "#18191d";
+    ctx.fillStyle = "#23131a";
     ctx.fillRect(0, 0, 52, h);
-    ctx.fillStyle = "#202127";
+    ctx.fillStyle = "#28161d";
     ctx.fillRect(52, 0, 250, h);
-    ["#d4d4d8", "#52525b", "#52525b", "#52525b"].forEach((c, i) => {
+    ["#f3e0cf", "#6d4d50", "#6d4d50", "#6d4d50"].forEach((c, i) => {
       ctx.fillStyle = c;
       roundRect(ctx, 16, 22 + i * 52, 20, 20, 4);
       ctx.fill();
     });
     ctx.font = `600 14px ${SANS}`;
-    ctx.fillStyle = "#8b8b95";
+    ctx.fillStyle = "#b3938a";
     ctx.fillText("EXPLORER", 72, 34);
     ctx.font = `500 16px ${SANS}`;
     TREE.forEach(([depth, name, open], i) => {
       const y = 70 + i * 30;
       const active = (state.file === 0 && name === "candidature-service") || (state.file === 1 && name === "pitch-media-service");
       if (active) {
-        ctx.fillStyle = "#2c2d35";
+        ctx.fillStyle = "#46282e";
         ctx.fillRect(52, y - 20, 250, 28);
       }
-      ctx.fillStyle = active ? "#f4f4f5" : "#a1a1aa";
+      ctx.fillStyle = active ? "#fff1e0" : "#cbaea2";
       ctx.fillText(`${open ? "▾" : name.includes(".") ? " " : "▸"} ${name}`, 70 + depth * 16, y);
     });
 
     // Tabs
-    ctx.fillStyle = "#18191d";
+    ctx.fillStyle = "#23131a";
     ctx.fillRect(302, 0, w - 302, 48);
     FILES.forEach((f, i) => {
       const x = 302 + i * 200;
-      ctx.fillStyle = i === state.file ? "#1e1f24" : "#18191d";
+      ctx.fillStyle = i === state.file ? "#2c1a20" : "#23131a";
       ctx.fillRect(x, 0, 198, 48);
       if (i === state.file) {
-        ctx.fillStyle = "#e2502c";
-        ctx.fillRect(x, 0, 198, 2);
+        ctx.fillStyle = MARK;
+        ctx.fillRect(x, 0, 198, 3);
       }
       ctx.font = `500 15px ${SANS}`;
-      ctx.fillStyle = i === state.file ? "#f4f4f5" : "#71717a";
+      ctx.fillStyle = i === state.file ? "#fff1e0" : "#a08077";
       ctx.fillText(f.name, x + 22, 30);
     });
     ctx.font = `400 13px ${SANS}`;
-    ctx.fillStyle = "#71717a";
+    ctx.fillStyle = "#a08077";
     ctx.fillText(`${file.path} › ${file.name}`, 322, 72);
 
     // Code
     const shown = file.code.slice(0, Math.floor(state.typed)) + (state.typo ? "e" : "");
     const lines = shown.split("\n");
     const lineH = 31;
-    ctx.font = `500 19px ${MONO}`;
+    ctx.font = `400 23px ${MONO}`;
     lines.forEach((line, i) => {
       const y = 112 + i * lineH;
-      ctx.fillStyle = i === lines.length - 1 ? "#a1a1aa" : "#4b4b55";
+      ctx.fillStyle = i === lines.length - 1 ? "#cbaea2" : "#6d4d50";
       ctx.textAlign = "right";
       ctx.fillText(String(i + 1), 350, y);
       ctx.textAlign = "left";
@@ -203,7 +199,7 @@ export const createPcScreen = () => {
         x += ctx.measureText(token.text).width;
       }
       if (i === lines.length - 1 && Math.floor(time * 2) % 2 === 0) {
-        ctx.fillStyle = "#f4f4f5";
+        ctx.fillStyle = "#fff1e0";
         ctx.fillRect(x + 1, y - 18, 2, 24);
       }
     });
@@ -212,15 +208,15 @@ export const createPcScreen = () => {
     const alpha = ctx.globalAlpha;
     ctx.globalAlpha = alpha * 0.35;
     file.code.split("\n").forEach((line, i) => {
-      ctx.fillStyle = i < lines.length ? "#a1a1aa" : "#3f3f46";
+      ctx.fillStyle = i < lines.length ? "#cbaea2" : "#573a40";
       ctx.fillRect(w - 110 + line.search(/\S|$/) * 1.5, 70 + i * 6, Math.min(line.trim().length * 1.5, 90), 3);
     });
     ctx.globalAlpha = alpha;
 
     // Status bar
-    ctx.fillStyle = "#e2502c";
+    ctx.fillStyle = "#8f3a1c";
     ctx.fillRect(0, h - 30, w, 30);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#fff1e0";
     ctx.font = `600 14px ${SANS}`;
     ctx.fillText("⎇ main", 16, h - 10);
     ctx.fillText("✓ 0 problems", 110, h - 10);
@@ -229,76 +225,68 @@ export const createPcScreen = () => {
     ctx.textAlign = "left";
   };
 
-  const drawBrowser = (ctx, w, h, project) => {
-    ctx.fillStyle = "#ece8e1";
+  // The drawing of a project, the same one as on its page. It is drawn part by part when the
+  // project is chosen: each line waits for the two parts it joins.
+  const DRAWING_TIME = 1.5; // seconds
+  const drawSheet = (ctx, w, h, project) => {
+    const { thumb, colors: c } = project;
+    const t = Math.min(1, (now() - project.since) / DRAWING_TIME);
+    const alpha = ctx.globalAlpha;
+    ctx.fillStyle = c.sheet;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#f7f4ee";
-    ctx.fillRect(0, 0, w, 64);
-    ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => {
-      ctx.fillStyle = c;
-      ctx.beginPath();
-      ctx.arc(28 + i * 24, 32, 7, 0, Math.PI * 2);
+    ctx.fillStyle = c.chalk;
+    ctx.font = `620 44px ${SANS}`;
+    ctx.fillText(project.title, 48, 74);
+    if (!thumb) return;
+    const scale = Math.min((w - 72) / thumb.width, (h - 130) / thumb.height, 1.15);
+    ctx.save();
+    ctx.translate((w - thumb.width * scale) / 2, 104 + (h - 124 - thumb.height * scale) / 2);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = c.zone;
+    for (const [x, y, zw, zh] of thumb.zones) {
+      roundRect(ctx, x, y, zw, zh, 10);
       ctx.fill();
-    });
-    ctx.fillStyle = "#e4dfd6";
-    roundRect(ctx, 120, 14, w - 240, 36, 18);
-    ctx.fill();
-    ctx.fillStyle = "#57534e";
-    ctx.font = `500 17px ${SANS}`;
-    ctx.textAlign = "center";
-    ctx.fillText(project.url, w / 2, 38);
-    ctx.textAlign = "left";
-    const img = loadImage(project.image);
-    if (img.ready && img.naturalWidth) {
-      const areaH = h - 64;
-      const aspect = img.naturalWidth / img.naturalHeight;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 64, w, areaH);
-      ctx.clip();
-      if (aspect >= 1.3) {
-        // A page screenshot: cover-fit with a slow drift, like scrolling the page
-        const scale = Math.max(w / img.naturalWidth, areaH / img.naturalHeight) * 1.08;
-        const dw = img.naturalWidth * scale;
-        const dh = img.naturalHeight * scale;
-        const t = (performance.now() / 1000 - project.since) * 0.04;
-        ctx.drawImage(img, (w - dw) / 2, 64 + (areaH - dh) * (0.5 + 0.5 * Math.sin(t)), dw, dh);
-      } else {
-        // A square cover or phone shot: shown whole, over a soft, dimmed copy of itself (blurred
-        // once and kept: a canvas blur every frame is expensive)
-        ctx.drawImage(backdrop(img, w, areaH), 0, 64);
-        const scale = (areaH - 48) / img.naturalHeight;
-        const dw = img.naturalWidth * scale;
-        const dh = img.naturalHeight * scale;
-        const x = (w - dw) / 2;
-        const y = 64 + 24;
-        ctx.shadowColor = "rgba(0,0,0,0.35)";
-        ctx.shadowBlur = 30;
-        ctx.shadowOffsetY = 8;
-        roundRect(ctx, x, y, dw, dh, 14);
-        ctx.fillStyle = "#111";
-        ctx.fill();
-        ctx.shadowColor = "transparent";
-        roundRect(ctx, x, y, dw, dh, 14);
-        ctx.clip();
-        ctx.drawImage(img, x, y, dw, dh);
-      }
-      ctx.restore();
     }
-  };
-
-  const backdrops = new Map();
-  const backdrop = (img, w, h) => {
-    if (backdrops.has(img)) return backdrops.get(img);
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const c = canvas.getContext("2d");
-    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * 1.15;
-    c.filter = "blur(28px) brightness(0.55)";
-    c.drawImage(img, (w - img.naturalWidth * scale) / 2, (h - img.naturalHeight * scale) / 2, img.naturalWidth * scale, img.naturalHeight * scale);
-    backdrops.set(img, canvas);
-    return canvas;
+    // Which part is reached at a point of its outline
+    const count = thumb.parts.length;
+    const shown = (i) => Math.max(0, Math.min(1, t * (count + 5) - i));
+    const near = ([x, y]) => thumb.parts.findIndex(([px, py, pw, ph]) => x >= px - 1 && x <= px + pw + 1 && y >= py - 1 && y <= py + ph + 1);
+    for (const [type, main, pieces, dots] of thumb.lines) {
+      ctx.strokeStyle = ctx.fillStyle = c[`line-${LINES[type].color}`];
+      ctx.lineWidth = main ? 4.5 : 2.8;
+      ctx.setLineDash(LINES[type].dash?.map((v) => v * 1.6) ?? []);
+      for (const points of pieces) {
+        const ends = [near(points[0]), near(points[points.length - 1])].filter((i) => i >= 0);
+        ctx.globalAlpha = alpha * (ends.length ? Math.min(...ends.map(shown)) : t);
+        ctx.stroke(new Path2D(curve(points, 10)));
+      }
+      ctx.globalAlpha = alpha * t;
+      for (const [x, y] of dots) {
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    thumb.parts.forEach(([x, y, pw, ph, tile, hollow], i) => {
+      ctx.globalAlpha = alpha * shown(i);
+      roundRect(ctx, x, y, pw, ph, 8);
+      ctx.fillStyle = hollow ? c.zone : c.part;
+      ctx.fill();
+      if (hollow) {
+        ctx.strokeStyle = hollow === 2 ? c["pencil-chalk"] : c.chalk;
+        ctx.lineWidth = 4;
+        ctx.setLineDash(hollow === 3 ? [] : [13, 9]);
+        ctx.stroke();
+        return;
+      }
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = tile;
+      ctx.fillRect(x + pw - 70, y, 70, ph);
+      ctx.restore();
+    });
+    ctx.restore();
+    ctx.globalAlpha = alpha;
   };
 
   // Wrap text into lines that fit `maxWidth` (canvas font must already be set).
@@ -320,9 +308,9 @@ export const createPcScreen = () => {
 
   // A mail being written to me, mirroring the contact form as the visitor types.
   const drawMail = (ctx, w, h, mail, time) => {
-    ctx.fillStyle = "#f6f3ee";
+    ctx.fillStyle = GROUND;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#ebe6dd";
+    ctx.fillStyle = WASH;
     ctx.fillRect(0, 0, w, 64);
     ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => {
       ctx.fillStyle = c;
@@ -330,7 +318,7 @@ export const createPcScreen = () => {
       ctx.arc(28 + i * 24, 32, 7, 0, Math.PI * 2);
       ctx.fill();
     });
-    ctx.fillStyle = "#3f3a33";
+    ctx.fillStyle = INK;
     ctx.font = `600 18px ${SANS}`;
     ctx.textAlign = "center";
     ctx.fillText("New message", w / 2, 39);
@@ -343,13 +331,13 @@ export const createPcScreen = () => {
     ];
     rows.forEach(([label, value], i) => {
       const y = 112 + i * 52;
-      ctx.fillStyle = "#8a8277";
+      ctx.fillStyle = SOFT;
       ctx.font = `500 19px ${SANS}`;
       ctx.fillText(label, 48, y);
-      ctx.fillStyle = "#1c1a17";
+      ctx.fillStyle = INK;
       ctx.font = `500 20px ${SANS}`;
       ctx.fillText(value || " ", 150, y);
-      ctx.fillStyle = "#e0d9cd";
+      ctx.fillStyle = RULE;
       ctx.fillRect(48, y + 18, w - 96, 1.5);
     });
 
@@ -358,24 +346,24 @@ export const createPcScreen = () => {
     const lines = body ? wrap(ctx, body, w - 120).slice(-11) : [];
     const caretOn = Math.floor(time * 2) % 2 === 0;
     if (!body) {
-      ctx.fillStyle = "#b3aa9c";
+      ctx.fillStyle = SOFT;
       ctx.fillText("Your message appears here as you type it…", 48, 300);
     }
     let lastX = 48;
     let lastY = 300;
     lines.forEach((line, i) => {
       lastY = 300 + i * 36;
-      ctx.fillStyle = "#1c1a17";
+      ctx.fillStyle = INK;
       ctx.fillText(line, 48, lastY);
       lastX = 48 + ctx.measureText(line).width;
     });
     if (caretOn) {
-      ctx.fillStyle = "#e2502c";
+      ctx.fillStyle = INK;
       ctx.fillRect(body ? lastX + 3 : 48, lastY - 22, 2.5, 30);
     }
 
-    ctx.fillStyle = body ? "#e2502c" : "#d8cfc1";
-    roundRect(ctx, w - 190, h - 82, 142, 50, 25);
+    ctx.fillStyle = body ? INK : RULE;
+    roundRect(ctx, w - 190, h - 82, 142, 50, 5);
     ctx.fill();
     ctx.fillStyle = "#fff";
     ctx.font = `600 20px ${SANS}`;
@@ -385,9 +373,9 @@ export const createPcScreen = () => {
 
     // Once the form is sent: a quiet confirmation over the mail
     if (mail.sent) {
-      ctx.fillStyle = "rgba(246,243,238,0.94)";
+      ctx.fillStyle = VEIL;
       ctx.fillRect(0, 64, w, h - 64);
-      ctx.strokeStyle = "#2f9e5b";
+      ctx.strokeStyle = "#47765a";
       ctx.lineWidth = 8;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -398,19 +386,19 @@ export const createPcScreen = () => {
       ctx.lineTo(w / 2 - 6, h / 2 - 12);
       ctx.lineTo(w / 2 + 26, h / 2 - 48);
       ctx.stroke();
-      ctx.fillStyle = "#1c1a17";
+      ctx.fillStyle = INK;
       ctx.font = `600 34px ${SANS}`;
       ctx.textAlign = "center";
       ctx.fillText("Message sent", w / 2, h / 2 + 70);
-      ctx.fillStyle = "#6f675d";
+      ctx.fillStyle = SOFT;
       ctx.font = `400 22px ${SANS}`;
       ctx.fillText("Thank you. I'll get back to you soon.", w / 2, h / 2 + 108);
       ctx.textAlign = "left";
     } else if (mail.failed) {
       // It didn't go through: say so, and where to write instead
-      ctx.fillStyle = "rgba(246,243,238,0.94)";
+      ctx.fillStyle = VEIL;
       ctx.fillRect(0, 64, w, h - 64);
-      ctx.strokeStyle = "#d4472a";
+      ctx.strokeStyle = "#a3102b";
       ctx.lineWidth = 8;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -422,11 +410,11 @@ export const createPcScreen = () => {
       ctx.moveTo(w / 2 + 20, h / 2 - 50);
       ctx.lineTo(w / 2 - 20, h / 2 - 10);
       ctx.stroke();
-      ctx.fillStyle = "#1c1a17";
+      ctx.fillStyle = INK;
       ctx.font = `600 34px ${SANS}`;
       ctx.textAlign = "center";
       ctx.fillText("Not sent", w / 2, h / 2 + 70);
-      ctx.fillStyle = "#6f675d";
+      ctx.fillStyle = SOFT;
       ctx.font = `400 22px ${SANS}`;
       ctx.fillText("Write to yassinecherni9@gmail.com instead", w / 2, h / 2 + 108);
       ctx.textAlign = "left";
@@ -438,7 +426,7 @@ export const createPcScreen = () => {
   const drawView = (ctx, w, h, key, data, time) => {
     if (key === "editor") drawEditor(ctx, w, h, time);
     else if (key === "mail") drawMail(ctx, w, h, data, time);
-    else drawBrowser(ctx, w, h, data, 1);
+    else drawSheet(ctx, w, h, data);
   };
 
   return {
@@ -447,13 +435,12 @@ export const createPcScreen = () => {
     // What the monitor shows: { project } in the work section, { mail } in contact, else the editor.
     setContent({ project, mail }) {
       const key = project ? `project:${project.title}` : mail ? "mail" : "editor";
-      if (project) loadImage(project.image);
       if (key !== view.key) {
         view.previousKey = view.key;
         view.previous = view.data;
         view.key = key;
         view.switchedAt = now();
-        if (project) state.project = { ...project, since: now() };
+        if (project) state.project = { ...project, colors: boardOf(project.light), since: now() };
       }
       view.data = project ? state.project : mail;
     },
@@ -478,8 +465,8 @@ const SESSION = [
   ["", "Already up to date."],
   ["$", "docker compose up -d"],
   ["ok", "Container postgres-auth        Started"],
-  ["ok", "Container rabbitmq             Started"],
-  ["ok", "Container minio                Started"],
+  ["ok", "Container medianet-rabbitmq    Started"],
+  ["ok", "Container medianet-minio       Started"],
   ["ok", "Container eureka-server        Healthy"],
   ["ok", "Container auth-service         Started"],
   ["ok", "Container programme-service    Started"],
@@ -491,17 +478,48 @@ const SESSION = [
   ["", "  Creating an optimized production build ..."],
   ["ok", "Compiled successfully"],
   ["$", "git push origin main"],
-  ["", "To github.com:yassinecher/Medianet.git"],
-  ["", "   35e6f15..9c41a07  main -> main"],
+  ["", "Everything up-to-date"],
 ];
 
 export const createMacScreen = () => {
   const state = { line: 0, chars: 0, wait: 0.5, done: false };
+  // While a project is on the monitor, the laptop lists what it's made of
+  const shown = { project: null, since: 0 };
+  const drawStack = (ctx, w, h, time) => {
+    const { slug, technologies } = shown.project;
+    const t = performance.now() / 1000 - shown.since;
+    const command = `ls ${slug}/stack`;
+    ctx.font = `400 28px ${MONO}`;
+    ctx.fillStyle = MARK;
+    ctx.fillText("❯", 28, 96);
+    ctx.fillStyle = "#fff1e0";
+    const typed = command.slice(0, Math.floor(t * 34));
+    ctx.fillText(typed, 60, 96);
+    if (Math.floor(time * 2) % 2 === 0 && typed.length < command.length) ctx.fillRect(62 + ctx.measureText(typed).width, 76, 13, 26);
+    const rows = Math.max(5, Math.ceil(technologies.length / 2));
+    const step = Math.min(64, (h - 150) / rows);
+    ctx.font = `400 ${Math.min(31, step * 0.62)}px ${MONO}`;
+    technologies.forEach(({ label }, i) => {
+      const at = t - command.length / 34 - 0.15 - i * 0.07;
+      if (at < 0) return;
+      const x = 34 + Math.floor(i / rows) * (w / 2);
+      const y = 158 + (i % rows) * step;
+      ctx.fillStyle = at < 0.25 ? MARK : "#ecd7c6";
+      ctx.fillText(label, x, y);
+    });
+  };
   return {
     width: 1024,
     height: 640,
+    setProject(project) {
+      if (project?.slug === shown.project?.slug) return;
+      shown.project = project ?? null;
+      shown.since = performance.now() / 1000;
+    },
     draw(ctx, w, h, time, dt) {
-      if (state.wait > 0) {
+      if (shown.project) {
+        // the session waits while the project's stack is up
+      } else if (state.wait > 0) {
         state.wait -= dt;
       } else if (state.done) {
         // Hold the finished session for a moment, then start over
@@ -520,9 +538,9 @@ export const createMacScreen = () => {
         }
       }
 
-      ctx.fillStyle = "#16161a";
+      ctx.fillStyle = "#23131a";
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#26262c";
+      ctx.fillStyle = "#3a232b";
       ctx.fillRect(0, 0, w, 44);
       ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => {
         ctx.fillStyle = c;
@@ -530,13 +548,14 @@ export const createMacScreen = () => {
         ctx.arc(24 + i * 22, 22, 7, 0, Math.PI * 2);
         ctx.fill();
       });
-      ctx.fillStyle = "#a1a1aa";
+      ctx.fillStyle = "#cbaea2";
       ctx.font = `500 16px ${SANS}`;
       ctx.textAlign = "center";
-      ctx.fillText("yassine@studio: ~/medianet", w / 2, 28);
+      ctx.fillText(shown.project ? "yassine@studio: ~/projects" : "yassine@studio: ~/medianet", w / 2, 28);
       ctx.textAlign = "left";
+      if (shown.project) return drawStack(ctx, w, h, time);
 
-      ctx.font = `500 19px ${MONO}`;
+      ctx.font = `400 23px ${MONO}`;
       const visible = SESSION.slice(0, state.line + 1);
       const lineH = 30;
       const maxLines = Math.floor((h - 70) / lineH);
@@ -544,22 +563,22 @@ export const createMacScreen = () => {
       visible.slice(start).forEach(([kind, text], i) => {
         const y = 78 + i * lineH;
         const isCurrent = start + i === state.line;
-        const shown = kind === "$" && isCurrent ? text.slice(0, Math.floor(state.chars)) : text;
+        const typed = kind === "$" && isCurrent ? text.slice(0, Math.floor(state.chars)) : text;
         if (kind === "$") {
-          ctx.fillStyle = "#e2502c";
+          ctx.fillStyle = MARK;
           ctx.fillText("❯", 20, y);
-          ctx.fillStyle = "#f4f4f5";
-          ctx.fillText(shown, 46, y);
+          ctx.fillStyle = "#fff1e0";
+          ctx.fillText(typed, 46, y);
           if (isCurrent && Math.floor(time * 2) % 2 === 0) {
-            ctx.fillRect(46 + ctx.measureText(shown).width + 2, y - 17, 11, 22);
+            ctx.fillRect(46 + ctx.measureText(typed).width + 2, y - 17, 11, 22);
           }
         } else if (kind === "ok") {
-          ctx.fillStyle = "#4ade80";
+          ctx.fillStyle = "#b9cf74";
           ctx.fillText("✔", 20, y);
-          ctx.fillStyle = "#d4d4d8";
+          ctx.fillStyle = "#ecd7c6";
           ctx.fillText(text, 46, y);
         } else {
-          ctx.fillStyle = "#a1a1aa";
+          ctx.fillStyle = "#cbaea2";
           ctx.fillText(text, 20, y);
         }
       });

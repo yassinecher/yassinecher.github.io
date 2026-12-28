@@ -1,0 +1,439 @@
+{
+  "summary": "One Spring Boot application with one MySQL database. Each student owned a slice of it. Two AI helpers stand beside it and are called by the browser.",
+  "height": { "of": "endpoints", "label": "REST endpoints" },
+  "zones": [
+    { "id": "browser", "label": "Browser" },
+    { "id": "entry", "label": "Entry" },
+    { "id": "app", "label": "batigo-backend, one application" },
+    { "id": "data", "label": "Data" },
+    { "id": "outside", "label": "Other services" }
+  ],
+  "components": [
+    {
+      "id": "client",
+      "name": "batigo-client",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 2.5],
+      "port": 4200,
+      "tech": ["angular@16", "typescript"],
+      "does": "The public pages and the back office: boards, calendars, charts, PDF and Excel exports.",
+      "why": "One application for every subject, with one menu.",
+      "by": "both",
+      "status": "verified",
+      "evidence": ["web:src/app/app-routing.module.ts", "web:src/app/back/back.module.ts"]
+    },
+    {
+      "id": "security",
+      "name": "Spring Security + JWT",
+      "kind": "identity",
+      "zone": "entry",
+      "at": [1, 0],
+      "span": 7,
+      "tech": ["spring-security", "jwt"],
+      "does": "Reads the token of each request and says who is asking. Answers on port 9090, under /server.",
+      "why": "No session is kept on the server.",
+      "by": "me",
+      "status": "verified",
+      "evidence": [
+        "api:src/main/java/com/batigobackend/batigo/config/JwtAuthenticationFilter.java",
+        "api:src/main/java/com/batigobackend/batigo/config/SecurityConfiguration.java"
+      ]
+    },
+    {
+      "id": "auth",
+      "name": "Authentication, User",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 0],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Sign-up, sign-in, token renewal, password reset by e-mail.",
+      "why": "Every other subject needs to know the person.",
+      "size": { "endpoints": 14 },
+      "by": "me",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/AuthenticationController.java"]
+    },
+    {
+      "id": "tasks",
+      "name": "Workflow, Task",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 1],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "A workflow is a list of tasks with dates and a status, shown as a board and as a calendar.",
+      "why": "It is where the proposed tasks are saved.",
+      "size": { "endpoints": 10 },
+      "by": "me",
+      "status": "verified",
+      "evidence": [
+        "api:src/main/java/com/batigobackend/batigo/Controller/TaskController.java",
+        "api:src/main/java/com/batigobackend/batigo/Controller/WorkflowController.java"
+      ]
+    },
+    {
+      "id": "projects",
+      "name": "Projet, Livrable",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 2],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Projects, their deliverables and their statistics.",
+      "size": { "endpoints": 17 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/ProjetController.java"]
+    },
+    {
+      "id": "stock",
+      "name": "Produit, Fournisseur",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 3],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Products, categories, suppliers and stock figures.",
+      "size": { "endpoints": 21 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/ProduitController.java"]
+    },
+    {
+      "id": "orders",
+      "name": "Commande, Cart, Livraison",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 4],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Cart, orders and deliveries.",
+      "size": { "endpoints": 15 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/CommandeController.java"]
+    },
+    {
+      "id": "finance",
+      "name": "Expense, Income, Account",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 5],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Accounts, income, expenses and a financial summary.",
+      "size": { "endpoints": 17 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/ExpenseController.java"]
+    },
+    {
+      "id": "safety",
+      "name": "Incident, Inspection",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 6],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Incidents and inspections, with an Excel export.",
+      "size": { "endpoints": 14 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/IncidentController.java"]
+    },
+    {
+      "id": "listener",
+      "name": "NotificationEventListener",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 7],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Hears that an incident or an inspection was created and writes a message in the server's log.",
+      "why": "Reporting an incident does not wait for the notification.",
+      "by": "team",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/event/NotificationEventListener.java"]
+    },
+    {
+      "id": "scheduler",
+      "name": "LowStockScheduler",
+      "kind": "job",
+      "zone": "app",
+      "at": [2, 8],
+      "tech": ["spring-boot@3.4", "java@17"],
+      "does": "Every minute, looks for products with three units or fewer.",
+      "by": "team",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/scheduler/LowStockScheduler.java"]
+    },
+    {
+      "id": "db",
+      "name": "batigo",
+      "kind": "database",
+      "zone": "data",
+      "at": [3, 0],
+      "span": 7,
+      "tech": ["mysql", "jpa"],
+      "does": "One database for the seven subjects.",
+      "holds": [
+        "User",
+        "Token",
+        "PasswordResetToken",
+        "Workflow",
+        "Task",
+        "Projet",
+        "Livrable",
+        "Produit",
+        "CategorieProduit",
+        "Fournisseur",
+        "Cart",
+        "Commande",
+        "Livraison",
+        "Account",
+        "Income",
+        "Expense",
+        "FinancialData",
+        "Incidents",
+        "Inspections"
+      ],
+      "status": "verified",
+      "evidence": ["api:src/main/resources/application.properties"]
+    },
+    {
+      "id": "gmail",
+      "name": "Gmail SMTP",
+      "kind": "external",
+      "zone": "outside",
+      "at": [4, 0],
+      "does": "Sends the link to choose a new password.",
+      "by": "me",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/config/MailConfig.java"],
+      "outside": true
+    },
+    {
+      "id": "twilio",
+      "name": "Twilio",
+      "kind": "external",
+      "zone": "outside",
+      "at": [4, 8],
+      "does": "Would send the low-stock message by SMS. The line that sends it is switched off.",
+      "by": "team",
+      "status": "planned",
+      "evidence": ["api:src/main/java/com/batigobackend/batigo/Service/SmsService.java"],
+      "outside": true
+    },
+    {
+      "id": "n8n",
+      "name": "n8n, generate-workflow",
+      "kind": "ai",
+      "zone": "entry",
+      "at": [1, 7.3],
+      "port": 5678,
+      "tech": ["n8n"],
+      "does": "Receives five figures about a building and returns a list of tasks.",
+      "why": "The steps of the workflow can be changed without touching the application.",
+      "status": "unknown",
+      "statusNote": "The call is in the code. The workflow itself is not in the repository.",
+      "evidence": ["web:src/app/back/task/component/generate-by-ai/generate-by-ai.component.ts"]
+    },
+    {
+      "id": "budget",
+      "name": "EstimateBudget-Model",
+      "kind": "ai",
+      "zone": "entry",
+      "at": [1, 8.3],
+      "port": 5000,
+      "tech": ["python", "flask", "sklearn"],
+      "does": "Estimates the final cost of a project from seven facts, with a decision tree.",
+      "size": { "endpoints": 1 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["web:EstimateBudget-Model/main.py"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "client-security",
+      "from": "client",
+      "to": "security",
+      "type": "http",
+      "label": "/server/**, with a token",
+      "main": true
+    },
+    {
+      "id": "client-n8n",
+      "from": "client",
+      "to": "n8n",
+      "type": "http",
+      "label": "POST /webhook/generate-workflow",
+      "main": true
+    },
+    {
+      "id": "client-budget",
+      "from": "client",
+      "to": "budget",
+      "type": "http",
+      "label": "POST /predict",
+      "main": true
+    },
+    {
+      "id": "sec-auth",
+      "from": "security",
+      "to": "auth",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-tasks",
+      "from": "security",
+      "to": "tasks",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-projects",
+      "from": "security",
+      "to": "projects",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-stock",
+      "from": "security",
+      "to": "stock",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-orders",
+      "from": "security",
+      "to": "orders",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-finance",
+      "from": "security",
+      "to": "finance",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-safety",
+      "from": "security",
+      "to": "safety",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    { "id": "auth-db", "from": "auth", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "tasks-db", "from": "tasks", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "projects-db", "from": "projects", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "stock-db", "from": "stock", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "orders-db", "from": "orders", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "finance-db", "from": "finance", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "safety-db", "from": "safety", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    {
+      "id": "scheduler-db",
+      "from": "scheduler",
+      "to": "db",
+      "type": "sql",
+      "label": "Products with 3 units or fewer"
+    },
+    {
+      "id": "safety-listener",
+      "from": "safety",
+      "to": "listener",
+      "type": "event",
+      "label": "NewIncidentEvent, NewInspectionEvent",
+      "main": true
+    },
+    { "id": "auth-gmail", "from": "auth", "to": "gmail", "type": "mail", "label": "SMTP" },
+    {
+      "id": "scheduler-twilio",
+      "from": "scheduler",
+      "to": "twilio",
+      "type": "http",
+      "label": "SMS, switched off",
+      "status": "planned"
+    }
+  ],
+  "flows": [
+    {
+      "id": "tasks",
+      "title": "From a building to its tasks",
+      "steps": [
+        {
+          "who": "Staff",
+          "via": ["client-n8n"],
+          "text": "Five figures, for example 900 m², 2 floors, 20 windows, 15 doors, 2 staircases."
+        },
+        {
+          "via": ["client-n8n"],
+          "back": true,
+          "text": "A list of tasks comes back, each with a description, a number of days and what must be finished before it."
+        },
+        {
+          "at": "client",
+          "text": "The person reads the list and keeps what is useful. Nothing is saved by itself."
+        },
+        {
+          "via": ["client-security", "sec-tasks", "tasks-db"],
+          "text": "Each accepted task is saved in the open workflow."
+        },
+        {
+          "via": ["tasks-db", "sec-tasks", "client-security"],
+          "back": true,
+          "text": "It appears on the board and in the calendar."
+        }
+      ]
+    },
+    {
+      "id": "incident",
+      "title": "An incident is reported",
+      "steps": [
+        {
+          "who": "Staff",
+          "via": ["client-security", "sec-safety", "safety-db"],
+          "text": "The incident is saved."
+        },
+        { "via": ["safety-db"], "back": true, "text": "Saved." },
+        {
+          "via": ["safety-listener"],
+          "text": "The application tells itself that an incident exists. For now, a line in the log is the notification."
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "title": "How far over budget?",
+      "steps": [
+        {
+          "who": "Staff",
+          "via": ["client-budget"],
+          "text": "Type of project, planned budget and duration, incidents, faulty material, weather."
+        },
+        {
+          "at": "budget",
+          "text": "Words become codes, figures are put on one scale, and a decision tree gives a number."
+        },
+        { "via": ["client-budget"], "back": true, "text": "The estimated final cost is shown." }
+      ]
+    }
+  ],
+  "delivery": [
+    { "name": "Push on main", "does": "Starts the build." },
+    {
+      "name": "GitHub Actions", "tech": ["github-actions"],
+      "does": "Compiles, starts the application against a test database and measures the coverage.",
+      "evidence": ["api:.github/workflows/build.yml"]
+    },
+    {
+      "name": "SonarQube", "tech": ["sonarqube"],
+      "does": "Reads the code and reports problems.",
+      "evidence": ["api:.github/workflows/build.yml"]
+    }
+  ]
+}

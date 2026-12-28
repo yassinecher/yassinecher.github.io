@@ -1,0 +1,22 @@
+{
+  "decisions": [
+    {
+      "id": "two-backends",
+      "title": "An API for facts, Firebase for the moment",
+      "status": "inferred",
+      "context": "Appointments need rules and a history. Messages and presence need to arrive at once.",
+      "decision": "Doctors and appointments go to Spring Boot. Conversations, calls and presence go to the Realtime Database.",
+      "consequences": "Live features came quickly. Each person exists in two places, which have to agree.",
+      "evidence": ["code:src/app/services/doctor-services.service.ts", "code:src/app/services/chats.service.ts"]
+    },
+    {
+      "id": "previews",
+      "title": "A temporary address for each change",
+      "status": "verified",
+      "context": "A change is easier to judge when it can be opened.",
+      "decision": "GitHub Actions publishes each pull request on its own temporary address.",
+      "consequences": "Only the Angular application is published this way. The API ran on a local machine.",
+      "evidence": ["code:.github/workflows/firebase-hosting-pull-request.yml"]
+    }
+  ]
+}

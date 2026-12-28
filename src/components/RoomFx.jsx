@@ -38,7 +38,7 @@ const Dust = () => (
 );
 
 const Waves = () => (
-  <svg viewBox="-60 -30 120 60" className="h-16 w-32 text-accent" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+  <svg viewBox="-60 -30 120 60" className="h-16 w-32 text-ink" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
     {[0, 0.12, 0.24].map((d, i) => (
       <g key={d} className="fx-wave" style={{ "--d": `${d}s`, "--i": i }}>
         <path d={`M${-14 - i * 10} -${12 + i * 5}c-${6 + i * 2} ${6 + i * 3}-${6 + i * 2} ${18 + i * 7} 0 ${24 + i * 10}`} />

@@ -1,34 +1,23 @@
 export const profile = {
   name: "Yassine Cherni",
   title: "Full-stack software engineer",
-  pitch:
-    "I build complete web platforms: Spring Boot microservices, Next.js and Angular front ends, AI features and the pipelines that ship them.",
   email: "yassinecherni9@gmail.com",
   phone: "+216 93 634 120",
   location: "Tunisia",
   github: "https://github.com/yassinecher",
   linkedin: "https://www.linkedin.com/in/yassine-cherni-0545b8254",
-  // Drop the exported PDF at public/cv/Yassine_Cherni_CV.pdf; the button appears only when it exists.
+  // Drop the exported PDF at public/cv/Yassine_Cherni_CV.pdf; the button appears once it is there (restart npm run dev).
   cv: "cv/Yassine_Cherni_CV.pdf",
 };
 
+// Technologies by id (technologies.js); the page links each one to the projects that use it
 export const stack = [
-  {
-    group: "Backend",
-    items: ["Java", "Spring Boot 3", "Spring Cloud", "Spring Security / JWT", "JPA / Hibernate", "Node.js / Express", "FastAPI"],
-  },
-  {
-    group: "Frontend",
-    items: ["TypeScript", "Next.js", "React", "Angular", "Tailwind CSS", "Three.js / R3F"],
-  },
-  {
-    group: "Data & infra",
-    items: ["PostgreSQL", "MySQL", "RabbitMQ", "MinIO", "Docker", "GitHub Actions", "Nginx", "Azure"],
-  },
-  {
-    group: "AI & mobile",
-    items: ["LLM integration", "Whisper", "scikit-learn", "Flutter", "Firebase"],
-  },
+  { group: "Backend", items: ["java", "spring-boot", "spring-cloud-gateway", "spring-security", "jwt", "jpa", "symfony", "node", "express", "fastapi"] },
+  { group: "Frontend", items: ["typescript", "nextjs", "react", "angular", "tailwind", "threejs", "r3f"] },
+  { group: "Data", items: ["postgresql", "mysql", "rabbitmq", "minio"] },
+  { group: "Delivery", items: ["docker", "github-actions", "nginx", "azure"] },
+  { group: "AI", items: ["llm", "whisper", "machine-learning", "sklearn"] },
+  { group: "Mobile", items: ["flutter", "firebase-auth"] },
 ];
 
 export const languages = [
@@ -40,28 +29,28 @@ export const languages = [
 export const experience = [
   {
     period: "Feb – Jul 2026",
-    title: "Full-stack developer · final-year project",
+    title: "Full-stack developer, final-year project",
     org: "Medianet, Tunis",
-    text: "Built and deployed the Medianet Incubator platform: Spring Boot microservices, two Next.js apps, AI pitch analysis.",
+    text: "Designed, built and deployed the Medianet Incubator platform: Spring Boot microservices, two Next.js applications and an AI coach for pitches.",
     project: "medianet-incubator",
   },
   {
     period: "2025",
     title: "Web developer intern",
     org: "WEBUP, Tunis",
-    text: "Front-end and back-end features for client applications with Angular, Spring Boot and MySQL.",
+    text: "Improved the front end and the back end of client applications with Angular, Spring Boot and MySQL.",
   },
   {
     period: "2024",
     title: "Full-stack JavaScript intern",
-    org: "Web development internship",
-    text: "Responsive React and Angular interfaces; Express.js APIs on a NoSQL database.",
+    org: "Web development internship, Tunisia",
+    text: "Responsive interfaces in React and Angular. Express.js APIs on a NoSQL database.",
   },
   {
     period: "2023",
-    title: "Full-stack developer · bachelor final-year internship",
-    org: "Angular & Spring Boot",
-    text: "REST APIs, JPA entities, validation and security; dynamic Angular modules and reactive forms.",
+    title: "Full-stack developer, bachelor's final internship",
+    org: "Web development internship, Tunisia",
+    text: "A Spring Boot API with JPA, validation and security. Angular modules and reactive forms.",
     project: "appointmentease",
   },
   {

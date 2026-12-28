@@ -1,0 +1,103 @@
+{
+  "decisions": [
+    {
+      "id": "five-services",
+      "title": "Five services, never more",
+      "status": "verified",
+      "context": "One person, one server. Each service costs memory, a pipeline and attention.",
+      "decision": "gateway, account, ai, coach and career. A new subject goes into one of them.",
+      "consequences": "career has become large: 159 endpoints and 33 tables.",
+      "evidence": ["code:docs/architecture.md"]
+    },
+    {
+      "id": "events-for-facts",
+      "title": "Events for what happened, HTTP for questions",
+      "status": "verified",
+      "context": "Some work needs an answer now, some only needs to be done.",
+      "decision": "A service asks another one over HTTP when it needs the answer. When something has happened, it publishes an event through RabbitMQ. Events carry identifiers only, no personal data.",
+      "consequences": "Deleting an account works even when a service is down. Reading a message queue is needed to understand what happened.",
+      "evidence": [
+        "code:libs/platform-starter/src/main/java/tn/nextrole/platform/events/Event.java",
+        "code:docs/architecture.md"
+      ]
+    },
+    {
+      "id": "own-outbox",
+      "title": "A small outbox of our own",
+      "status": "verified",
+      "context": "The architecture notes planned to use the event registry of Spring Modulith.",
+      "decision": "Two tables and two classes in the shared library.",
+      "consequences": "Each step can be read and tested. It is one more thing to maintain.",
+      "evidence": [
+        "code:libs/platform-starter/src/main/java/tn/nextrole/platform/events/Outbox.java",
+        "code:docs/architecture.md"
+      ]
+    },
+    {
+      "id": "one-cluster",
+      "title": "One PostgreSQL, four databases, two users each",
+      "status": "verified",
+      "context": "Four database servers would not fit in the memory available.",
+      "decision": "One PostgreSQL 17 cluster. Each service has its database, an owner for migrations and a restricted user for daily work.",
+      "consequences": "Services stay separate, but they share one server and its limit of 100 connections.",
+      "evidence": ["code:deploy/cluster/postgres.yaml"]
+    },
+    {
+      "id": "one-way-out",
+      "title": "One service talks to the AI providers",
+      "status": "verified",
+      "context": "Keys, costs, quotas and personal data are the same questions for every feature.",
+      "decision": "coach and career never call a provider. They give a task to ai, which chooses the model, cleans the text, counts and checks.",
+      "consequences": "Changing provider means changing a line in the administration. Every AI feature depends on this service.",
+      "evidence": ["code:services/ai/src/main/java/tn/nextrole/ai/model/ChatGateway.java"]
+    },
+    {
+      "id": "person-approves",
+      "title": "Nothing is sent without a yes",
+      "status": "verified",
+      "context": "A tool that applies for people can hurt them: a wrong company, a wrong claim, too many mails.",
+      "decision": "By default each e-mail waits for the person. Automatic sending is their own choice, and a mail with a fact that is not in the CV still waits. NextRole asks Gmail only for the right to send.",
+      "consequences": "Slower than full automation.",
+      "evidence": [
+        "code:services/career/src/main/java/tn/nextrole/career/apply/AutoApplyService.java",
+        "code:services/account/src/main/java/tn/nextrole/account/mail/GmailService.java"
+      ]
+    },
+    {
+      "id": "voice-two-ways",
+      "title": "Google's live voice first, our own behind it",
+      "status": "verified",
+      "context": "The live voice is faster and speaks Tunisian Arabic well. Its free offer lets Google use what is said, and does not cover Europe.",
+      "decision": "It is used by default, and the privacy page says so. When it fails, and for people in the EEA, Switzerland and the United Kingdom, our own speech recognition takes over.",
+      "consequences": "Two voice systems to keep working.",
+      "evidence": ["code:services/ai/src/main/java/tn/nextrole/ai/web/LiveController.java"]
+    },
+    {
+      "id": "closed-network",
+      "title": "Every door closed by default",
+      "status": "verified",
+      "context": "In Kubernetes any container can call any other one unless told otherwise.",
+      "decision": "Network rules forbid everything and then open the calls that the architecture lists.",
+      "consequences": "A new call between services must be declared, or it does not work.",
+      "evidence": ["code:deploy/cluster/network-policies.yaml"]
+    },
+    {
+      "id": "only-what-changed",
+      "title": "Build only what changed",
+      "status": "verified",
+      "context": "Building five services takes time and memory on a small machine.",
+      "decision": "The pipeline compares with the last successful build and only rebuilds the services that changed. A change in the shared libraries rebuilds all of them.",
+      "consequences": "Short pipelines. The comparison itself has to be right.",
+      "evidence": ["code:Jenkinsfile", "code:deploy/jenkins/ci.sh"]
+    },
+    {
+      "id": "no-redis",
+      "title": "No Redis yet",
+      "status": "verified",
+      "context": "Limits and short memories could live in a shared cache.",
+      "decision": "They stay in the gateway's memory while there is only one gateway.",
+      "consequences": "One container less. A second gateway will need the cache.",
+      "evidence": ["code:docs/architecture.md"]
+    }
+  ]
+}

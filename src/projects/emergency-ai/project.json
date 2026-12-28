@@ -1,0 +1,37 @@
+{
+  "slug": "emergency-ai",
+  "title": "Emergency AI",
+  "tagline": "Machine learning for ambulances: which call first, which vehicle, and where tomorrow's calls will come from.",
+  "kind": "Academic and personal project",
+  "context": "A platform to help emergency medical services decide.",
+  "period": { "label": "" },
+  "year": null,
+  "state": "In progress",
+  "categories": ["AI"],
+  "featured": false,
+  "role": { "title": "Machine learning and platform", "team": "", "mine": [] },
+  "users": [],
+  "brief": {
+    "problem": "An emergency service decides in seconds which call comes first and which ambulance goes. It also has to be ready before the calls arrive.",
+    "built": "Four parts: ranking the calls, forecasting the demand, placing the ambulances and analysing the results.",
+    "hardest": "",
+    "result": "In progress. There are no results to show yet."
+  },
+  "objectives": [
+    "Rank incoming calls by urgency",
+    "Forecast how many calls will come, and when",
+    "Place ambulances where they will be needed",
+    "Measure how well the service answers"
+  ],
+  "technologies": ["machine-learning"],
+  "figures": [],
+  "sources": { "cv": {"label": "My CV", "visibility": "unpublished"} },
+  "evidence": {
+    "level": "stated",
+    "note": "The work is in progress and its code is not published. This page only repeats what my CV says."
+  },
+  "links": [],
+  "lessons": [],
+  "limitations": [],
+  "improvements": []
+}

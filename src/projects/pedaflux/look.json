@@ -1,0 +1,9 @@
+{
+  "light": "#79530d",
+  "emblem": "cap",
+  "parts": {
+    "front": "window+cap",
+    "api": "server",
+    "db": "drum"
+  }
+}

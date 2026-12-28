@@ -1,0 +1,109 @@
+{
+  "decisions": [
+    {
+      "id": "db-per-service",
+      "title": "One database per service",
+      "status": "verified",
+      "context": "Users, applications, programmes, messages and AI conversations change at different speeds.",
+      "decision": "Five PostgreSQL databases. A service never reads another one's tables: it asks over HTTP and keeps only the identifier.",
+      "consequences": "Each service can change its tables alone. The price is memory on a small server, and no joins between services.",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "own-pitch-pipeline",
+      "title": "The videos never leave the server",
+      "status": "verified",
+      "context": "A pitch shows a founder's face, voice and idea before it is public.",
+      "decision": "Transcript, voice measures and image reading run in our own Python service. Only text goes to the language model.",
+      "consequences": "No cost per minute and no video sent outside, but small models and slower work.",
+      "evidence": ["code:backend/pitch-media-service/app.py"]
+    },
+    {
+      "id": "measured-first",
+      "title": "Measure first, then let the AI write",
+      "status": "verified",
+      "context": "A language model asked to judge a voice from a text invents what it cannot hear.",
+      "decision": "Speaking rate, pauses, hesitations and loudness are measured by code and given to the model as facts.",
+      "consequences": "The feedback quotes real numbers. The model explains; it does not measure.",
+      "evidence": [
+        "code:backend/pitch-media-service/app.py",
+        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java"
+      ]
+    },
+    {
+      "id": "compose",
+      "title": "Docker Compose rather than Kubernetes",
+      "status": "verified",
+      "context": "One server, one developer.",
+      "decision": "All containers are described in one Compose file, with health checks and start order.",
+      "consequences": "Simple to run and to explain. No automatic restart on another machine: there is only one.",
+      "evidence": ["code:docker-compose.yml", "report:Deployment choices"]
+    },
+    {
+      "id": "sse",
+      "title": "Server-Sent Events for everything live",
+      "status": "verified",
+      "context": "Permission changes, the assistant's answers and the stages of an analysis all go from the server to the browser.",
+      "decision": "One HTTP answer that stays open, rather than WebSocket.",
+      "consequences": "It passes through the gateway like any request. Long silences need a regular signal so the connection is not cut.",
+      "evidence": [
+        "code:backend/auth-service/src/main/java/com/medianet/auth/service/AuthEventService.java",
+        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/controller/AdminAiController.java"
+      ]
+    },
+    {
+      "id": "two-fronts",
+      "title": "Two web applications, not one with hidden pages",
+      "status": "verified",
+      "context": "The public site and the administration have different users and different risks.",
+      "decision": "A front office for founders, jury and mentors, and a separate back office for the team.",
+      "consequences": "No administration code reaches a visitor's browser. Some components exist twice.",
+      "evidence": ["code:frontend/nextjs-frontoffice/src/lib/api.ts", "code:frontend/nextjs-backoffice/src/lib/api.ts"]
+    },
+    {
+      "id": "permissions",
+      "title": "Permissions by module and action",
+      "status": "verified",
+      "context": "Four roles written in the code did not fit how the incubator shares its work.",
+      "decision": "13 modules, each with its actions (read, create, update, delete…). The admin composes roles from these 51 permissions; a role can extend another.",
+      "consequences": "New roles need no release. The code has to name a permission for each protected action.",
+      "evidence": ["code:backend/auth-service/src/main/java/com/medianet/auth/service/ModuleCatalog.java"]
+    },
+    {
+      "id": "mentor-per-programme",
+      "title": "A mentor for a startup in a programme",
+      "status": "verified",
+      "context": "A startup can join two programmes and need a different mentor in each.",
+      "decision": "The mentor is attached to the participation, not to the startup.",
+      "consequences": "One more entity (ProgrammeParticipant), and the history stays right.",
+      "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/entity/ProgrammeParticipant.java"]
+    },
+    {
+      "id": "merged-services",
+      "title": "Fewer services than first planned",
+      "status": "verified",
+      "context": "The first design had a session service, a scoring service and a mentor-matching service.",
+      "decision": "Sessions moved into programme-service, and scoring into admin-ai-service. The automatic matching of mentors was dropped.",
+      "consequences": "Fewer calls and less memory. programme-service became the biggest service, with 137 endpoints.",
+      "evidence": ["report:Retrospectives"]
+    },
+    {
+      "id": "next-over-angular",
+      "title": "Next.js instead of Angular",
+      "status": "verified",
+      "context": "The first screens were made with Angular 17.",
+      "decision": "Both applications were rebuilt with Next.js 14.",
+      "consequences": "Public pages are rendered on the server. The first screens had to be written again.",
+      "evidence": ["report:Retrospectives"]
+    },
+    {
+      "id": "rabbitmq",
+      "title": "RabbitMQ is installed, not used",
+      "status": "verified",
+      "context": "The design planned for services to be told about changes through messages.",
+      "decision": "The broker runs in Compose, but the services still call each other over HTTP.",
+      "consequences": "A slow service slows down the one that called it. It is the first thing I would change.",
+      "evidence": ["code:docker-compose.yml"]
+    }
+  ]
+}

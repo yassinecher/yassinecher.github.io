@@ -3,40 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#f3eee5" />
+    <meta name="theme-color" content="#f9dfcd" />
     <script>
       // Evening colours before the first paint, so night visitors don't get a flash of daylight
-      // (the same rule as src/lib/theme.js)
+      // (the same rule as src/lib/theme.js and src/lib/tunis.js)
       (function () {
         try {
           var choice = sessionStorage.getItem("lights");
-          var hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Africa/Tunis" }).format(new Date()));
+          var hour = (new Date().getUTCHours() + 1) % 24; // in Tunis
           var night = choice ? choice === "night" : hour >= 19 || hour < 6;
           document.documentElement.dataset.theme = night ? "night" : "day";
-          if (night) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#16130f");
+          if (night) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#30171c");
         } catch (e) {}
+        // The address names a part of the page: lay out the whole text, or the browser goes to the
+        // wrong place in it (src/lib/place.js)
+        if (location.hash.length > 1) document.documentElement.dataset.whole = "";
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yassine Cherni · Full-stack software engineer</title>
-    <meta
-      name="description"
-      content="Portfolio of Yassine Cherni, full-stack software engineer: Spring Boot microservices, Next.js and Angular, AI features and 3D on the web."
-    />
-    <meta property="og:title" content="Yassine Cherni · Full-stack software engineer" />
-    <meta
-      property="og:description"
-      content="A 3D studio portfolio: Spring Boot, Next.js and AI work, with case studies."
-    />
-    <meta property="og:image" content="https://yassinecher.github.io/og.jpg" />
-    <meta property="og:url" content="https://yassinecher.github.io/" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <!-- title -->
   </head>
   <body>
     <div id="root"></div>

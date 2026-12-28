@@ -1,0 +1,10 @@
+{
+  "light": "#1f5457",
+  "emblem": "thermometer",
+  "parts": {
+    "sensors": "thermometer",
+    "board": "circuit",
+    "platform": "antenna",
+    "dashboard": "gauge"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "slug": "medianet-incubator",
+  "title": "Medianet Incubator",
+  "tagline": "One platform for a startup incubator, from the first application to demo day.",
+  "kind": "Final-year engineering project",
+  "context": "Built for Medianet, a Tunisian digital services company that runs a startup incubator, as my final-year project at ESPRIT.",
+  "period": {
+    "label": "Feb – Oct 2026",
+    "note": "Six months planned (February to July), then improved until October. The code history starts on 20 May."
+  },
+  "year": 2026,
+  "state": "Deployed",
+  "categories": ["Full-stack", "AI"],
+  "featured": true,
+  "role": {
+    "title": "Only developer",
+    "team": "One developer, with a product owner at Medianet. Scrum, two-week sprints.",
+    "mine": [
+      "Analysis with the product owner: 18 user stories, 105 story points, 3 releases",
+      "Architecture and data model",
+      "Seven Java applications and the Python media service",
+      "Two Next.js applications",
+      "The AI pitch evaluation and the admin assistant",
+      "Docker images, CI/CD and the production server"
+    ]
+  },
+  "users": [
+    { "name": "Admin", "needs": "Creates programmes, roles and public pages, and decides on applications" },
+    { "name": "Founder", "needs": "Applies, sends pitch videos, follows tasks and meetings" },
+    { "name": "Jury member", "needs": "Scores applications and pitches on the programme's own criteria" },
+    { "name": "Mentor", "needs": "Opens slots, follows startups, writes coaching notes" },
+    { "name": "Programme manager", "needs": "Follows sessions, participants and progress" },
+    { "name": "Visitor", "needs": "Reads the programmes that are open to the public" }
+  ],
+  "brief": {
+    "problem": "The incubator ran its programmes with online forms from other tools, spreadsheets and e-mails. There was no single place to see who applied, who scores them and what comes next.",
+    "built": "Two web applications, an API gateway and five Java services with a database each, plus a Python service that analyses pitch videos without sending them to anyone else.",
+    "hardest": "Making the AI's marks for a pitch fair. The first version gave almost the same mark to a contest winner and to a deliberately bad talk.",
+    "result": "It runs online. On five reference videos the gap between the best and the worst pitch grew from 1.4 to 5.0 points out of 10, and preparing a video went from about 89 to 13 seconds."
+  },
+  "objectives": [
+    "Describe a programme as a path of typed sessions (application, preselection, pitch day, onboarding, incubation, demo day), each open only to the right people",
+    "Keep one reliable source for applications, scores, participants and dates",
+    "Let the admin decide who may do what, down to a single action",
+    "Keep a trace of every message sent to founders, jury and mentors",
+    "Give each pitch a second opinion that is the same each time, without the video leaving the incubator's server"
+  ],
+  "technologies": [
+    "spring-boot@3.2",
+    "java@21",
+    "spring-cloud-gateway",
+    "eureka",
+    "nextjs@14",
+    "typescript",
+    "postgresql@15",
+    "minio",
+    "python@3.11",
+    "fastapi",
+    "whisper",
+    "llm",
+    "docker",
+    "github-actions",
+    "nginx",
+    "rabbitmq"
+  ],
+  "figures": [
+    { "value": "275", "label": "REST endpoints in five Java services", "source": "counted in the code" },
+    {
+      "value": "51",
+      "label": "permissions in 13 modules",
+      "source": "code:backend/auth-service/src/main/java/com/medianet/auth/service/ModuleCatalog.java"
+    },
+    { "value": "48", "label": "entities in five databases", "source": "counted in the code" },
+    { "value": "85", "label": "JUnit tests", "source": "counted in the code" }
+  ],
+  "results": {
+    "intro": "Measured by me during the project. The five videos are public pitches whose ranking is known; I replayed all of them after each change of the scoring rules.",
+    "rows": [
+      {
+        "what": "Gap between the best and the worst of five reference pitches",
+        "before": "1.4 / 10",
+        "after": "5.0 / 10"
+      },
+      { "what": "Hesitations found in the same recording", "before": "0", "after": "59" },
+      { "what": "Words wrongly counted as drawn out", "before": "70", "after": "17" },
+      { "what": "Preparing a video (sound, transcript, images)", "before": "about 89 s", "after": "about 13 s" },
+      { "what": "The same image described five times", "before": "different answers", "after": "same answer" }
+    ],
+    "source": "report:Chapter 7, tests and results"
+  },
+  "sources": {
+    "code": {
+      "label": "Medianet_Incubateur",
+      "url": "https://github.com/yassinecher/Medianet_Incubateur",
+      "commit": "35e6f15c457897a6750e1cb6fb835afe95f689f7",
+      "visibility": "public"
+    },
+    "report": { "label": "Final-year report", "visibility": "unpublished" }
+  },
+  "evidence": { "level": "source", "note": "Read in the source code at commit 35e6f15 and in my final-year report." },
+  "links": [
+    { "label": "Live platform", "url": "https://medianetincubator.duckdns.org/" },
+    { "label": "Source code", "url": "https://github.com/yassinecher/Medianet_Incubateur" }
+  ],
+  "cover": { "src": "projects/medianet.jpg", "alt": "Public home page of the Medianet incubator" },
+  "gallery": [
+    {
+      "src": "projects/medianet/home.jpg",
+      "caption": "The public home page, built from blocks the admin edits"
+    },
+    {
+      "src": "projects/medianet/programmes.jpg",
+      "caption": "The programme catalogue, with search and status filters"
+    },
+    { "src": "projects/medianet/register.jpg", "caption": "Sign-up for founders, by e-mail or with Google" }
+  ],
+  "lessons": [
+    "Measure before you tune. Without the five reference videos I would have kept changing the prompt by feel.",
+    "An AI answer is an input, not a result: the server recomputes the mark and refuses advice that cannot add up.",
+    "Independent services still share one thing, the user's rights, and that needs its own design.",
+    "A small server is a design constraint. Memory decided the start order, the image build and the size of the AI models."
+  ],
+  "limitations": [
+    "The database schema is updated by Hibernate; there is no migration tool.",
+    "The CI pipeline compiles and builds everything but skips the unit tests.",
+    "The assistant service and the two web applications have no automated tests.",
+    "Everything runs on one server, and services wait for each other's answers. RabbitMQ is installed but no code uses it yet.",
+    "The usefulness of the pitch advice has not been measured on a whole programme."
+  ],
+  "improvements": [
+    "Versioned migrations (Flyway) instead of automatic schema updates",
+    "Run the tests in the pipeline before each deployment",
+    "Send e-mails and roster updates through RabbitMQ, so a slow service no longer holds up the others",
+    "Follow one programme from start to end and ask founders whether the pitch advice helped"
+  ]
+}

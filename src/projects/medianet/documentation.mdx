@@ -1,0 +1,145 @@
+## Introduction
+
+Medianet runs a startup incubator in Tunis. A programme goes through several steps: an open call, a selection by a jury, a pitch day, onboarding, mentoring and a demo day. My final-year project was to give the incubator one platform for all of it.
+
+I was the only developer. I worked with a product owner at Medianet, in two-week sprints, from the first interviews to the server that runs the platform today.
+
+## The problem
+
+Before the platform, each step lived somewhere else. Applications came through forms made in other tools. Jury members received them by e-mail and marked them on paper or in spreadsheets. Calendars were kept by hand, and nobody could say for sure whether a message had arrived.
+
+Three things followed from that:
+
+- a score could not be explained later, because nobody kept how it had been made;
+- access to the documents was hard to control;
+- the figures of each programme had to be counted again by hand.
+
+<Users />
+
+## Objectives
+
+<Goals />
+
+The last one became a research question of its own: **how objective, repeatable and useful can the evaluation of a pitch be, if the video may never leave the incubator's server?**
+
+## My role
+
+<Mine />
+
+## Research and planning
+
+I first described the incubator's real process with the product owner, then cut it into 18 user stories and three releases: the foundations and the programme builder (42 points), applications, scoring and the pitch analysis (45), then visibility, participants and communication (18).
+
+The first architecture was too ambitious. It had a document database, a cache, a distributed file system and a model trained to match mentors with startups. None of them answered a need we could name, so I removed them one after the other. What stayed is PostgreSQL, one object store and services cut by subject.
+
+<Decisions only={["merged-services", "next-over-angular"]} />
+
+## Architecture
+
+A browser only knows one address. <Part id="nginx" /> receives everything and passes API calls to <Part id="api-gateway" />, which sends each path to the service that owns the subject. A service answers from its own database. When it needs something from another subject, it asks that service over HTTP, with the token of the person who made the request.
+
+<FlowLinks />
+
+<Decisions only={["db-per-service", "compose", "two-fronts", "sse", "rabbitmq"]} />
+
+## Core features
+
+### A programme is a path of sessions
+
+The admin builds a programme as a path: a session for the applications, one for the preselection, a pitch day, and so on. Each session has a type, dates, a place, the people it is open to, and can contain days and activities. The dates that visitors see, such as the closing date of the applications, come from the sessions, so they cannot disagree with them.
+
+### Scores that can be explained
+
+Each programme has its own criteria and weights. A juror marks each criterion once per session. The code divides by the sum of the weights, so a programme whose weights do not add up to 100 still gives a fair score.
+
+```java title="Evaluation.java"
+public void calculateWeightedScore() {
+    if (criteriaScores != null && !criteriaScores.isEmpty()) {
+        double weightedSum = 0;
+        double totalWeight = 0;
+        for (CriteriaScore cs : criteriaScores) {
+            if (cs.getScore() != null && cs.getWeight() != null) {
+                weightedSum += cs.getScore() * cs.getWeight();
+                totalWeight += cs.getWeight();
+            }
+        }
+        this.weightedScore = totalWeight > 0 ? weightedSum / totalWeight : null;
+    }
+}
+```
+
+### A coach for the pitch
+
+A founder uploads a video and receives a mark for each dimension, the reasons, and what to work on next. The voice is measured by code: speaking rate, pauses, hesitations, loudness. The language model receives these figures and the transcript, and writes the comments.
+
+<Decisions only={["own-pitch-pipeline", "measured-first"]} />
+
+### An assistant for the team
+
+In the back office, the admin can ask for things in plain words: find an application, prepare an invitation, add a training day. Reading happens at once. A change waits for a confirmation and can be undone.
+
+### Public pages without a developer
+
+Each programme has a public page, and the incubator has a home page. Both are made of blocks that the admin orders, edits as a draft and publishes. Text colours are checked against their background, so a page stays readable whatever the theme.
+
+<Gallery />
+
+## Database design
+
+Five databases, 48 entities. A service stores the identifier of something that belongs to another service, never a copy of its table. When a name is needed often, it is kept as a snapshot, and refreshed when the list is read.
+
+<Stores />
+
+<Decisions only={["mentor-per-programme"]} />
+
+## API and integrations
+
+275 endpoints, grouped by subject behind the gateway. Outside services are each used by one service only, so replacing one means changing one place.
+
+<Outside />
+
+## Security and permissions
+
+A person signs in with an e-mail and a password, or with Google. The services check the token themselves; the gateway only stops tokens that are out of date.
+
+<Decisions only={["permissions"]} />
+
+Some rules are not only permissions:
+
+- a private or hidden session is filtered on the server, never only in the page;
+- a link to reset a password works once, and only its fingerprint is stored;
+- the pictures imported from a link go through a check that refuses private addresses.
+
+## Deployment
+
+Nobody deploys by hand: a change on the main branch is online after a few steps.
+
+<Delivery />
+
+The server is small, and this shaped the deployment more than anything else: see <ChallengeLink id="small-server" /> and <ChallengeLink id="upload-limit" />.
+
+## Testing and quality
+
+There are 85 unit tests on the rules that must not break: tokens, permissions, weighted scores, session dates, invitations. I then checked the main scenarios by hand on the deployed platform: sign-in, a permission changed during a session, a draft programme picked up later, a 2 GB upload, a full pitch analysis, and what a visitor may not see.
+
+The evaluation of pitches has its own test: five public videos whose ranking is known, replayed after every change.
+
+## Challenges and solutions
+
+These are the problems that took real work. Each one can be checked in the code or in my report.
+
+<Challenges />
+
+## Results
+
+<Results />
+
+## What I learned
+
+<Lessons />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

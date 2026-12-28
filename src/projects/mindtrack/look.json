@@ -1,0 +1,24 @@
+{
+  "light": "#2b5c49",
+  "emblem": "smile",
+  "parts": {
+    "accounts": "phone+idcard",
+    "moods": "phone+smile",
+    "activities": "phone+shoe",
+    "advices": "phone+bubbles",
+    "voice": "phone+microphone",
+    "dashboard": "phone+chart",
+    "database": "cabinet",
+    "aiservice": "lightbulb",
+    "aichat": "armchair",
+    "emotion": "mask",
+    "predictor": "gauge",
+    "reminder": "alarmclock",
+    "sqlite": "drum",
+    "gemini": "typewriter",
+    "analyze": "scales",
+    "firestore": "drum+smile",
+    "cloudinary": "photos",
+    "firebase-auth": "padlock"
+  }
+}

@@ -1,0 +1,48 @@
+## Introduction
+
+This is the small Python service behind the suggestions of [GamingGear's](/projects/gaminggear) PC builder. It receives a wish, such as "eight cores and twelve gigabytes of graphics memory", and answers with five PCs that people really built.
+
+## The problem
+
+Compatibility is hard to compute: sockets, memory types, sizes and power all have to agree. But thousands of people have already solved it and published their machine. The idea is to look for the nearest one instead of inventing another.
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Architecture
+
+The preparation and the API never run together. The first one is slow, uses a browser and a notebook, and leaves a few files. The second one loads them and answers.
+
+<FlowLinks />
+
+<Decisions />
+
+## The data
+
+| Step | PCs left |
+|---|---|
+| Published PCs collected | 1,100 |
+| With every detail of every part | 447 |
+
+Five features describe a PC: processor cores, processor speed, memory speed, graphics memory and power supply.
+
+## The API
+
+```http title="POST /recommend"
+{ "CPU_Core_Count": 8, "Video Card_Memory": 12 }
+```
+
+An unknown feature is refused with the list of the known ones, and a value that is not a number is refused too. The answer holds the name and the five figures of each PC.
+
+## Challenges and solutions
+
+<Challenges />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

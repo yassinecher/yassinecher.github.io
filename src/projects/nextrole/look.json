@@ -1,0 +1,29 @@
+{
+  "light": "#74202f",
+  "emblem": "microphone",
+  "parts": {
+    "web": "window+microphone",
+    "traefik": "trafficlight",
+    "gateway": "booth",
+    "account": "idcard",
+    "coach": "whistle",
+    "ai": "switchboard",
+    "career": "briefcase",
+    "rabbitmq": "conveyor",
+    "account-db": "drum+idcard",
+    "coach-db": "drum+whistle",
+    "ai-db": "drum+switchboard",
+    "whisper": "headphones",
+    "career-db": "drum+briefcase",
+    "brevo": "envelope",
+    "oauth": "keys",
+    "gmail": "mailbox",
+    "konnect": "cardreader",
+    "llm": "typewriter",
+    "azure-speech": "megaphone",
+    "gemini": "telephone",
+    "jobs": "newspaper",
+    "apify": "spider",
+    "github": "branch"
+  }
+}

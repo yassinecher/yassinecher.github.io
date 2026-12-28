@@ -1,0 +1,35 @@
+{
+  "challenges": [
+    {
+      "id": "ten-filters",
+      "title": "Ten filters, all optional",
+      "area": "Business logic",
+      "status": "verified",
+      "problem": "A candidate can combine a word, a minimum and a maximum salary, types of contract, a category, an experience, a date and a distance. Or none of them.",
+      "difficulty": "Writing one query per combination is impossible, and gluing pieces of SQL together is dangerous.",
+      "solution": "Each filter that was chosen adds one condition to a specification, and the database receives a single query.",
+      "how": "The distance is turned into degrees (111 km for one degree) and compared with the coordinates of the offer.",
+      "tradeoffs": "It finds a square, not a circle, and one degree of longitude is shorter than 111 km in Tunisia. For a list of offers it is close enough.",
+      "code": {
+        "file": "OffresService.java",
+        "path": "src/main/java/com/Backend/DriveExpertTN/Offres/OffresService.java",
+        "lang": "java",
+        "source": "Specification<Offres> spec = Specification.where(null);\n// …\nif (salaryMin != null) {\n    spec = spec.and((root, query, criteriaBuilder) ->\n            criteriaBuilder.greaterThanOrEqualTo(root.get(\"offeredSalary\"), salaryMin));\n}\n// …\nif (lat != null && lng != null && range != null) {\n    double radius = range / 111.0; // Convert range in km to degrees\n    spec = spec.and((root, query, criteriaBuilder) ->\n            criteriaBuilder.and(\n                    criteriaBuilder.between(root.get(\"lat\"), lat - radius, lat + radius),\n                    criteriaBuilder.between(root.get(\"lng\"), lng - radius, lng + radius)\n            ));\n}"
+      },
+      "parts": ["offres", "db"],
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Offres/OffresService.java"]
+    },
+    {
+      "id": "found-by-search-engines",
+      "title": "An offer must be readable without the application",
+      "area": "Integration",
+      "status": "inferred",
+      "problem": "An Angular page is empty until its code has run. An offer that search engines cannot read finds fewer candidates.",
+      "difficulty": "The same code has to run on a server, where there is no window and no local storage.",
+      "solution": "The public site is prepared on the server. The administration, which nobody should find, is not.",
+      "tradeoffs": "A Node server to run next to the API.",
+      "parts": ["site", "ssr"],
+      "evidence": ["web:server.ts", "web:src/main.server.ts"]
+    }
+  ]
+}

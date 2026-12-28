@@ -1,0 +1,86 @@
+{
+  "slug": "oscar-recrutement",
+  "title": "OscarRecrutement",
+  "tagline": "A recruitment site where candidates find offers near them, and companies manage theirs.",
+  "kind": "Academic and personal project",
+  "context": "A job site with three spaces: candidates, companies and administrators.",
+  "period": { "label": "Aug 2024 – Mar 2025", "note": "From the first and the last change in the code of the API." },
+  "year": 2025,
+  "state": "Finished",
+  "categories": ["Full-stack"],
+  "featured": false,
+  "role": {
+    "title": "Full-stack developer",
+    "team": "33 of the 34 changes of the API are mine.",
+    "mine": ["The API and its database", "The public site, with pages prepared on the server", "The administration"]
+  },
+  "users": [
+    { "name": "Candidate", "needs": "Finds offers by word, place, salary or type, and applies with a CV" },
+    { "name": "Company", "needs": "Publishes offers, reads applications, keeps a selection of CVs" },
+    { "name": "Administrator", "needs": "Opens company accounts, manages categories and specialities" }
+  ],
+  "brief": {
+    "problem": "An offer is only useful if the right person finds it, and most people look for work near where they live.",
+    "built": "A public site prepared on the server so that search engines can read it, a separate administration, and one Spring Boot API with PostgreSQL.",
+    "hardest": "A search with ten optional filters, including the distance, that stays one readable query.",
+    "result": "Three spaces around the same offers, served by 44 endpoints."
+  },
+  "objectives": [
+    "Search by word, salary, type, experience, date and distance, in any combination",
+    "Let search engines read every offer",
+    "Give each company its own space, opened by the administrator"
+  ],
+  "technologies": [
+    "angular@15",
+    "typescript",
+    "angular-ssr",
+    "node",
+    "express",
+    "spring-boot@3.1",
+    "java@17",
+    "postgresql",
+    "spring-security",
+    "jwt",
+    "jpa",
+    "angular-material",
+    "primeng",
+    "tailwind",
+    "cloudinary",
+    "docker"
+  ],
+  "figures": [
+    { "value": "44", "label": "REST endpoints", "source": "counted in the code" },
+    { "value": "3", "label": "separate spaces, in two web applications", "source": "counted in the code" },
+    { "value": "10", "label": "entities", "source": "counted in the code" }
+  ],
+  "sources": {
+    "api": { "label": "AfkarBackend", "commit": "f3dd5f69afaaf1c9aabedf16c5dafa101cc4ab8b", "visibility": "private" },
+    "web": {
+      "label": "OscarFrontend",
+      "url": "https://github.com/yassinecher/OscarFrontend",
+      "commit": "80ef58d1b9b32e5efd3d30c3223991cf16e55492",
+      "visibility": "public"
+    },
+    "admin": {
+      "label": "OscarRecrutement---admin",
+      "url": "https://github.com/yassinecher/OscarRecrutement---admin",
+      "commit": "df165e53586e63957cc4e05adbf9a97bdeb76854",
+      "visibility": "public"
+    }
+  },
+  "evidence": {
+    "level": "source",
+    "note": "Read in the source code of the three repositories. The API's repository is private, so its files are named but not linked."
+  },
+  "links": [
+    { "label": "Public site code", "url": "https://github.com/yassinecher/OscarFrontend" },
+    { "label": "Administration code", "url": "https://github.com/yassinecher/OscarRecrutement---admin" }
+  ],
+  "lessons": [],
+  "limitations": [
+    "There are no automated tests.",
+    "Offers are not scored for a candidate: a \"related\" offer is one with the same category or the same company.",
+    "The distance is a square around the person, not a circle."
+  ],
+  "improvements": ["Suggest offers from the content of a CV", "Tests of the search and of the rights"]
+}

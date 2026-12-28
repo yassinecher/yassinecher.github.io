@@ -1,0 +1,22 @@
+{
+  "decisions": [
+    {
+      "id": "real-builds",
+      "title": "Suggest PCs that exist",
+      "status": "verified",
+      "context": "A model that combines parts by itself must know every rule of compatibility.",
+      "decision": "Search among complete PCs that people built, instead of assembling new ones.",
+      "consequences": "Compatibility comes for free. A new part only appears once somebody has used it.",
+      "evidence": ["code:main.py"]
+    },
+    {
+      "id": "prepared-files",
+      "title": "Prepare once, load at the start",
+      "status": "verified",
+      "context": "The data does not change while the API runs.",
+      "decision": "The notebook saves the scale, the model and the table. The API only reads them.",
+      "consequences": "The API is 90 lines. New data means running the notebook again.",
+      "evidence": ["code:main.py", "code:TrainingNoteBook.ipynb"]
+    }
+  ]
+}

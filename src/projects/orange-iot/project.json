@@ -1,0 +1,33 @@
+{
+  "slug": "orange-iot",
+  "title": "Orange IoT Prototype",
+  "tagline": "From a sensor on a table to a live dashboard, during a hackathon.",
+  "kind": "Hackathon",
+  "context": "Orange Digital Center, Tunis.",
+  "period": { "label": "2023" },
+  "year": 2023,
+  "state": "Prototype",
+  "categories": ["IoT"],
+  "featured": false,
+  "role": {
+    "title": "IoT and embedded developer",
+    "team": "In a team.",
+    "mine": ["The connected prototype", "Sending the readings to the platform", "The dashboard"]
+  },
+  "users": [],
+  "brief": {
+    "problem": "Answer an IoT challenge as a team, in the time of a hackathon.",
+    "built": "Sensors on a microcontroller that send their readings to a real-time platform, and a dashboard to follow them.",
+    "hardest": "",
+    "result": "A connected prototype, from the sensor to the screen."
+  },
+  "objectives": ["Read sensors with a microcontroller", "Send the readings as they come", "Follow them on a dashboard"],
+  "technologies": ["sensors", "microcontrollers", "realtime-cloud"],
+  "figures": [],
+  "sources": { "cv": {"label": "My CV", "visibility": "unpublished"} },
+  "evidence": { "level": "stated", "note": "There is no source code to read. This page only repeats what my CV says." },
+  "links": [],
+  "lessons": [],
+  "limitations": [],
+  "improvements": []
+}

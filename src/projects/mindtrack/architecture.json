@@ -1,0 +1,400 @@
+{
+  "summary": "The phone does most of the work: screens, services and a SQLite database live in the application. Firebase and Gemini are called from it directly.",
+  "height": { "of": "lines", "label": "lines of Dart" },
+  "zones": [
+    { "id": "screens", "label": "Screens" },
+    { "id": "services", "label": "Services inside the application" },
+    { "id": "stores", "label": "Storage and other services" }
+  ],
+  "components": [
+    {
+      "id": "accounts",
+      "name": "LoginPage, RegisterPage",
+      "kind": "mobile",
+      "zone": "screens",
+      "at": [0, 0],
+      "tech": ["flutter", "getx"],
+      "does": "Creates an account on the phone, or opens one.",
+      "size": { "lines": 744 },
+      "status": "verified",
+      "evidence": ["code:lib/controllers/login_controller.dart", "code:lib/controllers/register_controller.dart"]
+    },
+    {
+      "id": "moods",
+      "name": "MoodsScreen",
+      "kind": "mobile",
+      "zone": "screens",
+      "at": [0, -1],
+      "tech": ["flutter", "fl-chart"],
+      "does": "Writes a mood, and shows the list, the calendar, the statistics and the trends.",
+      "why": "The first tab: one tap from the start.",
+      "size": { "lines": 576 },
+      "status": "verified",
+      "evidence": ["code:lib/modules/moods/moods_screen.dart"]
+    },
+    {
+      "id": "activities",
+      "name": "ActivitiesScreen",
+      "kind": "mobile",
+      "zone": "screens",
+      "at": [0, 1],
+      "tech": ["flutter"],
+      "does": "Activities done or planned, with ideas from the AI.",
+      "size": { "lines": 184 },
+      "status": "verified",
+      "evidence": ["code:lib/modules/activities/activities_screen.dart"]
+    },
+    {
+      "id": "advices",
+      "name": "AiChatScreen",
+      "kind": "mobile",
+      "zone": "screens",
+      "at": [0, 2],
+      "tech": ["flutter"],
+      "does": "A conversation that ends with five pieces of advice.",
+      "size": { "lines": 312 },
+      "status": "verified",
+      "evidence": ["code:lib/modules/advices/ai_chat_screen.dart"]
+    },
+    {
+      "id": "voice",
+      "name": "MoodVoicePage",
+      "kind": "mobile",
+      "zone": "screens",
+      "at": [0, 3],
+      "tech": ["flutter"],
+      "does": "Listens, writes down what was said with the phone's own speech recognition, and finds the emotion.",
+      "size": { "lines": 201 },
+      "status": "verified",
+      "evidence": ["code:lib/modules/moods/mood_voice_page.dart"]
+    },
+    {
+      "id": "dashboard",
+      "name": "MoodDashboardPage",
+      "kind": "mobile",
+      "zone": "screens",
+      "at": [0, 4],
+      "tech": ["flutter"],
+      "does": "Spoken moods, happy moments and the stress figure of the week.",
+      "size": { "lines": 276 },
+      "status": "verified",
+      "evidence": ["code:lib/modules/moods/mood_dashboard_page.dart"]
+    },
+    {
+      "id": "database",
+      "name": "DatabaseHelper",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 0.3],
+      "tech": ["dart"],
+      "does": "Reads and writes the local database, and tells the screens when a mood changes.",
+      "why": "Screens never write SQL.",
+      "size": { "lines": 278 },
+      "status": "verified",
+      "evidence": ["code:lib/services/database_helper.dart"]
+    },
+    {
+      "id": "aiservice",
+      "name": "AiService",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 1.2],
+      "tech": ["dart"],
+      "does": "Asks for ideas of activities.",
+      "size": { "lines": 30 },
+      "status": "verified",
+      "evidence": ["code:lib/services/ai_service.dart"]
+    },
+    {
+      "id": "aichat",
+      "name": "AiChatService",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 2],
+      "tech": ["dart"],
+      "does": "Leads the conversation, decides when enough was said, and turns it into advice.",
+      "why": "The answers of the model have to be checked before the screen can use them.",
+      "size": { "lines": 236 },
+      "status": "verified",
+      "evidence": ["code:lib/modules/advices/ai_chat_service.dart"]
+    },
+    {
+      "id": "emotion",
+      "name": "EmotionAnalyzer",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 3],
+      "tech": ["dart"],
+      "does": "Sends a sentence and keeps the emotion with the highest score.",
+      "size": { "lines": 42 },
+      "status": "verified",
+      "evidence": ["code:lib/services/emotion_analyzer.dart"]
+    },
+    {
+      "id": "predictor",
+      "name": "stress_predictor.dart",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 4],
+      "tech": ["dart"],
+      "does": "The stress figure of the week: an average in which anger and fear weigh 1.3, sadness 1.15 and joy 0.85.",
+      "size": { "lines": 67 },
+      "status": "verified",
+      "evidence": ["code:lib/services/stress_predictor.dart"]
+    },
+    {
+      "id": "reminder",
+      "name": "flutter_local_notifications",
+      "kind": "job",
+      "zone": "services",
+      "at": [1, -0.8],
+      "tech": ["flutter"],
+      "does": "The package that asks the phone to show a reminder every day, even when the application is closed.",
+      "why": "At eight in the morning, until the person chooses another hour or switches it off.",
+      "status": "verified",
+      "evidence": ["code:lib/modules/moods/moods_screen.dart"]
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "kind": "database",
+      "zone": "stores",
+      "at": [2, 0.3],
+      "tech": ["sqlite"],
+      "does": "The journal, on the phone.",
+      "why": "It works without a network, and the journal is not sent anywhere.",
+      "holds": ["users", "moods", "activities", "advices"],
+      "status": "verified",
+      "evidence": ["code:lib/services/database_helper.dart"]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini 2.5 Flash",
+      "kind": "external",
+      "zone": "stores",
+      "at": [2, 1.6],
+      "tech": ["gemini"],
+      "does": "Answers in the conversation, writes advice and ideas of activities.",
+      "status": "verified",
+      "evidence": ["code:lib/modules/advices/ai_chat_service.dart"],
+      "outside": true
+    },
+    {
+      "id": "analyze",
+      "name": "/analyze",
+      "kind": "ai",
+      "zone": "stores",
+      "at": [2, 3],
+      "port": 3000,
+      "does": "Returns the emotions of a sentence with a score for each.",
+      "status": "unknown",
+      "statusNote": "The call is in the code. The server itself is not in the repository.",
+      "evidence": ["code:lib/services/emotion_analyzer.dart"]
+    },
+    {
+      "id": "firestore",
+      "name": "Cloud Firestore",
+      "kind": "database",
+      "zone": "stores",
+      "at": [2, 4],
+      "tech": ["firestore"],
+      "does": "Spoken moods and happy moments.",
+      "holds": ["moods", "happyMoments"],
+      "status": "verified",
+      "evidence": ["code:lib/modules/moods/mood_voice_page.dart", "code:lib/modules/moods/happy_moment_page.dart"],
+      "outside": true
+    },
+    {
+      "id": "cloudinary",
+      "name": "Cloudinary",
+      "kind": "storage",
+      "zone": "stores",
+      "at": [2, 5],
+      "tech": ["cloudinary"],
+      "does": "The pictures of happy moments.",
+      "status": "verified",
+      "evidence": ["code:lib/modules/moods/happy_moment_page.dart"],
+      "outside": true
+    },
+    {
+      "id": "firebase-auth",
+      "name": "Firebase Auth",
+      "kind": "external",
+      "zone": "stores",
+      "at": [2, 6],
+      "tech": ["firebase-auth"],
+      "does": "Installed. The application asks it who is signed in, but nobody signs in through it: accounts are in SQLite.",
+      "status": "planned",
+      "evidence": ["code:lib/main.dart", "code:lib/controllers/login_controller.dart"],
+      "outside": true
+    }
+  ],
+  "connections": [
+    {
+      "id": "moods-db",
+      "from": "moods",
+      "to": "database",
+      "type": "call",
+      "label": "MoodService",
+      "main": true
+    },
+    {
+      "id": "moods-reminder",
+      "from": "moods",
+      "to": "reminder",
+      "type": "call",
+      "label": "The hour of the daily reminder"
+    },
+    {
+      "id": "activities-db",
+      "from": "activities",
+      "to": "database",
+      "type": "call",
+      "label": "Activities",
+      "main": true
+    },
+    {
+      "id": "activities-ai",
+      "from": "activities",
+      "to": "aiservice",
+      "type": "call",
+      "label": "Asks for ideas",
+      "main": true
+    },
+    {
+      "id": "advices-chat",
+      "from": "advices",
+      "to": "aichat",
+      "type": "call",
+      "label": "The conversation",
+      "main": true
+    },
+    { "id": "advices-db", "from": "advices", "to": "database", "type": "call", "label": "AdviseService" },
+    { "id": "accounts-db", "from": "accounts", "to": "database", "type": "call", "label": "The account" },
+    {
+      "id": "voice-emotion",
+      "from": "voice",
+      "to": "emotion",
+      "type": "call",
+      "label": "The sentence",
+      "main": true
+    },
+    {
+      "id": "voice-firestore",
+      "from": "voice",
+      "to": "firestore",
+      "type": "http",
+      "label": "Saves the spoken mood",
+      "main": true
+    },
+    {
+      "id": "dashboard-firestore",
+      "from": "dashboard",
+      "to": "firestore",
+      "type": "http",
+      "label": "Reads moods and moments",
+      "main": true
+    },
+    {
+      "id": "dashboard-predictor",
+      "from": "dashboard",
+      "to": "predictor",
+      "type": "call",
+      "label": "The moods of the week",
+      "main": true
+    },
+    {
+      "id": "dashboard-cloudinary",
+      "from": "dashboard",
+      "to": "cloudinary",
+      "type": "file",
+      "label": "Pictures"
+    },
+    { "id": "db-sqlite", "from": "database", "to": "sqlite", "type": "sql", "label": "SQL", "main": true },
+    {
+      "id": "aiservice-gemini",
+      "from": "aiservice",
+      "to": "gemini",
+      "type": "http",
+      "label": "Ideas of activities",
+      "main": true
+    },
+    {
+      "id": "aichat-gemini",
+      "from": "aichat",
+      "to": "gemini",
+      "type": "http",
+      "label": "Conversation, then JSON",
+      "main": true
+    },
+    {
+      "id": "emotion-analyze",
+      "from": "emotion",
+      "to": "analyze",
+      "type": "http",
+      "label": "POST /analyze",
+      "main": true
+    }
+  ],
+  "flows": [
+    {
+      "id": "advice",
+      "title": "A conversation becomes advice",
+      "steps": [
+        { "who": "Person", "via": ["advices-chat", "aichat-gemini"], "text": "They say what is on their mind." },
+        {
+          "via": ["aichat-gemini", "advices-chat"],
+          "back": true,
+          "text": "The model answers with a question, not with advice."
+        },
+        {
+          "who": "After each message",
+          "via": ["advices-chat", "aichat-gemini"],
+          "text": "The service asks the model: did you understand, and is it enough? At least two exchanges are needed."
+        },
+        { "via": ["aichat-gemini"], "back": true, "text": "Yes. A short summary comes with the answer." },
+        { "via": ["aichat-gemini"], "text": "Five pieces of advice are asked for, as JSON." },
+        {
+          "via": ["aichat-gemini"],
+          "back": true,
+          "text": "If the answer cannot be read, it is asked again, five times at most."
+        },
+        { "via": ["advices-chat"], "back": true, "text": "The five are shown. The person ticks the ones to keep." },
+        { "via": ["advices-db", "db-sqlite"], "text": "They are saved on the phone." },
+        { "via": ["db-sqlite", "advices-db"], "back": true, "text": "From now on they are in the list of advice, sorted by emotion." }
+      ]
+    },
+    {
+      "id": "spoken",
+      "title": "A spoken mood",
+      "steps": [
+        { "who": "Person", "at": "voice", "text": "They speak. The phone writes the words down." },
+        { "via": ["voice-emotion", "emotion-analyze"], "text": "The sentence is sent to be read." },
+        {
+          "via": ["emotion-analyze", "voice-emotion"],
+          "back": true,
+          "text": "Each emotion has a score. The highest one is kept, and the screen answers with a short sentence for it."
+        },
+        { "via": ["voice-firestore"], "text": "The mood is saved with the sentence." },
+        { "via": ["voice-firestore"], "back": true, "text": "The application says that it is saved." }
+      ]
+    },
+    {
+      "id": "typed",
+      "title": "A typed mood",
+      "steps": [
+        {
+          "who": "Person",
+          "via": ["moods-db"],
+          "text": "An emotion, a stress level from 1 to 10 and a comment."
+        },
+        { "via": ["db-sqlite"], "text": "Saved on the phone, even without a network." },
+        {
+          "via": ["db-sqlite", "moods-db"],
+          "back": true,
+          "text": "The list, the calendar and the charts update themselves."
+        }
+      ]
+    }
+  ]
+}

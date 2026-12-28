@@ -1,0 +1,335 @@
+{
+  "summary": "Facts that must last, such as doctors and appointments, go to a Spring Boot API. What happens now, such as messages, presence and calls, goes through Firebase.",
+  "height": { "of": "lines", "label": "lines of TypeScript" },
+  "zones": [
+    { "id": "screens", "label": "Angular application, screens" },
+    { "id": "services", "label": "Angular application, services" },
+    { "id": "back", "label": "Servers" }
+  ],
+  "components": [
+    {
+      "id": "search",
+      "name": "search-doctor",
+      "kind": "web",
+      "zone": "screens",
+      "at": [0, 0],
+      "tech": ["angular@15", "leaflet", "typescript"],
+      "does": "The map, the circle around the patient, and the calendar of each doctor.",
+      "why": "Distance is easier to see than to read.",
+      "size": { "lines": 716 },
+      "status": "verified",
+      "evidence": ["code:src/app/components/patient/search-doctor/search-doctor.component.ts"]
+    },
+    {
+      "id": "spaces",
+      "name": "patient, doctor",
+      "kind": "web",
+      "zone": "screens",
+      "at": [0, 1.4],
+      "tech": ["angular@15", "chartjs", "typescript"],
+      "does": "Two spaces with their dashboard, appointments, accounts and lists.",
+      "size": { "lines": 2802 },
+      "status": "verified",
+      "evidence": ["code:src/app/app-routing.module.ts"]
+    },
+    {
+      "id": "chat",
+      "name": "chat-window",
+      "kind": "web",
+      "zone": "screens",
+      "at": [0, 3.2],
+      "tech": ["angular@15", "apirtc", "typescript"],
+      "does": "Messages, and video calls between a patient and a doctor.",
+      "size": { "lines": 532 },
+      "status": "verified",
+      "evidence": ["code:src/app/components/main/chat-window/chat-window.component.ts"]
+    },
+    {
+      "id": "assistant",
+      "name": "chat-component",
+      "kind": "web",
+      "zone": "screens",
+      "at": [0, 4.6],
+      "tech": ["angular@15", "typescript"],
+      "does": "A small robot on the home page that answers questions. Each answer starts with a feeling, and the robot plays it.",
+      "size": { "lines": 179 },
+      "status": "verified",
+      "evidence": ["Read in the code of the home page"]
+    },
+    {
+      "id": "authservice",
+      "name": "SpringAuthService",
+      "kind": "identity",
+      "zone": "services",
+      "at": [1, 1.4],
+      "tech": ["angular@15", "typescript"],
+      "does": "Signs people in and keeps who they are. Guards send each role to its own space.",
+      "why": "Every other service asks it who is there.",
+      "size": { "lines": 139 },
+      "status": "verified",
+      "evidence": ["code:src/app/services/spring-auth.service.ts", "code:src/app/models/guard/authguard.guard.ts"]
+    },
+    {
+      "id": "doctors",
+      "name": "DoctorServicesService",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 0],
+      "tech": ["angular@15", "typescript"],
+      "does": "All the calls about doctors, specialities and appointments.",
+      "size": { "lines": 108 },
+      "status": "verified",
+      "evidence": ["code:src/app/services/doctor-services.service.ts"]
+    },
+    {
+      "id": "presence",
+      "name": "PresenceService",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 2.4],
+      "tech": ["angular@15", "firebase", "typescript"],
+      "does": "Says if a person is online, away or offline.",
+      "why": "Nobody calls a doctor who has left.",
+      "size": { "lines": 251 },
+      "status": "verified",
+      "evidence": ["code:src/app/services/presence.service.ts"]
+    },
+    {
+      "id": "chats",
+      "name": "ChatsService",
+      "kind": "module",
+      "zone": "services",
+      "at": [1, 3.4],
+      "tech": ["angular@15", "firebase", "typescript"],
+      "does": "Opens a conversation, sends messages and listens for new ones.",
+      "size": { "lines": 473 },
+      "status": "verified",
+      "evidence": ["code:src/app/services/chats.service.ts"]
+    },
+    {
+      "id": "api",
+      "name": "Spring Boot API",
+      "kind": "server",
+      "zone": "back",
+      "at": [2, 0.6],
+      "port": 8080,
+      "tech": ["spring-boot", "java"],
+      "does": "Accounts, doctors, specialities, appointments and cities.",
+      "why": "The lasting facts.",
+      "status": "unknown",
+      "statusNote": "Seen only from the application: about twenty addresses under /api. Its code and its database are not in the repository.",
+      "evidence": ["code:src/app/services/doctor-services.service.ts"]
+    },
+    {
+      "id": "nominatim",
+      "name": "OpenStreetMap Nominatim",
+      "kind": "external",
+      "zone": "back",
+      "at": [2, -0.4],
+      "does": "Turns the name of a town into coordinates.",
+      "status": "verified",
+      "evidence": ["code:src/app/components/patient/search-doctor/search-doctor.component.ts"],
+      "outside": true
+    },
+    {
+      "id": "rtdb",
+      "name": "Firebase Realtime Database",
+      "kind": "database",
+      "zone": "back",
+      "at": [2, 2.9],
+      "tech": ["firebase"],
+      "does": "Profiles, conversations, calls and presence. Everybody who listens receives a change at once.",
+      "holds": ["users", "usersD", "chats", "status", "branche"],
+      "status": "verified",
+      "evidence": ["code:src/app/services/presence.service.ts", "code:src/app/services/chats.service.ts"],
+      "outside": true
+    },
+    {
+      "id": "apirtc",
+      "name": "ApiRTC",
+      "kind": "external",
+      "zone": "back",
+      "at": [2, 4.1],
+      "tech": ["apirtc"],
+      "does": "Carries sound and picture between two browsers.",
+      "status": "verified",
+      "evidence": ["code:src/app/components/main/chat-window/chat-window.component.ts"],
+      "outside": true
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "kind": "external",
+      "zone": "back",
+      "at": [2, 5.2],
+      "tech": ["openai"],
+      "does": "Writes what the robot answers.",
+      "status": "verified",
+      "evidence": ["Read in the code of the home page"],
+      "outside": true
+    }
+  ],
+  "connections": [
+    { "id": "assistant-openai", "from": "assistant", "to": "openai", "type": "http", "label": "The conversation so far", "main": true },
+    {
+      "id": "search-doctors",
+      "from": "search",
+      "to": "doctors",
+      "type": "call",
+      "label": "Speciality, date, place, radius",
+      "main": true
+    },
+    {
+      "id": "search-nominatim",
+      "from": "search",
+      "to": "nominatim",
+      "type": "http",
+      "label": "Where is this town?"
+    },
+    {
+      "id": "spaces-auth",
+      "from": "spaces",
+      "to": "authservice",
+      "type": "call",
+      "label": "Who is signed in?",
+      "main": true
+    },
+    {
+      "id": "chat-chats",
+      "from": "chat",
+      "to": "chats",
+      "type": "call",
+      "label": "Messages and calls",
+      "main": true
+    },
+    {
+      "id": "chat-presence",
+      "from": "chat",
+      "to": "presence",
+      "type": "call",
+      "label": "Is the other person there?",
+      "main": true
+    },
+    {
+      "id": "chat-apirtc",
+      "from": "chat",
+      "to": "apirtc",
+      "type": "stream",
+      "label": "Sound and picture",
+      "main": true
+    },
+    {
+      "id": "doctors-api",
+      "from": "doctors",
+      "to": "api",
+      "type": "http",
+      "label": "/doctors, /appointments, /specialties",
+      "main": true
+    },
+    { "id": "auth-api", "from": "authservice", "to": "api", "type": "auth", "label": "Sign-in", "main": true },
+    {
+      "id": "presence-rtdb",
+      "from": "presence",
+      "to": "rtdb",
+      "type": "stream",
+      "label": "status/",
+      "main": true
+    },
+    {
+      "id": "chats-rtdb",
+      "from": "chats",
+      "to": "rtdb",
+      "type": "stream",
+      "label": "chats/, branche/",
+      "main": true
+    }
+  ],
+  "flows": [
+    {
+      "id": "book",
+      "title": "From the map to an appointment",
+      "steps": [
+        { "who": "Patient", "via": ["search-nominatim"], "text": "They type a town, or click on the map." },
+        {
+          "via": ["search-nominatim"],
+          "back": true,
+          "text": "The map moves there and draws a circle of 20 km."
+        },
+        {
+          "via": ["search-doctors", "doctors-api"],
+          "text": "Which doctors of this speciality work on this day, inside the circle?"
+        },
+        {
+          "via": ["doctors-api", "search-doctors"],
+          "back": true,
+          "text": "Each one appears on the map with their week."
+        },
+        {
+          "at": "search",
+          "text": "Days without work cannot be chosen, and only the hours of that day are offered."
+        },
+        { "via": ["search-doctors", "doctors-api"], "text": "The hour is booked." }
+      ]
+    },
+    {
+      "id": "presence",
+      "title": "Somebody closes their laptop",
+      "steps": [
+        { "who": "On arrival", "at": "presence", "text": "The connection to Firebase opens." },
+        {
+          "via": ["presence-rtdb"],
+          "text": "First the service leaves a note with the server: if I disappear, write \"offline\". Only then does it write \"online\"."
+        },
+        {
+          "who": "Later",
+          "at": "rtdb",
+          "text": "The laptop closes. Nothing is sent, but the server notices the silence and applies the note."
+        },
+        {
+          "via": ["presence-rtdb", "chat-presence"],
+          "back": true,
+          "text": "Everybody who has the conversation open sees \"offline\"."
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "title": "A video call",
+      "steps": [
+        {
+          "who": "Patient",
+          "via": ["chat-chats", "chats-rtdb"],
+          "text": "They press the button. The call is written in the database."
+        },
+        {
+          "via": ["chats-rtdb", "chat-chats"],
+          "back": true,
+          "text": "The doctor's page is listening, and rings."
+        },
+        {
+          "via": ["chat-apirtc"],
+          "text": "Both browsers join the same conversation. Sound and picture no longer pass through Firebase."
+        }
+      ]
+    }
+  ],
+  "delivery": [
+    {
+      "name": "Pull request",
+      "tech": ["github-actions"],
+      "does": "GitHub Actions builds a temporary address to try the change.",
+      "evidence": ["code:.github/workflows/firebase-hosting-pull-request.yml"]
+    },
+    {
+      "name": "Merge",
+      "tech": ["github-actions"],
+      "does": "The same workflow publishes the site.",
+      "evidence": ["code:.github/workflows/firebase-hosting-merge.yml"]
+    },
+    {
+      "name": "Firebase Hosting",
+      "does": "Serves the Angular application.",
+      "evidence": ["code:firebase.json"]
+    }
+  ]
+}

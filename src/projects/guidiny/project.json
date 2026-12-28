@@ -1,0 +1,69 @@
+{
+  "slug": "guidiny",
+  "title": "Guidiny",
+  "tagline": "A travel site for Tunisia: events, activities on a map, places to stay and reviews.",
+  "kind": "Team project at ESPRIT",
+  "context": "Made with three other students.",
+  "period": { "label": "Feb – May 2024", "note": "66 changes in the code, from 10 February to 16 May." },
+  "year": 2024,
+  "state": "Finished, runs on a local machine",
+  "categories": ["Full-stack", "Web"],
+  "featured": false,
+  "role": {
+    "title": "Developer and integrator",
+    "team": "Four students. Each one owned a subject.",
+    "mine": [
+      "Starting the project, and the template of the pages",
+      "Events and activities, with their search and their map",
+      "The picture upload used by the others",
+      "Refusing blocked accounts at sign-in",
+      "The pages where travellers see places to stay",
+      "Bringing the parts together"
+    ],
+    "others": [
+      "Places to stay and reservations",
+      "Users, registration, chat and PDF",
+      "Reviews, deals and weather",
+      "Products and categories"
+    ]
+  },
+  "users": [
+    {
+      "name": "Traveller",
+      "needs": "Finds an event, an activity or a place to stay, and reads what others thought"
+    },
+    { "name": "Administrator", "needs": "Manages the content and the accounts" }
+  ],
+  "brief": {
+    "problem": "Planning a trip means one site for the rooms, another for the activities, and a map somewhere else.",
+    "built": "One Symfony application with public pages and a back office for events, activities, places to stay, products, deals and reviews.",
+    "hardest": "An activity is rarely one address: a hike has a start, stops and an end. Each one is marked on a map.",
+    "result": "A complete site with 91 routes that runs on a local machine."
+  },
+  "objectives": [
+    "Put events, activities and places to stay in one site",
+    "Show where an activity happens, even when it has several places",
+    "Let the team add content without touching the code"
+  ],
+  "technologies": ["symfony@5.4", "php@8.1", "doctrine", "twig", "mysql", "mapbox", "firebase"],
+  "figures": [
+    { "value": "91", "label": "routes", "source": "counted in the code" },
+    { "value": "11", "label": "entities", "source": "counted in the code" },
+    { "value": "4", "label": "students in the team", "source": "counted in the history of the code" }
+  ],
+  "sources": {
+    "code": { "label": "guidiny", "commit": "38514830f63264cfb77bb25676305e78c37ed0ba", "visibility": "private" }
+  },
+  "evidence": {
+    "level": "source",
+    "note": "Read in the source code. The repository is private, so the files are named but not linked."
+  },
+  "links": [],
+  "lessons": [],
+  "limitations": [
+    "Pages of the back office are not limited by role in the configuration.",
+    "Shapes can be drawn on the map, but only the marked points are saved.",
+    "There are no automated tests of our own."
+  ],
+  "improvements": ["Save the drawn path of a hike, not only its points"]
+}

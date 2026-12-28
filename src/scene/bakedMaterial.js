@@ -43,19 +43,17 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export const createBakedMaterial = ({ day, night, lightMap }) => {
-  for (const texture of [day, night]) {
-    texture.flipY = false;
-    texture.encoding = THREE.sRGBEncoding;
-  }
-  lightMap.flipY = false;
+// The pictures come in two times (Room.jsx): `paint` puts in the ones that are there. Until the
+// other light arrives the room stays in the one it started with.
+const UNIFORMS = { day: "uBakedDayTexture", night: "uBakedNightTexture", lamps: "uLightMapTexture" };
 
-  return new THREE.ShaderMaterial({
+export const createBakedMaterial = (first) => {
+  const material = new THREE.ShaderMaterial({
     uniforms: {
-      uBakedDayTexture: { value: day },
-      uBakedNightTexture: { value: night },
-      uLightMapTexture: { value: lightMap },
-      uNightMix: { value: 0 },
+      uBakedDayTexture: { value: null },
+      uBakedNightTexture: { value: null },
+      uLightMapTexture: { value: null },
+      uNightMix: { value: first.night ? 1 : 0 },
       uLightTvColor: { value: new THREE.Color("#ff115e") },
       uLightTvStrength: { value: 0 },
       uLightDeskColor: { value: new THREE.Color("#ff6700") },
@@ -66,6 +64,14 @@ export const createBakedMaterial = ({ day, night, lightMap }) => {
     vertexShader,
     fragmentShader,
   });
+  material.paint = (pictures) => {
+    for (const [name, picture] of Object.entries(pictures)) {
+      if (name !== "lamps") picture.encoding = THREE.sRGBEncoding;
+      material.uniforms[UNIFORMS[name]].value = picture;
+    }
+  };
+  material.paint(first);
+  return material;
 };
 
 // Full-strength light values at night (from the original scene).

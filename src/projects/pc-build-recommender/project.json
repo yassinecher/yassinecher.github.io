@@ -1,0 +1,53 @@
+{
+  "slug": "pc-build-recommender",
+  "title": "PC Build Recommender",
+  "tagline": "Describe the machine you want; it answers with the five closest PCs that people really built.",
+  "kind": "Personal project",
+  "context": "Made to suggest a starting point in the PC builder of my shop, GamingGear.",
+  "period": { "label": "June 2025", "note": "Published on 16 June 2025." },
+  "year": 2025,
+  "state": "Finished",
+  "categories": ["AI"],
+  "featured": true,
+  "role": {
+    "title": "Only author",
+    "team": "One person.",
+    "mine": ["Collecting and cleaning the data", "Comparing the models", "The API used by the shop"]
+  },
+  "users": [{"name": "Customer of the shop", "needs": "Knows what the PC is for, not which parts to choose"}],
+  "brief": {
+    "problem": "Someone who wants \"eight cores and a good graphics card\" still has to find parts that work together.",
+    "built": "A set of 1,100 real PCs with the details of each part, a comparison of three ways to find the closest ones, and an API that the shop calls.",
+    "hardest": "The data. More than half of the PCs lacked at least one detail, usually the power supply, and had to be left out.",
+    "result": "An answer is always five PCs that exist and work. It searches among 447 complete ones."
+  },
+  "objectives": [
+    "Suggest only combinations that really work",
+    "Accept an incomplete request: a person may only care about the graphics card",
+    "Answer fast enough for a web page"
+  ],
+  "technologies": ["python", "flask", "sklearn", "pandas", "numpy", "selenium", "jupyter"],
+  "figures": [
+    { "value": "1,100", "label": "real PCs collected", "source": "code:BuildDataSet.csv" },
+    { "value": "447", "label": "kept, with every detail known", "source": "code:models/build_table.csv" },
+    { "value": "5", "label": "features to describe a PC", "source": "code:main.py" }
+  ],
+  "sources": {
+    "code": {
+      "label": "PcPartsRecommendationAi",
+      "url": "https://github.com/yassinecher/PcPartsRecommendationAi",
+      "commit": "3d21eb49a179e4faf602659840569d2d790538cb",
+      "visibility": "public"
+    }
+  },
+  "evidence": { "level": "source", "note": "Read in the source code, the notebook and the data files at commit 3d21eb4." },
+  "links": [{"label": "Source code", "url": "https://github.com/yassinecher/PcPartsRecommendationAi"}],
+  "lessons": [],
+  "limitations": [
+    "The processor speed was learnt in megahertz, while the example in the README gives gigahertz: a request must use the first.",
+    "447 PCs are few. A rare request gets the closest ones, even if they are far.",
+    "Price is not one of the five features.",
+    "Only the shop on the same machine may call the API."
+  ],
+  "improvements": ["Accept a budget", "Say how close each answer is", "Refuse a value given in the wrong unit"]
+}

@@ -1,0 +1,157 @@
+{
+  "challenges": [
+    {
+      "id": "readable-lines",
+      "title": "Lines that a person can follow",
+      "area": "Drawings",
+      "status": "verified",
+      "problem": "A system with thirty connections, drawn with straight lines, is a ball of wool. Drawn by hand, it has to be drawn again after every change.",
+      "difficulty": "The lines compete. The first one takes the best way, and the last one pays for it.",
+      "solution": "I choose where each part stands. Each line then looks for its way on a grid of 8 pixels, where a bend, a crossing or a tight passage has a price. Several orders are tried, and the cheapest drawing is kept. Lines of one kind that leave the same part share a trunk, like cables.",
+      "tradeoffs": "A drawing takes a second or two. So it is made once, when the site is built, and kept until the data changes.",
+      "code": {
+        "file": "layout.js",
+        "path": "src/architecture-renderer/layout.js",
+        "lang": "js",
+        "source": "// What a route pays for\nconst COST = {\n  bend: 7,\n  cross: 11,\n  corner: 45, // passing through another line's corner or end: unreadable\n  overlap: 400, // running on top of another line\n  tight: 1.1, // 8 px from a parallel line\n  hug: 0.7, // 8 px from a box\n  shared: 0.12, // following its own trunk\n  side: 3, // leaving from the top or the bottom of a box\n  newPort: 5, // a second way out for the same trunk\n  nearPort: 5, // a port 8 px from someone else's\n};"
+      },
+      "parts": [
+        "drawings",
+        "renderer"
+      ],
+      "evidence": [
+        "code:src/architecture-renderer/layout.js",
+        "code:vite-plugins/drawings.js"
+      ]
+    },
+    {
+      "id": "mug-and-face",
+      "title": "The mug went through his face",
+      "area": "Character",
+      "status": "verified",
+      "problem": "At first he held the mug in front of his face. When it finally reached his mouth, it went through his head.",
+      "difficulty": "A hand, a handle, a rim and a mouth have to meet, while he breathes and his head moves.",
+      "solution": "The mug leads and the hand follows it. The lips are a position measured on the face, and the near edge of the rim goes there. The arm is then worked out backwards, from the wrist to the elbow.",
+      "tradeoffs": "The positions are measured on this character and on this mug. Another model means measuring again.",
+      "parts": [
+        "avatar"
+      ],
+      "evidence": [
+        "code:src/components/Avatar.jsx",
+        "code:src/scene/mug.js",
+        "Commits 9c8c0cd and 9474425"
+      ]
+    },
+    {
+      "id": "called-away",
+      "title": "Called in the middle of a sip",
+      "area": "Character",
+      "status": "verified",
+      "problem": "When somebody clicked him while he was drinking, he turned round with the mug in his hand.",
+      "difficulty": "A movement can be interrupted at any moment, and a jump of one frame is visible.",
+      "solution": "The sip is a timeline. When somebody calls, it jumps to the part where the mug goes down, at the point where his arm is exactly as high as now. It plays a little faster, and he turns once the mug is on the desk.",
+      "tradeoffs": "He answers about a second later.",
+      "code": {
+        "file": "Avatar.jsx",
+        "path": "src/components/Avatar.jsx",
+        "lang": "js",
+        "source": "// Called away mid-sip (you scroll to contact, click him, write to him): he puts the mug down\n// first, from wherever it is, a little quicker, and only then turns to you (SeatRig waits)\nconst wanted = attentionRef?.current?.hold || performance.now() < (attentionRef?.current?.until ?? 0) || cup.abort;\nif (s.start >= 0 && wanted && !s.abort) {\n  s.abort = true;\n  if (s.t < SIP.take) s.t = SIP.back[0] + unsmoother(1 - (s.reach ?? 0)) * (SIP.back[1] - SIP.back[0]);\n  else if (s.t < SIP.lower[0]) s.t = SIP.lower[0] + unsmoother(1 - (s.lift ?? 0)) * (SIP.lower[1] - SIP.lower[0]);\n}\nif (s.start >= 0) s.t += dt * (s.abort ? 1.7 : 1);"
+      },
+      "parts": [
+        "avatar",
+        "room"
+      ],
+      "evidence": [
+        "code:src/components/Avatar.jsx",
+        "code:src/scene/Scene.jsx",
+        "Commit 48f4d0b"
+      ]
+    },
+    {
+      "id": "words-first",
+      "title": "Five seconds before the first word",
+      "area": "Performance",
+      "status": "verified",
+      "problem": "On a slow phone nothing was on the screen for five seconds. The application had to arrive and start before it could write a word.",
+      "difficulty": "GitHub Pages only serves files. There is no server that could prepare a page.",
+      "solution": "The build prepares them all. It runs the application once for each address and writes the page into its file, with its text, its styles and its drawing. The words are there after a second and a half. The application then takes the page over as it is, in short steps, so it can be read and scrolled meanwhile.",
+      "tradeoffs": "The build knows neither the size of the window nor the hour. Whatever depends on them has to wait for the browser.",
+      "code": {
+        "file": "main.jsx",
+        "path": "src/main.jsx",
+        "lang": "jsx",
+        "source": "React.startTransition(() => {\n  if (asWritten) ReactDOM.hydrateRoot(root, app)\n  else ReactDOM.createRoot(root).render(app)\n})"
+      },
+      "parts": [
+        "written",
+        "detail",
+        "home"
+      ],
+      "evidence": [
+        "code:vite-plugins/pages.js",
+        "code:src/prerender.jsx",
+        "code:src/main.jsx"
+      ]
+    },
+    {
+      "id": "frozen-page",
+      "title": "The page froze while the room was set up",
+      "area": "Performance",
+      "status": "verified",
+      "problem": "Each kind of surface in the room is a small program that the graphics card has to prepare. There were 26 of them, and the page did not answer for two seconds while they were made.",
+      "difficulty": "This version of Three.js cannot prepare them beside the page. The only way is to have fewer.",
+      "solution": "The small things share one surface. 15 programs are left, and they take less than a second. The large pictures are unpacked beside the page. Until the room is ready, a picture of it stands in its place, taken from exactly where the camera starts.",
+      "tradeoffs": "The picture has to be taken again when the room or the camera changes. A small program does it.",
+      "parts": [
+        "room",
+        "avatar",
+        "screens"
+      ],
+      "evidence": [
+        "code:src/scene/surface.js",
+        "code:src/scene/pictures.js",
+        "code:src/scene/HomeRoom.jsx",
+        "code:scripts/shrink/still.mjs"
+      ]
+    },
+    {
+      "id": "graphics-memory",
+      "title": "369 MB of pictures for one room",
+      "area": "Performance",
+      "status": "verified",
+      "problem": "The light of the room is painted on large pictures. With the screens, they filled 369 MB of graphics memory.",
+      "difficulty": "A picture takes as much memory when nobody looks at it.",
+      "solution": "The pictures of the day and of the night went down to 2048 pixels, and one that was never shown is gone. The screens are painted on smaller canvases, 10 to 20 times a second, and only when the camera can see them. 87 MB are left.",
+      "tradeoffs": "The light is a little less sharp when the camera comes close.",
+      "parts": [
+        "room",
+        "screens"
+      ],
+      "evidence": [
+        "code:src/scene/screens.js",
+        "code:src/scene/Room.jsx",
+        "Commit 86e33f1"
+      ]
+    },
+    {
+      "id": "light-pages",
+      "title": "A 3D engine for a page of text",
+      "area": "Performance",
+      "status": "verified",
+      "problem": "The site was one file of 1.16 MB. Somebody who opened a project also downloaded the engine of the room.",
+      "difficulty": "The project pages now have 3D too.",
+      "solution": "The home page and the 3D model are files of their own. A project page starts with text and one flat drawing. The model comes when it is about to be shown, and only on a screen where it can be used. The other pages are downloaded when nothing else is going on, so a click opens them at once.",
+      "tradeoffs": "The first model appears a moment after the plan.",
+      "parts": [
+        "detail",
+        "renderer",
+        "home"
+      ],
+      "evidence": [
+        "code:src/App.jsx",
+        "code:src/architecture-renderer/Sheet.jsx",
+        "Commit 1b2e1b9"
+      ]
+    }
+  ]
+}

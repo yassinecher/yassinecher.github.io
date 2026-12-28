@@ -1,0 +1,709 @@
+/* The board: the plan, the model, the key, the strip that explains, the parts list. */
+@layer components {
+  .sheet {
+    position: relative;
+    scroll-margin-top: 0;
+  }
+  .sheet-wide {
+    width: 100%;
+    max-width: 100rem;
+    margin-inline: auto;
+    padding-inline: clamp(0.75rem, 1.6vw, 1.5rem);
+  }
+  .sheet-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem 2rem;
+    padding-block: 1rem 0.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .segmented {
+    display: inline-flex;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+  }
+  .segmented button {
+    min-height: 2.5rem;
+    padding: 0.25rem 0.95rem;
+    font-weight: 560;
+  }
+  .segmented button + button {
+    border-left: 1.5px solid currentColor;
+  }
+  .segmented button[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+  .on-sheet .segmented button[aria-pressed="true"] {
+    background: var(--color-chalk);
+    color: var(--color-sheet);
+  }
+
+  .flow-picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.25rem;
+  }
+  .flow-pick[aria-pressed="true"] {
+    background: var(--color-mark);
+    color: var(--color-on-mark);
+    text-decoration: none;
+    box-shadow: 0 0 0 0.3rem var(--color-mark);
+    border-radius: 0.5px;
+  }
+
+  /* The model lies over the plan, which stays there for the keyboard and for screen readers */
+  .views {
+    position: relative;
+  }
+  .views[data-covered] .plan-scroll {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---- the plan ---- */
+  .plan-hint {
+    display: none;
+    padding-block: 0.5rem 0.75rem;
+    color: var(--color-chalk-soft);
+  }
+  .plan-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-color: color-mix(in srgb, var(--color-chalk) 45%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+  .plan {
+    display: block;
+    width: 100%;
+    /* Whole on the screen if it can be, but never so small that a name cannot be read, nor so large
+       that three boxes fill the screen */
+    min-width: calc(var(--w) * 0.84);
+    max-width: max(var(--w), min(var(--w) * 1.22, 84svh / var(--ratio)));
+    height: auto;
+    margin-inline: auto;
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+  .plan .zone rect,
+  .thumb .zone-area {
+    fill: var(--color-zone);
+  }
+  .plan .zone text {
+    font-size: 13px;
+    fill: var(--color-chalk-soft);
+  }
+
+  .part {
+    cursor: pointer;
+    transition: opacity 0.16s;
+  }
+  /* A card for what was built. The object at its end says which part it is before its name is read */
+  .part .shape {
+    fill: var(--color-part);
+    stroke: var(--color-part);
+    stroke-width: 1.4;
+  }
+  /* Not built here: the card is only an outline, and so is its object */
+  .part:is([data-outside], [data-doubt], [data-stated]) .shape {
+    fill: transparent;
+    stroke: var(--color-chalk);
+  }
+  .part[data-outside] .shape {
+    stroke-dasharray: 4 3;
+  }
+  .part[data-doubt] .shape {
+    stroke: var(--color-pencil-chalk);
+    stroke-dasharray: 6 4;
+  }
+  .part[data-stated] .doubt-word {
+    fill: var(--color-chalk-soft);
+  }
+  .part .name {
+    font-size: 13.5px;
+    font-weight: 620;
+    fill: var(--color-part-ink);
+  }
+  .part .made {
+    font-size: 12px;
+    fill: var(--color-part-soft);
+  }
+  .part:is([data-outside], [data-doubt], [data-stated]) .name {
+    fill: var(--color-chalk);
+  }
+  .part:is([data-outside], [data-doubt], [data-stated]) .made {
+    fill: var(--color-chalk-soft);
+  }
+  .part .tag {
+    fill: var(--color-part-ink);
+  }
+  .part .tag-number {
+    font-size: 10.5px;
+    font-weight: 680;
+    text-anchor: middle;
+    fill: var(--color-part);
+  }
+  .part:is([data-outside], [data-doubt], [data-stated]) .tag {
+    fill: var(--color-chalk);
+  }
+  .part:is([data-outside], [data-doubt], [data-stated]) .tag-number {
+    fill: var(--color-sheet);
+  }
+
+  /* An object (objects/picture.js): painted, or in outline when the thing was not built here */
+  .object path {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .object .l {
+    fill: none;
+    stroke: var(--object-line, #3b1a1c);
+    stroke-width: 4.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .hollow path {
+    fill: var(--color-zone);
+    stroke: var(--color-zone);
+  }
+  .hollow .l {
+    fill: none;
+    stroke: var(--object-line, var(--color-chalk));
+  }
+  .part[data-doubt] {
+    --object-line: var(--color-pencil-chalk);
+  }
+  .part .doubt-word {
+    font-size: 12px;
+    text-anchor: end;
+    fill: var(--color-pencil-chalk);
+    paint-order: stroke;
+    stroke: var(--color-sheet); /* on the board's own colour, where it can be read */
+    stroke-width: 5px;
+  }
+  .part:hover .shape {
+    stroke: var(--color-mark);
+    stroke-width: 3;
+    stroke-dasharray: none;
+  }
+  .part[data-state="on"] {
+    --object-line: var(--color-on-mark);
+  }
+  .part[data-state="on"] :is(.shape, .tile),
+  .part[data-state="on"] .hollow path:not(.l) {
+    fill: var(--color-mark);
+    stroke: var(--color-mark);
+  }
+  .part[data-state="on"] :is(.name, .made) {
+    fill: var(--color-on-mark);
+  }
+  .part[data-state="off"] {
+    opacity: 0.3;
+  }
+  .part .ring {
+    fill: none;
+    stroke: none;
+  }
+  .part:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .part:focus-visible .ring {
+    stroke: var(--color-mark);
+    stroke-width: 3;
+  }
+
+  .plan .line,
+  .thumb g {
+    fill: none;
+  }
+  .plan .stroke,
+  .thumb .stroke,
+  .line-sample path {
+    fill: none;
+    stroke: var(--c);
+  }
+  .plan .line circle,
+  .plan .line .head,
+  .thumb circle,
+  .line-sample .head {
+    fill: var(--c);
+    stroke: none;
+  }
+  .plan .line [data-off] {
+    opacity: 0.16;
+  }
+  .plan .reach {
+    stroke: transparent;
+    stroke-width: 13;
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+  .plan .line g:hover > .stroke {
+    stroke-width: 3.2;
+  }
+  .plan .beads {
+    pointer-events: none;
+  }
+  /* Beads run along the lines of the selected part, from the one who calls to the one who answers */
+  .plan .beads > path {
+    fill: none;
+    stroke: var(--color-mark);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 26;
+    animation: beads 1.1s linear infinite;
+  }
+  @keyframes beads {
+    to {
+      stroke-dashoffset: -26.1;
+    }
+  }
+  .plan .track {
+    fill: none;
+    stroke: var(--color-mark);
+    stroke-width: 3.2;
+  }
+  .plan .packet circle {
+    fill: var(--color-mark);
+    stroke: var(--color-sheet);
+    stroke-width: 2.5;
+  }
+
+  /* ---- a drawing in a list ---- */
+  .thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .thumb .block rect {
+    fill: var(--color-part);
+  }
+  .thumb .block[data-hollow] rect {
+    fill: var(--color-zone);
+    stroke: var(--color-chalk);
+    stroke-width: 4;
+    stroke-dasharray: 13 9;
+  }
+  .thumb .block[data-hollow="doubt"] rect {
+    stroke: var(--color-pencil-chalk);
+  }
+  .thumb .block[data-hollow="stated"] rect {
+    stroke-dasharray: none;
+  }
+  .thumb .block[data-on] rect {
+    fill: var(--color-mark);
+  }
+
+  /* ---- the key ---- */
+  .line-sample {
+    display: block;
+    flex: none;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    min-height: 3.375rem;
+    padding-block: 0.625rem 0.875rem;
+    font-size: var(--text-note);
+    line-height: var(--text-note--line-height);
+  }
+  .key-lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .key-height {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-chalk-soft);
+  }
+  .key-height svg {
+    flex: none;
+  }
+  .key button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 1.875rem;
+  }
+  .key button[aria-pressed="false"] {
+    color: var(--color-chalk-soft);
+    text-decoration: line-through;
+  }
+  .key button[aria-pressed="false"] .line-sample {
+    opacity: 0.4;
+  }
+
+  /* ---- the strip that explains ---- */
+  .strip {
+    border-top: 1px solid var(--rule);
+    padding-block: 1.25rem 2.25rem;
+    background: var(--color-sheet);
+  }
+  .strip-open {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    /* Low enough to leave the drawing in sight while reading about it */
+    max-height: min(20.5rem, 46svh);
+    overflow-y: auto;
+    padding-bottom: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-chalk) 45%, transparent) transparent;
+    box-shadow: 0 -1px 0 var(--rule);
+  }
+  .strip-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 0.85fr);
+    gap: 1.5rem clamp(1.25rem, 3vw, 3rem);
+  }
+  .strip-two {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .strip-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 620;
+    font-stretch: 104%;
+  }
+  /* The object of a part, wherever the part is named */
+  .part-object {
+    flex: none;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    width: 4.25rem;
+    height: 4.25rem;
+    padding: 0.25rem;
+    border-radius: 7px;
+  }
+  .part-object[data-hollow] {
+    border: 1.5px dashed var(--rule);
+  }
+  .part-object svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .strip-part {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .strip-title {
+    font-weight: 640;
+    margin-bottom: 0.5rem;
+  }
+  .strip-gap {
+    margin-top: 1rem;
+  }
+  .strip-quiet {
+    color: var(--quiet);
+  }
+  .strip-says {
+    margin-top: 0.625rem;
+    font-family: var(--font-read);
+    font-size: 1.0625rem;
+    line-height: 1.65rem;
+    max-width: 38em;
+    text-wrap: pretty;
+  }
+  .strip-two > .strip-says:first-child {
+    margin-top: 0;
+  }
+  .strip-why {
+    margin-top: 0.5rem;
+    color: var(--quiet);
+    font-family: var(--font-read);
+    font-size: 1rem;
+    line-height: 1.55rem;
+    max-width: 38em;
+  }
+  .strip-doubt {
+    margin-top: 0.5rem;
+    color: var(--color-pencil-chalk);
+  }
+  .talks > li {
+    display: grid;
+    grid-template-columns: 2.875rem minmax(0, 1fr);
+    gap: 0.625rem;
+    padding-block: 0.2rem;
+  }
+  .talk-line {
+    display: block;
+    height: 1.4rem;
+    align-self: start;
+  }
+  .talk-label {
+    margin-left: 0.5rem;
+  }
+  .part-list .talk-label {
+    display: block;
+    margin-left: 0;
+  }
+  .part-button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  .part-button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+  }
+  .strip-all {
+    margin-top: 0.75rem;
+  }
+  .part-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .part-list > li {
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .part-list > li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .proofs {
+    margin-top: 0.375rem;
+    font-size: var(--text-note);
+    line-height: var(--text-note--line-height);
+  }
+  .proofs li {
+    padding-block: 0.125rem;
+    overflow-wrap: anywhere;
+  }
+  .file {
+    font-family: var(--font-code);
+    font-size: 0.9375rem;
+    line-height: 1.3rem;
+    overflow-wrap: anywhere;
+  }
+
+  .strip-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 4vw, 4.5rem);
+  }
+  .strip-step {
+    margin-top: 0.375rem;
+    min-height: 5.1rem;
+    font-family: var(--font-read);
+    font-size: 1.1875rem;
+    line-height: 1.7rem;
+    max-width: 34em;
+    text-wrap: pretty;
+  }
+  .strip-route {
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+  .strip-route .numeral {
+    margin-right: 0.4rem;
+  }
+  .strip-route .strip-quiet {
+    font-weight: 400;
+  }
+  .strip-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 0.75rem;
+    margin-top: 1.125rem;
+  }
+  .strip-controls .link {
+    margin-left: 0.5rem;
+  }
+  .steps {
+    position: relative;
+    max-height: 15.5rem;
+    overflow-y: auto;
+    border-left: 1px solid var(--rule);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-chalk) 45%, transparent) transparent;
+  }
+  .steps button {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    width: 100%;
+    padding: 0.375rem 0.75rem 0.375rem 0.875rem;
+    text-align: left;
+    color: var(--quiet);
+  }
+  .steps [data-done] button,
+  .steps button:hover {
+    color: var(--color-chalk);
+  }
+  .steps [data-now] button {
+    background: var(--color-mark);
+    color: var(--color-on-mark);
+  }
+  .step-number {
+    font-weight: 640;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- the parts list ---- */
+  .parts-list {
+    padding-block: 0.5rem 1.5rem;
+  }
+  .parts-list table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .parts-list thead th {
+    padding: 0.5rem 1.5rem 0.625rem 0;
+    text-align: left;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+  .parts-list tbody td,
+  .parts-list tbody th[scope="row"] {
+    padding: 0.875rem 1.75rem 0.875rem 0;
+    border-top: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  .parts-list tbody th[scope="row"] {
+    width: 30%;
+  }
+  .parts-list .part-object {
+    float: left;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-right: 0.875rem;
+  }
+  .parts-list th > div {
+    overflow: hidden;
+  }
+  .parts-list tbody th[scope="row"] .strip-quiet {
+    display: block;
+  }
+  .parts-list td:nth-child(2) {
+    width: 27%;
+  }
+  .parts-list td:last-child {
+    width: 9rem;
+    padding-right: 0;
+  }
+  .parts-list td li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.45rem;
+    padding-block: 0.15rem;
+  }
+  .parts-list .zone-row th {
+    padding: 1.75rem 0 0.5rem;
+    text-align: left;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 620;
+  }
+  .parts-list tr[data-state="on"] {
+    background: var(--color-zone);
+  }
+
+  /* ---- the model ---- */
+  .model {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .model canvas {
+    display: block;
+    outline: none;
+  }
+  .model-controls {
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    display: flex;
+    gap: 0.375rem;
+    /* once the model stands and has left this corner free */
+    animation: appear 0.3s 1.4s both;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  .model-controls button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1.5px solid var(--color-chalk);
+    border-radius: 3px;
+    background: var(--color-sheet);
+  }
+  .model-controls button:hover {
+    background: var(--color-chalk);
+    color: var(--color-sheet);
+  }
+
+  @media (max-width: 64rem) {
+    .strip-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .strip-two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    /* The text written by the build has all the choices (Sheet.jsx) */
+    .segmented button[data-option="model"] {
+      display: none;
+    }
+    .plan-hint {
+      display: block;
+    }
+    .strip-grid,
+    .strip-flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .strip-open {
+      max-height: 50svh;
+    }
+    .steps {
+      display: none;
+    }
+    .strip-step {
+      min-height: 0;
+      font-size: 1.0625rem;
+      line-height: 1.55rem;
+    }
+    .parts-list thead {
+      display: none;
+    }
+    .parts-list tr:not(.zone-row) {
+      display: grid;
+      padding-block: 1rem;
+      border-top: 1px solid var(--rule);
+    }
+    .parts-list tbody td:nth-child(n),
+    .parts-list tbody th[scope="row"] {
+      width: auto;
+      padding: 0.25rem 0;
+      border: 0;
+    }
+  }
+}

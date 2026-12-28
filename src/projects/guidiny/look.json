@@ -1,0 +1,19 @@
+{
+  "light": "#5f550e",
+  "emblem": "balloon",
+  "parts": {
+    "pages": "window+balloon",
+    "auth": "key",
+    "activities": "tent",
+    "stays": "bed",
+    "users": "people",
+    "reviews": "star",
+    "products": "bag",
+    "upload": "camera",
+    "db": "drum",
+    "disk": "harddisk",
+    "firebase": "drum+bubbles",
+    "weather": "weather",
+    "mapbox": "map"
+  }
+}

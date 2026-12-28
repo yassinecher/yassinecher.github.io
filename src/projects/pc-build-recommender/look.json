@@ -1,0 +1,14 @@
+{
+  "light": "#662a4e",
+  "emblem": "pctower",
+  "parts": {
+    "pcpartpicker": "window+pctower",
+    "scraper": "spider",
+    "tables": "cabinet",
+    "builds": "papers",
+    "notebook": "flask",
+    "models": "magnet",
+    "api": "vending",
+    "shop": "shopfront"
+  }
+}

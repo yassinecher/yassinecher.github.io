@@ -1,0 +1,31 @@
+{
+  "decisions": [
+    {
+      "id": "two-sites",
+      "title": "Two web applications",
+      "status": "inferred",
+      "context": "Visitors need fast pages; administrators need tables and forms.",
+      "decision": "A public site prepared on the server, and a separate administration.",
+      "consequences": "Each is simpler. A few services are written twice.",
+      "evidence": ["web:server.ts", "admin:src/app/app-routing.module.ts"]
+    },
+    {
+      "id": "from-mysql",
+      "title": "From MySQL to PostgreSQL",
+      "status": "verified",
+      "context": "The API began as the backend of ExpertDriveTN, on MySQL.",
+      "decision": "Keep its accounts and tokens, replace its subject and change the database.",
+      "consequences": "Sign-in was ready from the first day. The Java packages still carry the first project's name.",
+      "evidence": ["api:docker-compose.yml", "api:src/main/java/com/Backend/DriveExpertTN/SecurityApplication.java"]
+    },
+    {
+      "id": "open-source-start",
+      "title": "Sign-in started from an open-source example",
+      "status": "verified",
+      "context": "Token renewal and sign-out are easy to get wrong.",
+      "decision": "Start from Alibou's public Spring Security example, then add password reset and the roles of this site.",
+      "consequences": "A base that many people had read. It still had to be understood before it could be changed.",
+      "evidence": ["api:pom.xml", "api:src/main/java/com/Backend/DriveExpertTN/config/OpenApiConfig.java"]
+    }
+  ]
+}

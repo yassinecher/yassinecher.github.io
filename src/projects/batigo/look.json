@@ -1,0 +1,22 @@
+{
+  "light": "#8b420f",
+  "emblem": "crane",
+  "parts": {
+    "client": "laptop",
+    "security": "barrier",
+    "auth": "idcard",
+    "tasks": "kanban",
+    "projects": "blueprint",
+    "stock": "pallet",
+    "orders": "truck",
+    "finance": "coins",
+    "safety": "helmet",
+    "listener": "openbook",
+    "scheduler": "alarmclock",
+    "db": "drum",
+    "gmail": "envelope",
+    "twilio": "phone+bubbles",
+    "n8n": "gears",
+    "budget": "calculator"
+  }
+}

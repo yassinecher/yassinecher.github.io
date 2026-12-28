@@ -1,0 +1,34 @@
+{
+  "slug": "pedaflux",
+  "title": "PedaFlux",
+  "tagline": "Courses, teachers, groups and assessments in one school application.",
+  "kind": "Academic and personal project",
+  "context": "An application to run the teaching side of a school.",
+  "period": { "label": "" },
+  "year": null,
+  "state": "Described from my CV",
+  "categories": ["Full-stack"],
+  "featured": false,
+  "role": { "title": "Full-stack developer", "team": "", "mine": ["The Angular application", "The Spring Boot API"] },
+  "users": [],
+  "brief": {
+    "problem": "Courses, teachers, groups and assessments depend on each other, and people need to know when something changes.",
+    "built": "An Angular application and a Spring Boot API with MySQL, notifications and a dashboard.",
+    "hardest": "",
+    "result": ""
+  },
+  "objectives": [
+    "Manage courses, the teachers who give them and the groups that follow them",
+    "Keep assessments next to their course",
+    "Tell people about the changes that concern them",
+    "Give an overview of the activity"
+  ],
+  "technologies": ["angular", "spring-boot", "mysql"],
+  "figures": [],
+  "sources": { "cv": {"label": "My CV", "visibility": "unpublished"} },
+  "evidence": { "level": "stated", "note": "I could not find the source code. This page only repeats what my CV says." },
+  "links": [],
+  "lessons": [],
+  "limitations": [],
+  "improvements": []
+}

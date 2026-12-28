@@ -1,0 +1,83 @@
+{
+  "summary": "The four steps named in my CV, from the sensor to the screen. How they were connected was not written down.",
+  "zones": [
+    { "id": "table", "label": "On the table" },
+    { "id": "cloud", "label": "Cloud" },
+    { "id": "screen", "label": "Screen" }
+  ],
+  "components": [
+    {
+      "id": "sensors",
+      "name": "Sensors",
+      "kind": "device",
+      "zone": "table",
+      "at": [0, 0],
+      "tech": ["sensors"],
+      "does": "Measure something in the room.",
+      "status": "stated",
+      "evidence": ["cv:Hackathon"]
+    },
+    {
+      "id": "board",
+      "name": "Microcontroller",
+      "kind": "device",
+      "zone": "table",
+      "at": [1, 0],
+      "tech": ["microcontrollers"],
+      "does": "Reads the sensors and sends the values.",
+      "status": "stated",
+      "evidence": ["cv:Hackathon"]
+    },
+    {
+      "id": "platform",
+      "name": "Real-time platform",
+      "kind": "server",
+      "zone": "cloud",
+      "at": [2, 0],
+      "tech": ["realtime-cloud"],
+      "does": "Receives the readings as they come.",
+      "status": "stated",
+      "evidence": ["cv:Hackathon"]
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "kind": "web",
+      "zone": "screen",
+      "at": [3, 0],
+      "does": "Shows the readings.",
+      "status": "stated",
+      "evidence": ["cv:Hackathon"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "read",
+      "from": "board",
+      "to": "sensors",
+      "type": "unknown",
+      "label": "Reads",
+      "status": "stated",
+      "main": true
+    },
+    {
+      "id": "send",
+      "from": "board",
+      "to": "platform",
+      "type": "unknown",
+      "label": "Sends the readings",
+      "status": "stated",
+      "main": true
+    },
+    {
+      "id": "show",
+      "from": "platform",
+      "to": "dashboard",
+      "type": "unknown",
+      "label": "Shows them",
+      "status": "stated",
+      "main": true
+    }
+  ],
+  "flows": []
+}

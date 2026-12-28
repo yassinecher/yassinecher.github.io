@@ -1,0 +1,118 @@
+## Introduction
+
+NextRole helps people prepare for their next job: a practice room with an AI recruiter, a CV studio, an offer search, applications, and human coaches for those who want one. I design it, build it and run it alone.
+
+It continues two earlier projects of mine, a career platform and a job search tool, whose working parts were taken over and adapted.
+
+<Users />
+
+## The problem
+
+A person who looks for a job repeats the same facts everywhere: in a CV, in a letter, in front of a recruiter. Each tool knows a part of them. The tools that use AI know even less, and fill the gaps by inventing.
+
+For a candidate, an invented line is worse than an empty one. They will be asked about it.
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Research and planning
+
+The architecture was written down before the code: which services, what each one owns, how they talk, what a failure looks like. That document is in the repository, together with the plans of the voice interview and of the CV studio.
+
+It is a plan, not a description. Some of it was built differently and some was never built, so everything on this page comes from the code instead.
+
+<Decisions only={["five-services", "own-outbox", "no-redis"]} />
+
+## Architecture
+
+The browser reaches one address. <Part id="traefik" /> sends pages one way and API calls to <Part id="gateway" />. Behind it, four services each own a subject and a database.
+
+They talk in two ways. When a service needs an answer, it asks over HTTP. When something has happened, it publishes an event through <Part id="rabbitmq" />, and every service that cares updates its own data. That is how they stay in agreement without sharing tables.
+
+<FlowLinks />
+
+<Decisions only={["events-for-facts", "one-cluster", "one-way-out", "closed-network"]} />
+
+## Core features
+
+### A practice room that listens
+
+A session asks behavioural, technical and situational questions, written from the candidate's own experience and the offer they aim for. The next question is prepared while the person answers, so there is nothing to wait for. A question already asked never comes back.
+
+Answers can be written, spoken or given in a live call. For spoken answers the page also shows the pace, the pauses and the hesitations.
+
+### A CV that sells without lying
+
+For an offer, the CV is written again: its title, its summary, the order of the experiences, the words that matter in bold. Each change shows its reason and can be undone. Before anything is shown, a program checks every fact: see <ChallengeLink id="nothing-invented" />.
+
+### Applications that wait for a yes
+
+Every day the search looks at new offers and prepares the best ones. A second reading by the AI counts for half of the score, the rules for the other half, so neither decides alone. The person reads, changes, approves. The mail then leaves at a normal hour of a working day, from their own address.
+
+<Decisions only={["person-approves"]} />
+
+### A live voice interview
+
+The call runs directly between the browser and Google's live voice, with a pass that opens a single connection. If it fails, our own speech recognition takes over without a word.
+
+<Decisions only={["voice-two-ways"]} />
+
+## Database design
+
+One PostgreSQL server holds four databases. In total there are 77 tables, 47 versioned migrations and 112 rules that decide which rows a person may see.
+
+<Stores />
+
+## API and integrations
+
+Paths under `/api` go through the gateway. Paths under `/internal` exist only between services, and are never routed from outside.
+
+Events have a name that says what happened, for example `account.user_deleted` or `coach.practice_reported`. Their content is identifiers only: a service that needs more asks for it, with its own rights.
+
+<Outside />
+
+## Security and permissions
+
+- The browser holds a session cookie that scripts cannot read, never a token.
+- A token is made for one person and one service, and lasts five minutes.
+- The database hides the rows of other people, whatever the query.
+- Keys of AI providers are encrypted before they are stored.
+- Names, e-mails, links and phone numbers are taken out of every prompt.
+- Containers run without administrator rights and can only call the services they need.
+
+## Deployment
+
+Everything runs on Kubernetes: Docker Desktop on my computer, k3s on the server. One Helm chart describes a service, and each of them uses it with its own values.
+
+<Delivery />
+
+<Decisions only={["only-what-changed"]} />
+
+## Testing and quality
+
+303 tests at this version, 222 of them in career, where the rules are the most numerous. The database tests run on a real PostgreSQL, because access rules cannot be tested on an imitation.
+
+Tests often start from a real case: an offer that was read wrongly, a sentence the AI wrote, a title that should have matched.
+
+## Challenges and solutions
+
+Each of these can be checked in the public repository. Many of the figures are written next to the line that solved the problem, with the day it was seen.
+
+<Challenges />
+
+## Results
+
+<Results />
+
+## What I learned
+
+<Lessons />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

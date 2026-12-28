@@ -1,0 +1,290 @@
+{
+  "summary": "One Symfony application that prepares its pages on the server, with one database. Each student owned some of its controllers.",
+  "height": { "of": "endpoints", "label": "routes" },
+  "zones": [
+    { "id": "browser", "label": "Browser" },
+    { "id": "entry", "label": "Entry" },
+    { "id": "app", "label": "Symfony application" },
+    { "id": "data", "label": "Data and other services" }
+  ],
+  "components": [
+    {
+      "id": "pages",
+      "name": "Twig pages",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 2],
+      "tech": ["twig"],
+      "does": "Public pages and back office, prepared by the server.",
+      "by": "both",
+      "status": "verified",
+      "evidence": ["code:templates/base.html.twig"]
+    },
+    {
+      "id": "auth",
+      "name": "CustomAuthenticator",
+      "kind": "identity",
+      "zone": "entry",
+      "at": [1, 0],
+      "span": 5,
+      "tech": ["symfony@5.4", "php@8.1"],
+      "does": "Checks the password and refuses an account that was blocked.",
+      "by": "me",
+      "status": "verified",
+      "evidence": ["code:src/Security/CustomAuthenticator.php"]
+    },
+    {
+      "id": "activities",
+      "name": "Event, Activity",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 0],
+      "tech": ["symfony@5.4", "php@8.1"],
+      "does": "Events and activities: list, search, pages and forms with a map.",
+      "why": "My subject.",
+      "size": { "endpoints": 16 },
+      "by": "me",
+      "status": "verified",
+      "evidence": ["code:src/Controller/ActivityController.php", "code:src/Controller/EventController.php"]
+    },
+    {
+      "id": "stays",
+      "name": "Hebergement, Reservation",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 1],
+      "tech": ["symfony@5.4", "php@8.1"],
+      "does": "Places to stay and their reservations. I made the pages for travellers.",
+      "size": { "endpoints": 17 },
+      "by": "both",
+      "status": "verified",
+      "evidence": ["code:src/Controller/HebergementClientController.php", "code:src/Controller/ReservationController.php"]
+    },
+    {
+      "id": "users",
+      "name": "User, Chat",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 2],
+      "tech": ["symfony@5.4", "php@8.1"],
+      "does": "Accounts, registration, password reset, and messages between two people.",
+      "size": { "endpoints": 14 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["code:src/Controller/UserController.php", "code:src/Controller/ChatController.php"]
+    },
+    {
+      "id": "reviews",
+      "name": "Avis, BonPlan",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 3],
+      "tech": ["symfony@5.4", "php@8.1"],
+      "does": "Reviews, deals and the weather of a place.",
+      "size": { "endpoints": 22 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["code:src/Controller/AvisController.php", "code:src/Controller/BonPlanController.php"]
+    },
+    {
+      "id": "products",
+      "name": "Produit, Categorie",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 4],
+      "tech": ["symfony@5.4", "php@8.1"],
+      "does": "Products and their categories.",
+      "size": { "endpoints": 17 },
+      "by": "team",
+      "status": "verified",
+      "evidence": ["code:src/Controller/ProduitController.php"]
+    },
+    {
+      "id": "upload",
+      "name": "ImageUploadApi",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 5],
+      "tech": ["symfony@5.4", "php@8.1"],
+      "does": "Receives a picture, gives it a unique name and returns its address.",
+      "why": "One upload for all the forms.",
+      "size": { "endpoints": 1 },
+      "by": "me",
+      "status": "verified",
+      "evidence": ["code:src/Controller/ImageUploadApi.php"]
+    },
+    {
+      "id": "db",
+      "name": "MySQL",
+      "kind": "database",
+      "zone": "data",
+      "at": [3, 0],
+      "span": 5,
+      "tech": ["mysql", "doctrine"],
+      "does": "One database for the whole site.",
+      "holds": ["Activity", "Event", "Hebergement", "Reservation", "User", "Avis", "Bonplan", "Produit", "Categorie"],
+      "status": "verified",
+      "evidence": ["code:src/Entity/Activity.php"]
+    },
+    {
+      "id": "disk",
+      "name": "uploads/photos",
+      "kind": "storage",
+      "zone": "data",
+      "at": [3, 5],
+      "does": "The pictures, on the server's disk.",
+      "by": "me",
+      "status": "verified",
+      "evidence": ["code:src/Controller/ImageUploadApi.php"]
+    },
+    {
+      "id": "firebase",
+      "name": "Firebase Realtime Database",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 2],
+      "tech": ["firebase"],
+      "does": "The messages of the chat.",
+      "holds": ["chats"],
+      "by": "team",
+      "status": "verified",
+      "evidence": ["code:src/Repository/ChatRepository.php"],
+      "outside": true
+    },
+    {
+      "id": "weather",
+      "name": "weatherapi.com",
+      "kind": "external",
+      "zone": "data",
+      "at": [4, 3],
+      "does": "The forecast for a place.",
+      "by": "team",
+      "status": "verified",
+      "evidence": ["code:src/Service/OpenWeatherMapService.php"],
+      "outside": true
+    },
+    {
+      "id": "mapbox",
+      "name": "Mapbox",
+      "kind": "external",
+      "zone": "entry",
+      "at": [1, 5.4],
+      "tech": ["mapbox"],
+      "does": "The map in the form and in the page of an activity.",
+      "by": "me",
+      "status": "verified",
+      "evidence": ["code:templates/activity/_form.html.twig"],
+      "outside": true
+    }
+  ],
+  "connections": [
+    {
+      "id": "pages-auth",
+      "from": "pages",
+      "to": "auth",
+      "type": "http",
+      "label": "Forms and pages",
+      "main": true
+    },
+    { "id": "pages-mapbox", "from": "pages", "to": "mapbox", "type": "http", "label": "Map", "main": true },
+    {
+      "id": "auth-activities",
+      "from": "auth",
+      "to": "activities",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "auth-stays",
+      "from": "auth",
+      "to": "stays",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "auth-users",
+      "from": "auth",
+      "to": "users",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "auth-reviews",
+      "from": "auth",
+      "to": "reviews",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "auth-products",
+      "from": "auth",
+      "to": "products",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "auth-upload",
+      "from": "auth",
+      "to": "upload",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "activities-db",
+      "from": "activities",
+      "to": "db",
+      "type": "sql",
+      "label": "Doctrine",
+      "main": true
+    },
+    { "id": "stays-db", "from": "stays", "to": "db", "type": "sql", "label": "Doctrine", "main": true },
+    { "id": "users-db", "from": "users", "to": "db", "type": "sql", "label": "Doctrine", "main": true },
+    { "id": "reviews-db", "from": "reviews", "to": "db", "type": "sql", "label": "Doctrine", "main": true },
+    { "id": "products-db", "from": "products", "to": "db", "type": "sql", "label": "Doctrine", "main": true },
+    {
+      "id": "upload-disk",
+      "from": "upload",
+      "to": "disk",
+      "type": "file",
+      "label": "Saves the picture",
+      "main": true
+    },
+    { "id": "users-firebase", "from": "users", "to": "firebase", "type": "http", "label": "Messages" },
+    { "id": "reviews-weather", "from": "reviews", "to": "weather", "type": "http", "label": "Forecast" }
+  ],
+  "flows": [
+    {
+      "id": "activity",
+      "title": "An activity with several places",
+      "steps": [
+        { "who": "Administrator", "via": ["pages-mapbox"], "text": "They open the form. The map loads." },
+        {
+          "via": ["pages-mapbox"],
+          "back": true,
+          "text": "Each click adds a point: the start, the stops, the end."
+        },
+        { "via": ["pages-auth", "auth-upload", "upload-disk"], "text": "The picture is sent first." },
+        {
+          "via": ["upload-disk", "auth-upload", "pages-auth"],
+          "back": true,
+          "text": "Its address comes back and goes into the form."
+        },
+        {
+          "via": ["pages-auth", "auth-activities", "activities-db"],
+          "text": "The activity is saved, with its points as JSON."
+        },
+        {
+          "via": ["activities-db", "auth-activities", "pages-auth"],
+          "back": true,
+          "text": "The page of the activity shows them on the map."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "light": "#4d3a63",
+  "emblem": "room",
+  "parts": {
+    "projects": "binders",
+    "objects": "cabinet",
+    "check": "stopsign",
+    "drawings": "blueprint",
+    "casestudy": "typewriter",
+    "written": "printer",
+    "index": "door",
+    "register": "openbook",
+    "detail": "newspaper",
+    "home": "house",
+    "renderer": "cube",
+    "room": "room",
+    "avatar": "person",
+    "screens": "television",
+    "formspree": "paperplane"
+  }
+}

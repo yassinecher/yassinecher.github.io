@@ -1,0 +1,63 @@
+## Introduction
+
+OscarRecrutement is a job site with three spaces. Candidates search and apply, companies publish and choose, and an administrator keeps the site clean. I built the public site, the administration and the API.
+
+<Users />
+
+## The problem
+
+An offer is only useful if the right person finds it: somebody who can search by trade, by salary, and by how far they are ready to travel. And a company needs one place for the applications it receives.
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Architecture
+
+Both web applications call the same API. The public one also has a small server in front, <Part id="ssr" />, that prepares pages before they are sent.
+
+<FlowLinks />
+
+<Decisions />
+
+## Core features
+
+### Search
+
+A candidate can combine any filters, including the distance from a place, and one query answers all of them: see <ChallengeLink id="ten-filters" />.
+
+New search words are remembered, and five of them are suggested to the next person who starts typing the same letters.
+
+### The space of a company
+
+A company publishes and edits its offers, reads the applications it received, and keeps the CVs it likes in a selection.
+
+The site has no sign-up for companies. An administrator opens the account; the first password is drawn at random and sent by e-mail. When a company needs help, the administrator can open its space without asking for that password.
+
+### Applications
+
+The CV goes straight from the browser to <Part id="cloudinary" />. The API only keeps its address.
+
+## Database design
+
+<Stores />
+
+## Security and permissions
+
+Three roles: candidate, company, administrator. A token lasts one day and can be renewed for seven. Tokens are stored, so signing out ends them at once.
+
+## Deployment
+
+<Delivery />
+
+## Challenges and solutions
+
+<Challenges />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

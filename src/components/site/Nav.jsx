@@ -1,184 +1,188 @@
 import { useSetAtom } from "jotai";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Emblem } from "../../design-system/Emblem";
 import { isMuted, setMuted, subscribeSound } from "../../lib/sound";
 import { useLights } from "../../lib/theme";
+import { useInBrowser } from "../../lib/useMedia";
+import { inWords, inside } from "../../lib/words";
+import { objects } from "../../projects/emblems";
+import { branches, order } from "../../projects/tree";
 import { homeSectionAtom } from "../../state";
 
-// The home page sections, in order; the case-study pages link back into them.
+// The home page sections, in order. The camera in the room has one stop for each (scene/Scene.jsx).
 export const SECTIONS = [
-  { id: "intro", label: "Intro" },
-  { id: "about", label: "About" },
+  { id: "intro", label: "Start" },
+  { id: "work", label: "Selected projects" },
   { id: "experience", label: "Experience" },
-  { id: "work", label: "Work" },
+  { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
 ];
+export const sectionIndex = (id) => SECTIONS.findIndex((s) => s.id === id);
 
 export const useGoHome = () => {
   const navigate = useNavigate();
   const setHomeSection = useSetAtom(homeSectionAtom);
-  return (section = 0) => {
-    setHomeSection({ index: section, at: Date.now() });
+  return (id = "intro") => {
+    setHomeSection({ index: sectionIndex(id), at: Date.now() });
     navigate("/");
   };
-};
-
-const useTunisTime = () => {
-  const format = () =>
-    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" }).format(new Date());
-  const [time, setTime] = useState(format);
-  useEffect(() => {
-    const id = setInterval(() => setTime(format()), 15000);
-    return () => clearInterval(id);
-  }, []);
-  return time;
 };
 
 // Sound on or off for the room (the guitar, the TV)
 const SoundToggle = () => {
   const muted = useSyncExternalStore(subscribeSound, isMuted, () => false);
+  const label = muted ? "Turn the sound on" : "Turn the sound off";
   return (
-    <button
-      onClick={() => setMuted(!muted)}
-      aria-pressed={muted}
-      aria-label={muted ? "Turn the sound on" : "Turn the sound off"}
-      title={muted ? "Sound off" : "Sound on"}
-      className="flex h-[30px] w-[30px] items-center justify-center rounded-full border border-line bg-card/70 text-muted backdrop-blur transition-colors hover:text-ink"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <button type="button" className="icon-button" onClick={() => setMuted(!muted)} aria-label={label} title={label}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M11 5 6 9H2v6h4l5 4V5z" />
-        {muted ? (
-          <path d="m22 9-6 6m0-6 6 6" />
+        {muted ? <path d="m22 9-6 6m0-6 6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}
+      </svg>
+    </button>
+  );
+};
+
+// Daylight or evening: the lamp of the room, for the whole site
+const LightSwitch = () => {
+  const { evening: isEvening, toggle } = useLights();
+  const evening = useInBrowser() && isEvening; // the build does not know what time it is
+  const label = evening ? "Switch to daylight" : "Switch to the evening lights";
+  return (
+    <button type="button" className="icon-button" onClick={toggle} aria-label={label} title={label}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {evening ? (
+          <path d="M12 3v2m0 14v2M5.6 5.6 7 7m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
         ) : (
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" />
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
         )}
       </svg>
     </button>
   );
 };
 
-const LightSwitch = () => {
-  const { evening, toggle } = useLights();
+// Three parts joined together: a Y, and a small tree
+const Mark = () => (
+  <svg className="site-mark" viewBox="0 0 50 46" aria-hidden="true">
+    <path d="M10 8 25 23 40 8M25 23v15" />
+    <rect width="20" height="16" rx="4" />
+    <rect x="30" width="20" height="16" rx="4" />
+    <rect className="lamp" x="15" y="30" width="20" height="16" rx="4" />
+  </svg>
+);
+
+/** The whole site as a tree of large cards, for a phone. */
+const Menu = ({ jump, close, children }) => {
+  // The page behind stays where it is, and out of reach of the keyboard
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const behind = document.querySelectorAll("main, .room, .contact-band, .site-footer");
+    root.style.overflow = "hidden";
+    for (const element of behind) element.inert = true;
+    const onKey = (e) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = "";
+      for (const element of behind) element.inert = false;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
   return (
-    <button
-      onClick={toggle}
-      aria-pressed={evening}
-      title={evening ? "Back to daylight" : "Switch to the evening lights"}
-      className="group flex items-center gap-2 rounded-full border border-line bg-card/70 py-1 pl-1 pr-3 text-xs font-medium text-muted backdrop-blur transition-colors hover:text-ink"
-    >
-      <span className={`relative h-5 w-9 rounded-full transition-colors ${evening ? "bg-ink" : "bg-paper-2"}`}>
-        <span
-          className={`absolute top-0.5 h-4 w-4 rounded-full shadow-sm transition-all duration-300 ${
-            evening ? "left-[18px] bg-[#ffd27a]" : "left-0.5 bg-white"
-          }`}
-        />
-      </span>
-      {evening ? "Evening" : "Daylight"}
-    </button>
+    <nav className="site-menu" aria-label="Site">
+      <ul>
+        <li>
+          <Link to="/projects" className="card menu-card" onClick={close}>
+            <strong className="title-3">Projects</strong>
+            <span className="quiet">{order.length} projects in {inside(inWords(branches.length))} branches</span>
+            <Emblem of={objects.binders} eager />
+          </Link>
+          <ul className="menu-branches">
+            {branches.map((branch) => (
+              <li key={branch.id}>
+                <Link to={`/projects#${branch.id}`} className="card menu-card" onClick={close}>
+                  <strong>{branch.title}</strong>
+                  <Emblem of={objects[branch.object]} eager />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          <button type="button" className="card menu-card" onClick={() => jump("experience")}>
+            <strong className="title-3">About me</strong>
+            <span className="quiet">Experience, studies and skills</span>
+            <Emblem of={objects.person} eager />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="card menu-card" onClick={() => jump("contact")}>
+            <strong className="title-3">Contact</strong>
+            <span className="quiet">Write to me</span>
+            <Emblem of={objects.mailbox} eager />
+          </button>
+        </li>
+      </ul>
+      {children}
+    </nav>
   );
 };
 
-// One header for the whole site. On the home page `onJump` scrolls to a section and `active` is
-// the section on screen; elsewhere the same links go back to the home page at that section.
-export const SiteNav = ({ active = -1, onJump }) => {
+/**
+ * One header for the whole site.
+ * tone: "sheet" on a coloured board, "page" on plain ground, "room" over the 3D room (it then stays
+ * in view, `active` is the section on screen and `onJump` scrolls to one).
+ */
+export const SiteNav = ({ tone = "page", active = null, onJump }) => {
   const goHome = useGoHome();
-  const jump = onJump ?? goHome;
-  const { pathname } = useLocation();
-  const onProjects = pathname.startsWith("/projects");
-  const time = useTunisTime();
+  const { pathname, hash } = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const room = tone === "room";
+  const jump = (id) => {
+    flushSync(() => setOpen(false)); // the page can scroll again
+    (onJump ?? goHome)(id);
+  };
   useEffect(() => {
+    if (!room) return;
     // Read once per frame at most, not on every scroll event
     let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        setScrolled(window.scrollY > 20);
-      });
+    const read = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 12);
     };
-    setScrolled(window.scrollY > 20);
+    const onScroll = () => (frame ||= requestAnimationFrame(read));
+    read();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
-  useEffect(() => setOpen(false), [pathname]);
+  }, [room]);
+  useEffect(() => setOpen(false), [pathname, hash]);
 
+  const about = active === "experience" || active === "skills";
+  const switches = (
+    <div className="site-switches">
+      {room && <SoundToggle />}
+      <LightSwitch />
+    </div>
+  );
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-        scrolled || open ? "border-b border-line/80 bg-paper/85 backdrop-blur-md" : "border-b border-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:px-10">
-        <button onClick={() => jump(0)} className="text-left leading-none">
-          <span className="block font-serif text-2xl text-ink">Yassine Cherni</span>
-          <span className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-muted sm:block">
-            Tunisia · {time}
-          </span>
-        </button>
-
-        <nav className="hidden items-center gap-7 text-sm md:flex">
-          {SECTIONS.slice(1).map((s, i) => (
-            <button
-              key={s.id}
-              onClick={() => jump(i + 1)}
-              data-active={active === i + 1}
-              className={`link-draw pb-0.5 transition-colors ${active === i + 1 ? "text-ink" : "text-muted hover:text-ink"}`}
-            >
-              {s.label}
-            </button>
-          ))}
-          <Link
-            to="/projects"
-            data-active={onProjects}
-            className={`link-draw pb-0.5 transition-colors ${onProjects ? "text-ink" : "text-muted hover:text-ink"}`}
-          >
-            All projects
-          </Link>
-          <div className="flex items-center gap-2">
-            <SoundToggle />
-            <LightSwitch />
-          </div>
+    <header className={`site-nav ${tone === "sheet" && !open ? "" : "on-page"}`} data-tone={tone} data-scrolled={scrolled || undefined} data-open={open || undefined}>
+      <div className="page-width site-nav-row">
+        <button type="button" className="site-name" onClick={() => jump("intro")}><Mark />Yassine Cherni</button>
+        <nav className="site-links max-md:hidden" aria-label="Site">
+          <Link to="/projects" aria-current={pathname === "/projects" ? "page" : active === "work" ? "true" : undefined}>Projects</Link>
+          <button type="button" className="nav-link" aria-current={about ? "true" : undefined} onClick={() => jump("experience")}>About me</button>
+          <button type="button" className="nav-link" aria-current={active === "contact" ? "true" : undefined} onClick={() => jump("contact")}>Contact</button>
         </nav>
-
-        <button
-          onClick={() => setOpen(!open)}
-          className="rounded-full border border-line bg-card/80 px-4 py-2 text-sm font-medium md:hidden"
-          aria-expanded={open}
-        >
+        <div className="max-md:hidden">{switches}</div>
+        <button type="button" className="menu-button md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Close" : "Menu"}
         </button>
       </div>
-      {open && (
-        <div className="border-t border-line px-5 pb-6 pt-2 md:hidden">
-          {SECTIONS.map((s, i) => (
-            <button
-              key={s.id}
-              onClick={() => {
-                jump(i);
-                setOpen(false);
-              }}
-              className="flex w-full items-baseline justify-between border-b border-line py-4 text-left"
-            >
-              <span className="font-serif text-3xl">{s.label}</span>
-              <span className="font-mono text-xs text-muted">0{i}</span>
-            </button>
-          ))}
-          <div className="mt-4 flex items-center justify-between">
-            <Link to="/projects" className="font-medium underline underline-offset-4">
-              All projects
-            </Link>
-            <div className="flex items-center gap-2">
-              <SoundToggle />
-              <LightSwitch />
-            </div>
-          </div>
-        </div>
-      )}
+      {open && <Menu jump={jump} close={() => setOpen(false)}>{switches}</Menu>}
     </header>
   );
 };

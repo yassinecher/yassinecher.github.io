@@ -1,0 +1,59 @@
+{
+  "challenges": [
+    {
+      "id": "compatibility",
+      "title": "Will these nine parts work together?",
+      "area": "Business logic",
+      "status": "inferred",
+      "problem": "A motherboard decides which processor, memory, disks and case can be used. The customer does not know the rules, and there are many.",
+      "difficulty": "A rule for each pair of parts (socket, memory type, size, power) quickly becomes long, and the data sheets are not always right.",
+      "solution": "The owner makes compatibility profiles: groups of motherboards, processors, graphics cards, memory, disks, cases, power supplies and coolers that work together. Two parts fit if at least one profile contains both.",
+      "how": "The profiles arrive with the page, so each check runs in the browser. The message says which part is the problem, and what to choose first.",
+      "tradeoffs": "It is only as good as the profiles, and each new product has to be added to them by hand.",
+      "code": {
+        "file": "BuildForm.tsx",
+        "path": "src/app/(storefront)/build-pc/_componenets/BuildForm.tsx",
+        "lang": "ts",
+        "source": "const MProfiles = props.profiles.filter((e) => e.motherboards.find((ee) => ee.productId == motherboardId.id));\nif (processorId) {\n    const PProfiles = props.profiles.filter((e) => e.CPUs.find((ee) => ee.productId == processorId.id));\n\n    if (haveCommonElement(MProfiles, PProfiles)) {\n        // …\n        updates['motherboardCompatibility'] = { message: 'Compatible', error: false };\n    } else {\n        updates['motherboardCompatibility'] = { message: 'Non Compatible', error: true };\n        updates['processorCompatibility'] = { message: 'Non Compatible', error: true };\n    }\n}"
+      },
+      "parts": ["builder", "db"],
+      "evidence": ["code:src/app/(storefront)/build-pc/_componenets/BuildForm.tsx", "code:prisma/schema.prisma"]
+    },
+    {
+      "id": "one-table-each",
+      "title": "A keyboard is not a power supply",
+      "area": "Data model",
+      "status": "inferred",
+      "problem": "Each category has its own fields: sockets, capacity, refresh rate, number of keys. The filters must use them.",
+      "difficulty": "One table for everything would be mostly empty; free text cannot be filtered.",
+      "solution": "A product has the common fields, and is linked to the table of its own kind. Values such as brands or sockets are lists the owner can edit.",
+      "tradeoffs": "Exact filters, at the price of 104 models and many similar screens in the back office.",
+      "parts": ["db", "api", "admin"],
+      "evidence": ["code:prisma/schema.prisma"]
+    },
+    {
+      "id": "three-kinds",
+      "title": "One cart for parts, PCs and packs",
+      "area": "Data model",
+      "status": "inferred",
+      "problem": "A custom PC is one item for the customer and nine products for the shop. A pack is several products with a discount.",
+      "difficulty": "The total, the stock and the invoice each need another view of the same order.",
+      "solution": "The cart accepts three types of items. At checkout each becomes its own kind of line: a product, a PC with its parts, or a pack with what was chosen in it.",
+      "tradeoffs": "Every screen that shows an order has three cases to handle.",
+      "parts": ["cart", "checkout", "db"],
+      "evidence": ["code:src/hooks/use-cart.tsx", "code:src/app/api/checkout/route.ts"]
+    },
+    {
+      "id": "two-languages",
+      "title": "A shop in TypeScript, a model in Python",
+      "area": "Integration",
+      "status": "verified",
+      "problem": "The builder asks the recommender for ideas, and the two are different applications in different languages.",
+      "difficulty": "Nothing checks the shape of the answer between them.",
+      "solution": "Only the five known features are sent, and the shape of the answer is checked before it is used.",
+      "tradeoffs": "The address of the recommender is fixed to the local machine, so it does not work once the shop is online.",
+      "parts": ["builder", "recommender"],
+      "evidence": ["code:src/app/(storefront)/build-pc/_componenets/getRecommendations.tsx"]
+    }
+  ]
+}

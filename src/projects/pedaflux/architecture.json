@@ -1,0 +1,60 @@
+{
+  "summary": "Only the three parts named in my CV. The boxes are empty because the code could not be read.",
+  "zones": [{"id": "browser", "label": "Browser"}, {"id": "app", "label": "Server"}, {"id": "data", "label": "Data"}],
+  "components": [
+    {
+      "id": "front",
+      "name": "Angular application",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 0],
+      "tech": ["angular"],
+      "does": "Courses, teachers, groups, assessments and the dashboard.",
+      "status": "stated",
+      "evidence": ["cv:Projects"]
+    },
+    {
+      "id": "api",
+      "name": "Spring Boot API",
+      "kind": "server",
+      "zone": "app",
+      "at": [1, 0],
+      "tech": ["spring-boot"],
+      "does": "The rules, and the notifications.",
+      "status": "stated",
+      "evidence": ["cv:Projects"]
+    },
+    {
+      "id": "db",
+      "name": "MySQL",
+      "kind": "database",
+      "zone": "data",
+      "at": [2, 0],
+      "tech": ["mysql"],
+      "does": "The data of the school.",
+      "status": "stated",
+      "evidence": ["cv:Projects"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "front-api",
+      "from": "front",
+      "to": "api",
+      "type": "http",
+      "label": "REST",
+      "status": "stated",
+      "main": true
+    },
+    {
+      "id": "api-db",
+      "from": "api",
+      "to": "db",
+      "type": "sql",
+      "label": "SQL",
+      "status": "stated",
+      "main": true
+    }
+  ],
+  "flows": []
+}

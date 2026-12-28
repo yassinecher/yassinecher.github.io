@@ -1,0 +1,83 @@
+{
+  "slug": "gaminggear",
+  "title": "GamingGear.tn",
+  "tagline": "A shop for PC hardware where customers can build a whole machine and know that the parts fit.",
+  "kind": "Freelance and personal project",
+  "context": "An online shop for gaming hardware in Tunisia, designed and built alone.",
+  "period": {
+    "label": "Oct 2023 – May 2024",
+    "note": "Eight months of work, with a last update in June 2025 to connect the recommender."
+  },
+  "year": 2023,
+  "state": "Finished",
+  "categories": ["Full-stack", "E-commerce"],
+  "featured": true,
+  "role": {
+    "title": "Only developer",
+    "team": "One person, 125 commits.",
+    "mine": [
+      "Database: 104 models and 68 migrations",
+      "The shop, the PC builder and the cart",
+      "The back office",
+      "Orders, invoices and e-mails"
+    ]
+  },
+  "users": [
+    { "name": "Customer", "needs": "Finds a part, or builds a complete PC that works" },
+    { "name": "Shop owner", "needs": "Keeps the catalogue, the compatible parts, the packs and the orders" }
+  ],
+  "brief": {
+    "problem": "A graphics card, a keyboard and a power supply have nothing in common except their price. And a customer who buys nine separate parts needs to know that they fit together.",
+    "built": "A Next.js application with the shop and its back office, a specification table for each kind of product, and a PC builder that checks each choice against compatible groups of parts.",
+    "hardest": "Compatibility. The builder answers after each choice, and says which part is the problem.",
+    "result": "A complete shop, from the catalogue to the printed invoice, with single parts, custom PCs and packs in the same order."
+  },
+  "objectives": [
+    "Describe every kind of product with its own fields, and filter on them",
+    "Let a customer build a PC and see at once what does not fit",
+    "Sell single parts, complete PCs and packs in one order",
+    "Let the owner change everything without a developer: products, menus, slides, packs"
+  ],
+  "technologies": [
+    "nextjs@13.4",
+    "react@18",
+    "typescript",
+    "prisma@5",
+    "postgresql",
+    "nextauth",
+    "zustand",
+    "tailwind",
+    "radix",
+    "cloudinary"
+  ],
+  "figures": [
+    { "value": "104", "label": "database models", "source": "code:prisma/schema.prisma" },
+    { "value": "68", "label": "database migrations", "source": "counted in the code" },
+    { "value": "187", "label": "route handler files", "source": "counted in the code" }
+  ],
+  "sources": {
+    "code": {
+      "label": "GamingGear-store",
+      "url": "https://github.com/yassinecher/GamingGear-store",
+      "commit": "6f30f13412ab22d8a416a6e8080399c7152988d1",
+      "visibility": "public"
+    }
+  },
+  "evidence": {
+    "level": "source",
+    "note": "Read in the source code at commit 6f30f13. The reasons behind some choices are deduced from it, and marked as such."
+  },
+  "links": [
+    { "label": "Source code", "url": "https://github.com/yassinecher/GamingGear-store" },
+    { "label": "Behance case", "url": "https://www.behance.net/gallery/195543119/GamingGear" }
+  ],
+  "cover": { "src": "projects/gaminggear.jpg", "alt": "GamingGear home page" },
+  "lessons": [],
+  "limitations": [
+    "There is no online payment: the owner marks an order as paid.",
+    "The recommender is called at a local address, so suggestions only work on the machine where both run.",
+    "There are no automated tests.",
+    "The repository also contains 10,000 files saved by the editor, which should not be there."
+  ],
+  "improvements": ["Online payment", "Put the recommender on a server the shop can reach", "Update from Next.js 13.4"]
+}

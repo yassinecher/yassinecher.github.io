@@ -1,57 +1,58 @@
 # Yassine Cherni — Portfolio
 
-My interactive developer portfolio, built to present selected projects, technical experience and contact information.
+My portfolio. Each project has a case study, and nearly every one has a drawing of its architecture that can be explored. The drawings are made from facts read in the code of the project. Where there was no code to read, the page says so.
 
-**Live portfolio:** https://yassinecher.github.io/portfolio-3D/
+**Live portfolio:** https://yassinecher.github.io/
 
 ## Overview
 
-- Interactive 3D experience built with React Three Fiber and Three.js.
-- Sections covering profile, skills, experience, selected projects and contact.
-- Individual project case-study pages, with content maintained in `src/data/`.
-- Smooth scrolling and 3D scene utilities.
+- **A tree of the projects**, in five branches, on large cards. A project opens the same way: its chapters are cards.
+- **A page for each project** under `/projects/<slug>`: a summary to read in two minutes, then the decisions, the problems and their solutions, with links to the files that prove them.
+- **A drawing for each architecture**, as a plan, as a 3D model and as a list. Every part is an object of its own: a safe for the accounts, a bell for the notifications. Choose one to see who it talks to, or follow a request step by step.
+- **A home page with a 3D room**, where I type, drink coffee and answer when I am called. The room comes from [My Room in 3D](https://github.com/brunosimon/my-room-in-3d) by Bruno Simon.
+- **Daylight and evening**: the site follows the hour in Tunis, or the switch in the menu.
+
+## How it is organised
+
+| Folder | What it holds |
+|---|---|
+| [`src/projects`](src/projects/README.md) | The facts and the text of each project. Everything about a project is written there, once |
+| [`src/architecture-renderer`](src/architecture-renderer) | Draws an architecture from its data: plan, 3D model, parts list |
+| [`src/design-system`](src/design-system/README.md) | Colours, type, shared components, and what each colour means |
+| `src/components`, `src/pages` | The blocks of a case study, the menu, the pages |
+| `src/scene` | The 3D room of the home page |
+| `src/data` | My profile, and the names of the technologies |
+| `vite-plugins` | What is prepared when the site is built: the way of each line, the objects, the texts, and one file per address with its own title and text |
+| [`scripts/shrink`](scripts/shrink/README.md) | Makes the light copies of the 3D models, pictures and fonts that the site serves |
+
+To add or correct a project, read [`src/projects/README.md`](src/projects/README.md).
 
 ## Tech stack
 
 | Area | Technology |
 |---|---|
-| UI | React 18 |
+| UI | React 18, React Router |
 | 3D | Three.js, React Three Fiber, Drei |
-| Build tool | Vite |
+| Texts | MDX |
 | Styling | Tailwind CSS 4 |
-| Routing | React Router |
+| Build tool | Vite |
 | State | Jotai |
-| Motion and scrolling | Lenis |
+| Scrolling | Lenis |
 
 ## Run locally
 
-### Requirements
-
-- Node.js
-- npm
-
-### Install dependencies
+You need Node.js and npm.
 
 ```bash
 npm ci
-```
-
-### Start the development server
-
-```bash
 npm run dev
 ```
 
-### Production build
-
-```bash
-npm run build
-npm run preview
-```
+`npm run check` reads all the projects and says where two facts disagree. `npm run build` runs it first, then builds the site in `dist`.
 
 ## Deployment
 
-The portfolio is published through GitHub Pages. The deployment workflow is maintained in `.github/workflows/`.
+Each push on `main` is checked, built and published on GitHub Pages by [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ## Author
 

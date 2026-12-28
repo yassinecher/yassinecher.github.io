@@ -1,0 +1,19 @@
+{
+  "light": "#7c4d1a",
+  "emblem": "magnifier",
+  "parts": {
+    "site": "window+briefcase",
+    "admin": "desk",
+    "ssr": "printer",
+    "security": "barrier",
+    "auth": "idcard",
+    "offres": "clipboard",
+    "search": "magnifier",
+    "employeur": "office",
+    "adminapi": "stamp",
+    "db": "drum",
+    "gmail": "envelope",
+    "cloudinary": "photos",
+    "maps": "map"
+  }
+}

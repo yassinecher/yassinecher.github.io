@@ -1,0 +1,87 @@
+{
+  "decisions": [
+    {
+      "id": "written-once",
+      "title": "A fact is written once",
+      "status": "verified",
+      "context": "The list, the pages, the plans and the models all talk about the same systems.",
+      "decision": "The facts of a project are in files of their own, apart from the text. Every view is made from them, and a check compares them before each build.",
+      "consequences": "A mistake stops the build instead of appearing on the site. A new project is mostly files to fill in.",
+      "evidence": [
+        "code:src/projects/index.js",
+        "code:scripts/check-projects.mjs"
+      ]
+    },
+    {
+      "id": "say-unknown",
+      "title": "What is not known is drawn too",
+      "status": "verified",
+      "context": "Some projects have no code left to read, and some parts are only in my CV.",
+      "decision": "Every part, problem and decision has a status and a proof. A part that is only in my CV is an empty box. A tool that was installed and never used is in red.",
+      "consequences": "Some drawings have holes. The rest can be trusted.",
+      "evidence": [
+        "code:src/design-system/Evidence.jsx",
+        "code:src/architecture-renderer/Plan.jsx"
+      ]
+    },
+    {
+      "id": "flat-first",
+      "title": "The plan first, the model second",
+      "status": "verified",
+      "context": "A 3D drawing is pleasant to turn, and slower to read.",
+      "decision": "The plan is flat. It can be printed, and read with a keyboard or a screen reader. The model lies exactly on it, stands up, and adds one measure: the height of each block.",
+      "consequences": "Nothing can be found only in the model.",
+      "evidence": [
+        "code:src/architecture-renderer/Plan.jsx",
+        "code:src/architecture-renderer/Model.jsx"
+      ]
+    },
+    {
+      "id": "object-each",
+      "title": "An object for each part",
+      "status": "verified",
+      "context": "Boxes with a name all look the same. Every label has to be read to find the right one.",
+      "decision": "Each part is drawn as the thing it does: a safe for the accounts, a bell for the notifications, a cash register for the orders. The same object is on the plan, in the list and on top of its block in the model.",
+      "consequences": "The check refuses a drawing that has the same object twice. A new kind of part needs a new object.",
+      "evidence": [
+        "code:src/architecture-renderer/objects",
+        "code:src/architecture-renderer/PartObject.jsx",
+        "code:scripts/check-projects.mjs"
+      ]
+    },
+    {
+      "id": "painted-light",
+      "title": "The light is painted, not calculated",
+      "status": "verified",
+      "context": "Real lights and shadows in a full room are heavy work for a phone.",
+      "decision": "Day and night are two pictures of the same room, mixed. A third one says where the lamp, the television and the monitor shine. The idea and the pictures are Bruno Simon’s.",
+      "consequences": "The evening costs no more than the day. Nothing that moves can cast a new shadow on the room.",
+      "evidence": [
+        "code:src/scene/bakedMaterial.js"
+      ]
+    },
+    {
+      "id": "one-light",
+      "title": "A page is lit by one colour",
+      "status": "verified",
+      "context": "The first colours of these pages were cold, and the same everywhere.",
+      "decision": "Each project has one colour of light. The paper, the cards, the lines and the text of its page are mixed from it. By day they lean towards sunlight, in the evening towards a lamp.",
+      "consequences": "One value in look.json changes a whole page, and every project looks like itself.",
+      "evidence": [
+        "code:src/design-system/tokens.css",
+        "code:src/lib/light.js"
+      ]
+    },
+    {
+      "id": "fewer-frames",
+      "title": "Fewer frames when nobody moves",
+      "status": "verified",
+      "context": "The room is behind the text while somebody reads.",
+      "decision": "Every frame while the visitor scrolls or moves, or when he makes a large movement. 30 a second the rest of the time.",
+      "consequences": "The room is still alive, for less work.",
+      "evidence": [
+        "code:src/scene/Scene.jsx"
+      ]
+    }
+  ]
+}

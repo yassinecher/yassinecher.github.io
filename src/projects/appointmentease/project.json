@@ -1,0 +1,87 @@
+{
+  "slug": "appointmentease",
+  "title": "AppointmentEase",
+  "tagline": "Find a doctor near you, book an hour in their week, and talk by message or video.",
+  "kind": "Bachelor's final project",
+  "context": "The final project of my bachelor's degree, made during my internship.",
+  "period": { "label": "Mar – Jun 2023", "note": "From the first and the last change in the code." },
+  "year": 2023,
+  "state": "Finished",
+  "categories": ["Full-stack"],
+  "featured": false,
+  "role": {
+    "title": "Full-stack developer",
+    "team": "One person.",
+    "mine": [
+      "The Angular application for patients and doctors",
+      "The search on a map and the booking calendar",
+      "Messages, presence and video calls",
+      "The Spring Boot API"
+    ]
+  },
+  "users": [
+    { "name": "Patient", "needs": "Finds a doctor by speciality and distance, books, and asks questions" },
+    { "name": "Doctor", "needs": "Describes their working hours, sees patients and appointments, answers" }
+  ],
+  "brief": {
+    "problem": "Booking a doctor often means calling when the line is busy, and choosing from a list that does not say who is near.",
+    "built": "An Angular application with two spaces, a Spring Boot API for doctors and appointments, and Firebase for everything that happens live.",
+    "hardest": "Showing who is really there. A person who closes their laptop does not say goodbye.",
+    "result": "A complete path, from the map to the video call."
+  },
+  "objectives": [
+    "Search by speciality, date and distance",
+    "Offer only the hours a doctor really works",
+    "Exchange messages and calls without leaving the site",
+    "Take people who left their registration half-way back to where they stopped"
+  ],
+  "technologies": [
+    "angular@15",
+    "typescript",
+    "spring-boot",
+    "java",
+    "firebase",
+    "leaflet",
+    "apirtc",
+    "chartjs",
+    "openai",
+    "github-actions"
+  ],
+  "figures": [
+    {
+      "value": "20",
+      "label": "km around the patient, to start the search",
+      "source": "code:src/app/components/patient/search-doctor/search-doctor.component.ts"
+    },
+    {
+      "value": "3",
+      "label": "states: online, away, offline",
+      "source": "code:src/app/services/presence.service.ts"
+    },
+    { "value": "2", "label": "spaces: patient and doctor", "source": "code:src/app/app-routing.module.ts" }
+  ],
+  "sources": {
+    "code": {
+      "label": "AppointmentEase",
+      "url": "https://github.com/yassinecher/AppointmentEase",
+      "commit": "53dc0c8d4b71d61cb95b09ab080d060fbdb0f6b8",
+      "visibility": "public"
+    }
+  },
+  "evidence": {
+    "level": "partial",
+    "note": "The Angular application was read in the source code. The Spring Boot API is not in the repository: it is described only from the calls the application makes."
+  },
+  "links": [
+    { "label": "Source code", "url": "https://github.com/yassinecher/AppointmentEase" },
+    { "label": "Behance case", "url": "https://www.behance.net/gallery/195540733/AppoitmentEase" }
+  ],
+  "cover": { "src": "projects/appotmentease.jpg", "alt": "AppointmentEase on a laptop" },
+  "lessons": [],
+  "limitations": [
+    "The source code of the API is not in the repository.",
+    "The booking page of the public site and the figures of the doctor's space are only screens.",
+    "There are no tests beyond the ones Angular creates."
+  ],
+  "improvements": ["Move the assistant's calls behind the API", "Reminders before an appointment"]
+}

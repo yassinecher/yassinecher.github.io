@@ -1,21 +1,24 @@
-import { copyFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { existsSync } from 'node:fs'
 import { defineConfig } from 'vite'
+import { profile } from './src/data/profile.js'
+import { caseStudies } from './vite-plugins/case-study.js'
+import { drawings } from './vite-plugins/drawings.js'
+import { pages } from './vite-plugins/pages.js'
 
-// GitHub Pages has no SPA fallback: serving index.html as 404.html lets deep links
-// like /projects/batigo load the app.
-const spaFallback = () => ({
-  name: 'spa-fallback',
-  closeBundle() {
-    copyFileSync(resolve('dist/index.html'), resolve('dist/404.html'))
-  },
+const cv = () => ({
+  name: 'cv',
+  config: () => ({ define: { __CV_IS_THERE__: existsSync(new URL(`./public/${profile.cv}`, import.meta.url)) } }),
 })
+
+// What it takes to read the application. The build does it twice: for the browser, and to write the
+// text of each page into its file (vite-plugins/pages.js)
+const content = () => [cv(), drawings(), caseStudies(), react()]
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), spaFallback()],
+  plugins: [content(), tailwindcss(), pages(content)],
   // Served from the root of yassinecher.github.io
   base: '/',
 })

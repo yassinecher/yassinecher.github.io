@@ -1,0 +1,344 @@
+{
+  "summary": "One Next.js application holds the shop and the back office. Everything is read and written through Prisma, in one PostgreSQL database.",
+  "height": { "of": "files", "label": "source files" },
+  "zones": [
+    { "id": "browser", "label": "Browser" },
+    { "id": "app", "label": "Next.js application" },
+    { "id": "access", "label": "Data access" },
+    { "id": "outside", "label": "Data and other services" }
+  ],
+  "components": [
+    {
+      "id": "shop",
+      "name": "Shop pages",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 0],
+      "tech": ["nextjs@13.4", "react@18", "tailwind", "typescript"],
+      "does": "Catalogue, product pages, search and filters.",
+      "why": "The filters live in the address, so a list can be shared or reopened.",
+      "size": { "files": 9 },
+      "status": "verified",
+      "evidence": ["code:src/app/(storefront)/shop/page.tsx"]
+    },
+    {
+      "id": "builder",
+      "name": "PC builder",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 1],
+      "tech": ["react@18", "typescript", "tailwind"],
+      "does": "The customer picks a motherboard, a processor, memory, disks… and reads after each choice whether it fits.",
+      "why": "Mistakes are found before the order, not when the box is opened.",
+      "size": { "files": 15 },
+      "status": "verified",
+      "evidence": ["code:src/app/(storefront)/build-pc/_componenets/BuildForm.tsx"]
+    },
+    {
+      "id": "cart",
+      "name": "Cart",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 2],
+      "tech": ["zustand", "typescript"],
+      "does": "Holds products, custom PCs and packs together, and survives a reload.",
+      "why": "Visitors can fill it without an account.",
+      "size": { "files": 9 },
+      "status": "verified",
+      "evidence": ["code:src/hooks/use-cart.tsx"]
+    },
+    {
+      "id": "admin",
+      "name": "Back office",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 3],
+      "tech": ["nextjs@13.4", "radix", "tailwind", "typescript"],
+      "does": "Products by category, compatibility profiles, packs, slides, menus and orders.",
+      "why": "The owner changes the shop alone.",
+      "size": { "files": 289 },
+      "status": "verified",
+      "evidence": ["code:src/app/(admin)/admin/(routes)/Compatibilty-profile/page.tsx"]
+    },
+    {
+      "id": "shop-server",
+      "name": "Server pages",
+      "kind": "server",
+      "zone": "app",
+      "at": [1, 0],
+      "tech": ["nextjs@13.4", "typescript"],
+      "does": "Read the filters from the address, ask the database and send a finished page.",
+      "why": "The catalogue is readable by search engines.",
+      "size": { "files": 13 },
+      "status": "verified",
+      "evidence": ["code:src/app/(storefront)/shop/page.tsx"]
+    },
+    {
+      "id": "checkout",
+      "name": "api/checkout",
+      "kind": "service",
+      "zone": "app",
+      "at": [1, 2],
+      "tech": ["nextjs@13.4", "typescript"],
+      "does": "Turns the cart into an order: products, custom PCs and packs. Then writes to the customer and to the shop.",
+      "why": "Three kinds of items need three kinds of lines in the order.",
+      "size": { "files": 1 },
+      "status": "verified",
+      "evidence": ["code:src/app/api/checkout/route.ts"]
+    },
+    {
+      "id": "api",
+      "name": "api/** handlers",
+      "kind": "service",
+      "zone": "app",
+      "at": [1, 3],
+      "tech": ["nextjs@13.4", "typescript"],
+      "does": "Create, read and change each kind of product and each list of values. 187 files.",
+      "why": "Every category has its own fields.",
+      "size": { "files": 186 },
+      "status": "verified",
+      "evidence": ["code:src/app/api/motherboard/manufacturer/route.ts"]
+    },
+    {
+      "id": "guard",
+      "name": "middleware.ts + NextAuth",
+      "kind": "identity",
+      "zone": "app",
+      "at": [1, 4],
+      "tech": ["nextauth", "typescript"],
+      "does": "Checks the role written in the session before the pages of the back office open.",
+      "why": "One rule for all the pages under /admin.",
+      "size": { "files": 2 },
+      "status": "verified",
+      "evidence": ["code:src/middleware.ts", "code:src/lib/auth.ts"]
+    },
+    {
+      "id": "prisma",
+      "name": "Prisma client",
+      "kind": "module",
+      "zone": "access",
+      "at": [2, 0],
+      "span": 4,
+      "tech": ["prisma@5", "typescript"],
+      "does": "Typed access to 104 models.",
+      "why": "The types of the database are the types of the pages.",
+      "status": "verified",
+      "evidence": ["code:prisma/schema.prisma"]
+    },
+    {
+      "id": "db",
+      "name": "PostgreSQL",
+      "kind": "database",
+      "zone": "outside",
+      "at": [3, 0],
+      "tech": ["postgresql"],
+      "does": "Products with one specification table per kind, compatibility profiles, orders, packs, menus and slides.",
+      "holds": [
+        "Product",
+        "CompatibiltyProfile",
+        "ComponentOnPc",
+        "ComponentOnPcGroupe",
+        "Order",
+        "OrderItem",
+        "pcOrder",
+        "PackOrder",
+        "navitem"
+      ],
+      "status": "verified",
+      "evidence": ["code:prisma/schema.prisma"]
+    },
+    {
+      "id": "recommender",
+      "name": "PC Build Recommender",
+      "kind": "ai",
+      "zone": "outside",
+      "at": [3, 1],
+      "tech": ["python", "flask", "sklearn"],
+      "does": "Returns the five real builds closest to what the customer asks for. My other project.",
+      "why": "A place to start from, for people who do not know the parts.",
+      "project": "pc-build-recommender",
+      "status": "verified",
+      "evidence": ["code:src/app/(storefront)/build-pc/_componenets/getRecommendations.tsx"]
+    },
+    {
+      "id": "mail",
+      "name": "Oracle Cloud e-mail",
+      "kind": "external",
+      "zone": "outside",
+      "at": [3, 2],
+      "does": "Sends the order to the customer and to the shop.",
+      "status": "verified",
+      "evidence": ["code:src/app/api/checkout/route.ts"],
+      "outside": true
+    },
+    {
+      "id": "cloudinary",
+      "name": "Cloudinary",
+      "kind": "storage",
+      "zone": "outside",
+      "at": [3, 3],
+      "tech": ["cloudinary"],
+      "does": "Stores the pictures of the products.",
+      "status": "verified",
+      "evidence": ["code:prisma/schema.prisma"],
+      "outside": true
+    }
+  ],
+  "connections": [
+    {
+      "id": "shop-page",
+      "from": "shop",
+      "to": "shop-server",
+      "type": "http",
+      "label": "An address with its filters",
+      "main": true
+    },
+    {
+      "id": "builder-page",
+      "from": "builder",
+      "to": "shop-server",
+      "type": "http",
+      "label": "The page comes with every compatibility profile",
+      "main": true
+    },
+    {
+      "id": "builder-reco",
+      "from": "builder",
+      "to": "recommender",
+      "type": "http",
+      "label": "POST /recommend, from the browser",
+      "main": true
+    },
+    {
+      "id": "builder-cart",
+      "from": "builder",
+      "to": "cart",
+      "type": "call",
+      "label": "Adds the finished PC",
+      "main": true
+    },
+    {
+      "id": "cart-checkout",
+      "from": "cart",
+      "to": "checkout",
+      "type": "http",
+      "label": "POST /api/checkout",
+      "main": true
+    },
+    { "id": "checkout-mail", "from": "checkout", "to": "mail", "type": "mail", "label": "SMTP", "main": true },
+    {
+      "id": "checkout-prisma",
+      "from": "checkout",
+      "to": "prisma",
+      "type": "call",
+      "label": "Order, its lines, PCs and packs",
+      "main": true
+    },
+    {
+      "id": "server-prisma",
+      "from": "shop-server",
+      "to": "prisma",
+      "type": "call",
+      "label": "Filtered products, profiles",
+      "main": true
+    },
+    {
+      "id": "admin-api",
+      "from": "admin",
+      "to": "api",
+      "type": "http",
+      "label": "Create and change",
+      "main": true
+    },
+    {
+      "id": "admin-guard",
+      "from": "admin",
+      "to": "guard",
+      "type": "auth",
+      "label": "Is this an administrator?",
+      "main": true
+    },
+    {
+      "id": "api-prisma",
+      "from": "api",
+      "to": "prisma",
+      "type": "call",
+      "label": "One table per kind of product",
+      "main": true
+    },
+    { "id": "prisma-db", "from": "prisma", "to": "db", "type": "sql", "label": "SQL", "main": true },
+    {
+      "id": "admin-cloudinary",
+      "from": "admin",
+      "to": "cloudinary",
+      "type": "file",
+      "label": "Uploads pictures"
+    }
+  ],
+  "flows": [
+    {
+      "id": "build",
+      "title": "A customer builds a PC",
+      "steps": [
+        {
+          "who": "Customer",
+          "via": ["builder-reco"],
+          "text": "They say what they need: cores, speed, memory, power."
+        },
+        { "via": ["builder-reco"], "back": true, "text": "Five real builds come back, to start from." },
+        {
+          "via": ["builder-page", "server-prisma", "prisma-db"],
+          "text": "The page is loaded with the compatibility profiles."
+        },
+        {
+          "via": ["prisma-db", "server-prisma", "builder-page"],
+          "back": true,
+          "text": "From now on, each check happens in the browser, at once."
+        },
+        {
+          "at": "builder",
+          "text": "Motherboard and processor: is there a profile that contains both? If not, both are marked \"Non compatible\"."
+        },
+        { "via": ["builder-cart"], "text": "The finished PC goes into the cart as one item." }
+      ]
+    },
+    {
+      "id": "order",
+      "title": "An order",
+      "steps": [
+        { "who": "Customer", "via": ["cart-checkout"], "text": "The cart is sent with the address." },
+        {
+          "via": ["checkout-prisma", "prisma-db"],
+          "text": "The order is written with its lines, its custom PCs and its packs."
+        },
+        { "via": ["prisma-db", "checkout-prisma"], "back": true, "text": "It has its number." },
+        { "via": ["checkout-mail"], "text": "The customer and the shop each receive an e-mail." },
+        {
+          "via": ["checkout-mail", "cart-checkout"],
+          "back": true,
+          "text": "The customer can open the invoice."
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "title": "A filtered list",
+      "steps": [
+        {
+          "who": "Customer",
+          "via": ["shop-page"],
+          "text": "A click on a filter changes the address of the page."
+        },
+        {
+          "via": ["server-prisma", "prisma-db"],
+          "text": "The server turns the address into a query, with the filters of that category."
+        },
+        {
+          "via": ["prisma-db", "server-prisma", "shop-page"],
+          "back": true,
+          "text": "The page comes back finished. The same address always shows the same list."
+        }
+      ]
+    }
+  ]
+}

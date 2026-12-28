@@ -1,0 +1,112 @@
+/*
+ * Design tokens: the only place where a colour, a typeface or a size is decided.
+ * Tailwind reads the @theme block, so every token is also a utility (bg-sheet, text-soft, font-read).
+ * "static" keeps the ones that only the drawings use, from JavaScript.
+ *
+ * The page takes its light from the room of the home page: plaster, wood, brick, a lamp.
+ * One colour decides all the others: --light. Every project has its own (look.json), and so has
+ * every section of the home page.
+ *   ground, card, ink ... the page you read
+ *   sheet ............... the coloured board a system is drawn on: the light itself
+ *   pencil .............. red pencil: problems, limits, parts that were never built. Never decoration.
+ *   mark ................ the lamp: what you have selected, and the step being followed. Never decoration.
+ */
+@theme static {
+  /* Archivo carries titles (wide), the interface (normal) and the drawings (narrow).
+     Literata is for reading. Iosevka is for code and file paths only. */
+  --font-sans: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-read: "Literata Variable", "Literata", Georgia, "Times New Roman", serif;
+  --font-code: "Iosevka", "Cascadia Mono", Consolas, monospace;
+
+  /* The same under every light */
+  --color-mark: #ffc845;
+  --color-on-mark: #3b1a1c;
+  --color-chalk: #fff1e0;
+  --color-pencil-chalk: #ffcdbe;
+  /* A part standing on the board, and the words on it */
+  --color-part: #ffeedd;
+  --color-part-ink: #3b1a1c;
+  --color-part-soft: #7a4a3e;
+
+  /* These follow --light: see below */
+  --color-ground: #f9dfcd;
+  --color-wash: #f2c7a9;
+  --color-card: #fdf1e6;
+  --color-ink: #3b1a1c;
+  --color-soft: #7d4a3e;
+  --color-rule: #dfac8b;
+  --color-pencil: #a3102b;
+  --color-code-string: #27594a;
+  --color-sheet: #8f3a1c;
+  --color-zone: #9a4a2a;
+  --color-chalk-soft: #fce5d0;
+
+  /* What travels on a line. Colour is the family; the pattern (architecture-renderer/lines.js)
+     says exactly what it is, so the drawing also reads without colour. */
+  --color-line-request: #fff1df;
+  --color-line-identity: #ffb0a6;
+  --color-line-data: #abe6d6;
+  --color-line-event: #ffd45c;
+  --color-line-live: #d6f08a;
+  --color-line-quiet: #e6c4a6;
+
+  /* One scale: 13 for notes, 15 for the interface, 18 to read, then the titles */
+  --text-note: 0.8125rem;
+  --text-note--line-height: 1.2rem;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.4rem;
+  --text-read: 1.125rem;
+  --text-read--line-height: 1.875rem;
+  --text-lead: clamp(1.25rem, 0.95rem + 1vw, 1.625rem);
+  --text-lead--line-height: 1.42;
+  --text-h3: 1.3125rem;
+  --text-h3--line-height: 1.7rem;
+  --text-h2: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);
+  --text-h2--line-height: 1.12;
+  --text-h1: clamp(2rem, min(1rem + 6.4vw, 10.9vw), 5.75rem); /* "Recommender" fits on a 320 px phone */
+  --text-h1--line-height: 0.97;
+
+  /* A line you can read without losing your place */
+  --container-read: 42.5rem;
+  --container-page: 87rem;
+}
+
+/* Declared as a colour, so that one light can glide into the next */
+@property --light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8f3a1c;
+}
+
+/* Anything with data-light and its own --light is lit by it. The contrasts were computed for every
+   light in use: words at least 4.5 to 1, lines of a drawing at least 3 to 1. */
+:root,
+[data-light] {
+  --color-ground: color-mix(in oklab, var(--light) 6%, #ffead9);
+  --color-wash: color-mix(in oklab, var(--light) 9%, #fbd6b8);
+  --color-card: color-mix(in oklab, var(--light) 2%, #fff5ea);
+  --color-soft: color-mix(in oklab, var(--light) 14%, #7a4c42);
+  --color-rule: color-mix(in oklab, var(--light) 18%, #f0c6a4);
+  --color-sheet: var(--light);
+  --color-zone: color-mix(in oklab, var(--color-sheet) 90%, #ffd9ae);
+  --color-chalk-soft: color-mix(in oklab, var(--light) 3%, #ffead6);
+}
+
+/* Evening: the same room by lamplight. The whole site follows the room's light switch
+   (src/lib/theme.js). */
+:root[data-theme="night"] {
+  --color-ink: #fde9d6;
+  --color-pencil: #ff9f8f;
+  --color-code-string: #a9d8bf;
+  --color-part: #fbe5cf;
+  color-scheme: dark;
+}
+:root[data-theme="night"],
+:root[data-theme="night"] [data-light] {
+  --color-ground: color-mix(in oklab, var(--light) 10%, #27131b);
+  --color-wash: color-mix(in oklab, var(--light) 16%, #341b24);
+  --color-card: color-mix(in oklab, var(--light) 16%, #3d222b);
+  --color-soft: color-mix(in oklab, var(--light) 8%, #dbb7a2);
+  --color-rule: color-mix(in oklab, var(--light) 26%, #5e3a43);
+  --color-sheet: color-mix(in oklab, var(--light) 86%, #1c0b12);
+}

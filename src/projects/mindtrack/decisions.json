@@ -1,0 +1,22 @@
+{
+  "decisions": [
+    {
+      "id": "phone-first",
+      "title": "The journal lives on the phone",
+      "status": "verified",
+      "context": "A journal is private, and people write it in the evening, wherever they are.",
+      "decision": "Typed moods, activities and advice are kept in SQLite.",
+      "consequences": "It works without a network. Losing the phone means losing the journal, unless it was exported.",
+      "evidence": ["code:lib/services/database_helper.dart"]
+    },
+    {
+      "id": "simple-rule",
+      "title": "A rule instead of a model for stress",
+      "status": "verified",
+      "context": "There is no data to train a model with.",
+      "decision": "An average with four fixed weights, between 1 and 10.",
+      "consequences": "Anybody can read how the figure is made. It describes the week, it does not predict the next one.",
+      "evidence": ["code:lib/services/stress_predictor.dart"]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+## Introduction
+
+GamingGear is an online shop for PC hardware: more than twenty categories, from graphics cards to chairs, and a tool to build a complete PC. I designed and built it alone, in eight months.
+
+<Users />
+
+## The problem
+
+Two things make a hardware shop different from another shop.
+
+The products have nothing in common. A screen has a refresh rate, a power supply has a wattage, a keyboard has a layout. Customers search on exactly these details.
+
+And the products depend on each other. A processor needs the right motherboard, the motherboard the right memory, and all of it enough power. A wrong part is found when the box is already open.
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Architecture
+
+It is one application. The pages of the shop are prepared on the server, the builder and the cart work in the browser, and everything goes through <Part id="prisma" />.
+
+<FlowLinks />
+
+<Decisions />
+
+## Core features
+
+### The builder
+
+The customer chooses part after part. After each choice, a message says "Compatible", names the part that does not fit, or asks for the part that must come first. The memory is chosen slot by slot, because the motherboard decides how many there are.
+
+How it knows what fits is explained in <ChallengeLink id="compatibility" />.
+
+### Ready-made PCs and packs
+
+The owner can prepare complete PCs, and packs of accessories with a default choice, other choices and a discount. A customer can start from one and change it.
+
+### Orders and invoices
+
+An order keeps the products, the custom PCs and the packs apart, and each one has its page to print.
+
+### A back office for everything
+
+Products, compatibility profiles, packs, but also the menus and the slides of the home page can be changed by the owner.
+
+<Gallery />
+
+## Database design
+
+104 models and 68 migrations, written from November 2023 to July 2024. The history of the migrations shows the catalogue growing one category at a time.
+
+<Stores />
+
+## Security and permissions
+
+People sign in with an e-mail and a password. Their role is written in the session, and is checked before any page of the back office opens.
+
+## Challenges and solutions
+
+<Challenges />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

@@ -1,0 +1,19 @@
+{
+  "light": "#934232",
+  "emblem": "doctorsbag",
+  "parts": {
+    "search": "map",
+    "spaces": "window+chart",
+    "chat": "videocall",
+    "assistant": "robot",
+    "authservice": "key",
+    "doctors": "doctorsbag",
+    "presence": "trafficlight",
+    "chats": "bubbles",
+    "api": "server",
+    "nominatim": "globe",
+    "rtdb": "drum+bubbles",
+    "apirtc": "antenna",
+    "openai": "typewriter"
+  }
+}

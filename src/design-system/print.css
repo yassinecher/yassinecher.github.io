@@ -1,0 +1,142 @@
+/*
+ * On paper. The coloured board becomes ink on white, only by changing the tokens: a printed drawing
+ * is still the same drawing. What cannot be clicked on paper is left out.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 13mm;
+  }
+
+  /* Both lights print the same */
+  :root,
+  :root[data-theme],
+  :root[data-theme] [data-light] {
+    --color-ground: #ffffff;
+    --color-wash: #faf1e8;
+    --color-card: #ffffff;
+    --color-ink: #3b1a1c;
+    --color-soft: #6d4a40;
+    --color-rule: #dcc3b0;
+    --color-pencil: #a3102b;
+    --color-mark: transparent; /* nothing is selected on paper */
+    --color-code-string: #27594a;
+    --color-sheet: #ffffff;
+    --color-zone: #faf1e8;
+    --color-part: #ffffff;
+    --color-chalk: #3b1a1c;
+    --color-chalk-soft: #6d4a40;
+    --color-pencil-chalk: #a3102b;
+    --color-line-request: #3b1a1c;
+    --color-line-identity: #b0452f;
+    --color-line-data: #2c6f5c;
+    --color-line-event: #9a6700;
+    --color-line-live: #5c7a10;
+    --color-line-quiet: #a08672;
+    --text-read: 1rem;
+    --text-read--line-height: 1.6rem;
+    color-scheme: light;
+  }
+  html {
+    font-size: 85%;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .skip-link,
+  .site-nav,
+  .sheet-tools,
+  .plan-hint,
+  .strip,
+  .section-nav,
+  .section-fold,
+  .chapters,
+  .siblings,
+  .contact-ways .button,
+  .site-footer ul,
+  .tree-filter label,
+  .contact-form,
+  .views canvas,
+  .home > :not(main),
+  .home .actions,
+  .home-hint,
+  .contact-ways-list .quiet,
+  .flow-links,
+  .challenges-head,
+  .fold summary::after {
+    display: none !important;
+  }
+
+  /* The whole drawing on one page, never a part of it */
+  .views[data-covered] .plan-scroll {
+    opacity: 1;
+  }
+  .plan-scroll {
+    overflow: visible;
+  }
+  .plan {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    max-height: 122mm;
+  }
+  .part[data-state="off"],
+  .plan .line[data-state="off"] {
+    opacity: 1;
+  }
+  .views,
+  .key,
+  .title-block,
+  .figures,
+  .decision,
+  .code,
+  .gallery figure,
+  .branch-card,
+  tr,
+  li {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  summary,
+  .branch-card {
+    break-after: avoid;
+  }
+  .challenges,
+  .challenges > .fold:first-of-type,
+  .challenges > .fold:first-of-type summary {
+    break-before: avoid;
+  }
+
+  /* Paper is as narrow as a tablet, but nobody can open a branch on it */
+  .branch[data-open="false"] .branch-projects {
+    display: block;
+  }
+
+  /* Folded texts are printed too */
+  details::details-content {
+    display: block;
+    height: auto;
+    content-visibility: visible;
+  }
+  .doc-body > * {
+    content-visibility: visible;
+  }
+  /* A grid would let a title end a page */
+  .doc,
+  .doc-body {
+    display: block;
+  }
+
+  /* The home page is a page of text */
+  .home-section {
+    display: block;
+    min-height: 0;
+    padding-block: 0 2.5rem;
+  }
+  .home-column {
+    max-width: none;
+  }
+}

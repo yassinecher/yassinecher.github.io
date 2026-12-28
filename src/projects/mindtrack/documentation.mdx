@@ -1,0 +1,45 @@
+## Introduction
+
+MindTrack is a mood journal for the phone. You write or say how the day went, see the month in a calendar, and talk with an AI that listens before it gives advice.
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Architecture
+
+Most of the application lives on the phone. Screens call services, and the services talk to <Part id="sqlite" />, to Firebase or to <Part id="gemini" />.
+
+<FlowLinks />
+
+<Decisions />
+
+## Core features
+
+### The journal
+
+A mood has an emotion, a stress level and a comment. It appears in a list, a calendar and two charts, and can be exported as a PDF.
+
+### Moods that are spoken
+
+The phone turns the voice into text, and a small server finds the emotion in the sentence. That server is the part I cannot show: it is not in the repository.
+
+### Five pieces of advice
+
+The conversation does not start with advice. The application first checks that the model has understood.
+
+## Database design
+
+<Stores />
+
+## Challenges and solutions
+
+<Challenges />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

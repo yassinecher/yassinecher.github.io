@@ -1,0 +1,31 @@
+{
+  "decisions": [
+    {
+      "id": "one-app",
+      "title": "Shop and back office in one application",
+      "status": "verified",
+      "context": "One developer, one database, the same products on both sides.",
+      "decision": "Two groups of pages in the same Next.js project.",
+      "consequences": "Types and components are shared. Both sides are published together.",
+      "evidence": ["code:src/middleware.ts"]
+    },
+    {
+      "id": "filters-in-address",
+      "title": "The filters are the address",
+      "status": "verified",
+      "context": "Customers compare, go back, and send links.",
+      "decision": "The server reads category, price, search, order and page from the address.",
+      "consequences": "The back button works and a list can be shared. The addresses are long.",
+      "evidence": ["code:src/app/(storefront)/shop/page.tsx"]
+    },
+    {
+      "id": "cart-in-browser",
+      "title": "The cart stays in the browser",
+      "status": "verified",
+      "context": "Most visitors have no account.",
+      "decision": "A small store saved in the browser.",
+      "consequences": "Nothing to clean in the database. The cart does not follow the customer to another device.",
+      "evidence": ["code:src/hooks/use-cart.tsx"]
+    }
+  ]
+}

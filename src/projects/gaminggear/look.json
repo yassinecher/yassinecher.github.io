@@ -1,0 +1,19 @@
+{
+  "light": "#55601c",
+  "emblem": "gamepad",
+  "parts": {
+    "shop": "shopfront",
+    "builder": "pctower",
+    "cart": "cart",
+    "admin": "desk",
+    "shop-server": "printer",
+    "checkout": "cashregister",
+    "api": "cabinet",
+    "guard": "barrier",
+    "prisma": "prism",
+    "db": "drum",
+    "recommender": "magnet",
+    "mail": "envelope",
+    "cloudinary": "photos"
+  }
+}

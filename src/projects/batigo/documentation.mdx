@@ -1,0 +1,55 @@
+## Introduction
+
+Batigo is a web application to manage a building company: its projects and tasks, its stock and orders, its money, and the safety of its sites. We were six students, and each of us took one subject from the database to the screen.
+
+<Users />
+
+## The problem
+
+The same product appears in the plan, in the stock, in an order and in an invoice. When each lives in its own file, a missing bag of cement is discovered on the day it is needed.
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Architecture
+
+The drawing shows seven subjects, but they are parts of one application: they start together and share <Part id="db" />. <MyParts>Show which parts are mine</MyParts>
+
+<FlowLinks />
+
+<Decisions />
+
+## Core features
+
+### Workflows and tasks
+
+A workflow belongs to a piece of work and holds tasks with dates and a status. The same tasks appear as a board and as a calendar.
+
+A first list can be proposed from five figures about the building: see <ChallengeLink id="empty-page" />.
+
+### An estimate of the final cost
+
+<Part id="budget" /> looks at seven facts: the type of project, the planned budget and duration, the incidents of quality and safety, the share of faulty material and the weather. The 5,000 projects it learned from look generated, so I present it as a demonstration, not as a tool to decide with.
+
+## Database design
+
+<Stores />
+
+## Testing and quality
+
+Since October 2025 each push is compiled, started once with a test database, and read by SonarQube. There is one automated test: it checks that the application starts, not that its rules are right.
+
+<Delivery />
+
+## Challenges and solutions
+
+<Challenges />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

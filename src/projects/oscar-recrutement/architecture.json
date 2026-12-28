@@ -1,0 +1,350 @@
+{
+  "summary": "Two web applications in front of one Spring Boot API with one PostgreSQL database.",
+  "height": { "of": "endpoints", "label": "REST endpoints" },
+  "zones": [
+    { "id": "browser", "label": "Browser" },
+    { "id": "entry", "label": "Web servers and entry" },
+    { "id": "app", "label": "AfkarBackend, one application" },
+    { "id": "data", "label": "Data and other services" }
+  ],
+  "components": [
+    {
+      "id": "site",
+      "name": "OscarFrontend",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 1],
+      "tech": ["angular@15", "typescript", "primeng", "tailwind"],
+      "does": "Offers, applications and the space of each company.",
+      "why": "Candidates and companies share the same offers and the same pages.",
+      "status": "verified",
+      "evidence": ["web:src/app/app-routing.module.ts"]
+    },
+    {
+      "id": "admin",
+      "name": "OscarRecrutement admin",
+      "kind": "web",
+      "zone": "browser",
+      "at": [0, 3.5],
+      "tech": ["angular@15", "angular-material", "tailwind", "typescript"],
+      "does": "Companies, categories, specialities and applications.",
+      "why": "Kept apart, so nothing about the administration is sent to visitors.",
+      "status": "verified",
+      "evidence": ["admin:src/app/app-routing.module.ts"]
+    },
+    {
+      "id": "ssr",
+      "name": "server.ts",
+      "kind": "server",
+      "zone": "entry",
+      "at": [1, -0.1],
+      "port": 4000,
+      "tech": ["angular-ssr", "express", "node", "typescript"],
+      "does": "Prepares each page before it is sent.",
+      "why": "A search engine reads the offer without running the application.",
+      "status": "verified",
+      "evidence": ["web:server.ts"]
+    },
+    {
+      "id": "security",
+      "name": "Spring Security + JWT",
+      "kind": "identity",
+      "zone": "entry",
+      "at": [1, 1],
+      "span": 4,
+      "tech": ["spring-security", "jwt"],
+      "does": "Reads the token of each request. A token lasts a day and can be renewed for a week.",
+      "why": "Tokens are also stored, so a sign-out really ends them.",
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/config/SecurityConfiguration.java"]
+    },
+    {
+      "id": "auth",
+      "name": "auth, user, token",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 0.4],
+      "tech": ["spring-boot@3.1", "java@17"],
+      "does": "Accounts, sign-in, token renewal, password reset by e-mail.",
+      "size": { "endpoints": 12 },
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/auth/AuthenticationController.java"]
+    },
+    {
+      "id": "offres",
+      "name": "Offres, Candidature",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 1.4],
+      "tech": ["spring-boot@3.1", "jpa", "java@17"],
+      "does": "Publishes and searches offers, and receives applications.",
+      "why": "The heart of the site: both spaces read and write it.",
+      "in": "Filters, or an application with its CV",
+      "out": "A page of offers",
+      "size": { "endpoints": 12 },
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Offres/OffresService.java"]
+    },
+    {
+      "id": "search",
+      "name": "Search",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 2.4],
+      "tech": ["spring-boot@3.1", "java@17"],
+      "does": "Remembers the words people search, and suggests five of them while somebody types.",
+      "size": { "endpoints": 1 },
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Search/SearchService.java"]
+    },
+    {
+      "id": "employeur",
+      "name": "Employeur, Client",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 3.4],
+      "tech": ["spring-boot@3.1", "java@17"],
+      "does": "Companies, their logo and specialities, and the profiles of candidates.",
+      "size": { "endpoints": 16 },
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Employeur/EmployeurController.java"]
+    },
+    {
+      "id": "adminapi",
+      "name": "Admin",
+      "kind": "module",
+      "zone": "app",
+      "at": [2, 4.4],
+      "tech": ["spring-boot@3.1", "java@17"],
+      "does": "Opens and closes company accounts.",
+      "size": { "endpoints": 3 },
+      "status": "verified",
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Admin/AdminService.java"]
+    },
+    {
+      "id": "db",
+      "name": "PostgreSQL",
+      "kind": "database",
+      "zone": "data",
+      "at": [3, 0.9],
+      "span": 3,
+      "tech": ["postgresql"],
+      "does": "One database for the whole site.",
+      "holds": [
+        "User",
+        "Token",
+        "PasswordResetToken",
+        "Client",
+        "Employeur",
+        "Speciality",
+        "Admin",
+        "Offres",
+        "Candidature",
+        "Search"
+      ],
+      "status": "verified",
+      "evidence": ["api:docker-compose.yml"]
+    },
+    {
+      "id": "gmail",
+      "name": "Gmail SMTP",
+      "kind": "external",
+      "zone": "data",
+      "at": [3, 4.4],
+      "does": "Sends the first password of a company, and links to reset one.",
+      "status": "verified",
+      "evidence": ["api:src/main/resources/application.yml"],
+      "outside": true
+    },
+    {
+      "id": "cloudinary",
+      "name": "Cloudinary",
+      "kind": "storage",
+      "zone": "entry",
+      "at": [1, 5.4],
+      "tech": ["cloudinary"],
+      "does": "Stores logos, pictures and CVs. The browser uploads to it directly.",
+      "status": "verified",
+      "evidence": ["web:src/app/app.module.ts"],
+      "outside": true
+    },
+    {
+      "id": "maps",
+      "name": "Google Maps",
+      "kind": "external",
+      "zone": "entry",
+      "at": [1, 6.2],
+      "does": "Turns the name of a place into coordinates.",
+      "status": "verified",
+      "evidence": ["web:src/app/app.module.ts"],
+      "outside": true
+    }
+  ],
+  "connections": [
+    { "id": "site-ssr", "from": "site", "to": "ssr", "type": "http", "label": "Asks for a page", "main": true },
+    {
+      "id": "ssr-security",
+      "from": "ssr",
+      "to": "security",
+      "type": "http",
+      "label": "Loads the offer for the page",
+      "main": true
+    },
+    {
+      "id": "site-security",
+      "from": "site",
+      "to": "security",
+      "type": "http",
+      "label": "/api/v1/**",
+      "main": true
+    },
+    {
+      "id": "admin-security",
+      "from": "admin",
+      "to": "security",
+      "type": "http",
+      "label": "/api/v1/**",
+      "main": true
+    },
+    {
+      "id": "sec-auth",
+      "from": "security",
+      "to": "auth",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-offres",
+      "from": "security",
+      "to": "offres",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-search",
+      "from": "security",
+      "to": "search",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-employeur",
+      "from": "security",
+      "to": "employeur",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    {
+      "id": "sec-admin",
+      "from": "security",
+      "to": "adminapi",
+      "type": "call",
+      "label": "In the same process",
+      "main": true
+    },
+    { "id": "auth-db", "from": "auth", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    {
+      "id": "offres-db",
+      "from": "offres",
+      "to": "db",
+      "type": "sql",
+      "label": "JPA, one query for all filters",
+      "main": true
+    },
+    { "id": "search-db", "from": "search", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "employeur-db", "from": "employeur", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    { "id": "admin-db", "from": "adminapi", "to": "db", "type": "sql", "label": "JPA", "main": true },
+    {
+      "id": "admin-gmail",
+      "from": "adminapi",
+      "to": "gmail",
+      "type": "mail",
+      "label": "First password",
+      "main": true
+    },
+    { "id": "auth-gmail", "from": "auth", "to": "gmail", "type": "mail", "label": "Reset link" },
+    {
+      "id": "site-cloudinary",
+      "from": "site",
+      "to": "cloudinary",
+      "type": "file",
+      "label": "CVs and pictures",
+      "main": true
+    },
+    { "id": "site-maps", "from": "site", "to": "maps", "type": "http", "label": "Place names" }
+  ],
+  "flows": [
+    {
+      "id": "search",
+      "title": "Offers near me",
+      "steps": [
+        {
+          "who": "Candidate",
+          "via": ["site-security", "sec-search", "search-db"],
+          "text": "While they type, five words that other people searched are suggested."
+        },
+        {
+          "via": ["search-db", "sec-search", "site-security"],
+          "back": true,
+          "text": "Five suggestions at most."
+        },
+        { "via": ["site-maps"], "text": "The name of a town becomes two coordinates." },
+        { "via": ["site-maps"], "back": true, "text": "Latitude and longitude." },
+        {
+          "via": ["site-security", "sec-offres"],
+          "text": "Word, distance, salary, type: only the chosen filters are sent."
+        },
+        { "via": ["offres-db"], "text": "They become one query." },
+        {
+          "via": ["offres-db", "sec-offres", "site-security"],
+          "back": true,
+          "text": "The offers come back, one page at a time."
+        }
+      ]
+    },
+    {
+      "id": "company",
+      "title": "A company gets its space",
+      "steps": [
+        { "who": "Administrator", "via": ["admin-security", "sec-admin"], "text": "They register the company." },
+        { "at": "adminapi", "text": "A password of 12 characters is drawn at random." },
+        { "via": ["admin-db"], "text": "The account is saved." },
+        { "via": ["admin-db"], "back": true, "text": "Saved." },
+        { "via": ["admin-gmail"], "text": "The company receives its password by e-mail." }
+      ]
+    },
+    {
+      "id": "apply",
+      "title": "An application",
+      "steps": [
+        { "who": "Candidate", "via": ["site-cloudinary"], "text": "The CV is uploaded." },
+        { "via": ["site-cloudinary"], "back": true, "text": "Its address comes back." },
+        {
+          "via": ["site-security", "sec-offres", "offres-db"],
+          "text": "The application is saved with that address."
+        },
+        {
+          "via": ["offres-db", "sec-offres", "site-security"],
+          "back": true,
+          "text": "The company sees it in its space."
+        }
+      ]
+    }
+  ],
+  "delivery": [
+    {
+      "name": "Dockerfile", "tech": ["docker"],
+      "does": "Compiles the API with Maven, then keeps only Java and the result.",
+      "evidence": ["api:Dockerfile"]
+    },
+    {
+      "name": "docker-compose.yml", "tech": ["docker"],
+      "does": "Starts PostgreSQL and its administration page for development.",
+      "evidence": ["api:docker-compose.yml"]
+    }
+  ]
+}

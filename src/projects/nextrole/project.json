@@ -1,0 +1,128 @@
+{
+  "slug": "nextrole",
+  "title": "NextRole",
+  "tagline": "Interview practice, CVs and job search for candidates, with an AI that may reword but never invent.",
+  "kind": "Personal product",
+  "context": "A product I design, build and run alone.",
+  "period": {
+    "label": "Since Nov 2026",
+    "note": "The public code starts on 24 November 2026. This page describes the version of 21 December."
+  },
+  "year": 2026,
+  "state": "Online, in active development",
+  "categories": ["Full-stack", "AI"],
+  "featured": true,
+  "role": {
+    "title": "Only developer",
+    "team": "One person.",
+    "mine": [
+      "Product decisions and design",
+      "Five Java services and the libraries they share",
+      "The Angular application",
+      "Speech recognition on our own server, and the live voice interview",
+      "Kubernetes deployment, network rules, monitoring files and the Jenkins pipeline"
+    ]
+  },
+  "users": [
+    { "name": "Candidate", "needs": "Practises interviews, prepares a CV per offer, follows applications" },
+    { "name": "Coach", "needs": "Offers sessions, gives exercises, follows candidates who agree to share" },
+    { "name": "Admin", "needs": "Chooses AI models, plans and limits, answers support" }
+  ],
+  "brief": {
+    "problem": "Someone looking for a job uses one tool for the CV, another for offers, and practises interviews alone. AI tools help, but they readily invent a skill or a figure that the person then has to defend.",
+    "built": "Five Java services behind a gateway, an Angular application and a voice interview. The services keep each other up to date with events through RabbitMQ.",
+    "hardest": "Trust. Every number, name and skill the AI adds to a CV is checked against what the person really wrote, and refused if it is not there.",
+    "result": "It is online. In the voice interview the AI answers 3.3 seconds after the last word, 2.6 of which are a deliberate wait so that it does not cut people off."
+  },
+  "objectives": [
+    "One profile that feeds the CV, the letters, the interview questions and the search",
+    "An AI that never states something the person cannot defend",
+    "A voice interview that lets people think, in French, English and Tunisian Arabic",
+    "Personal data that leaves for an AI provider without names, e-mails or phone numbers",
+    "Run all of it on one small server"
+  ],
+  "technologies": [
+    "java@21",
+    "spring-boot@4.2",
+    "spring-cloud-gateway",
+    "angular@22",
+    "typescript",
+    "postgresql@17",
+    "rabbitmq@4",
+    "llm",
+    "gemini",
+    "whisper",
+    "python",
+    "kubernetes",
+    "helm",
+    "jenkins",
+    "docker"
+  ],
+  "figures": [
+    { "value": "5", "label": "services, and a rule: never more", "source": "code:docs/architecture.md" },
+    { "value": "332", "label": "REST endpoints", "source": "counted in the code" },
+    { "value": "112", "label": "access rules inside the databases", "source": "counted in the code" },
+    { "value": "303", "label": "automated tests", "source": "counted in the code" }
+  ],
+  "results": {
+    "intro": "Measured on the test server and written down in the code or in the voice roadmap.",
+    "rows": [
+      {
+        "what": "Eight seconds of speech turned into text on our own server",
+        "before": "about 5 s for even 2 s of voice",
+        "after": "about 1.5 s"
+      },
+      {
+        "what": "Writing interview questions, first and second model of the list",
+        "before": "26 s",
+        "after": "3 s"
+      },
+      {
+        "what": "Feedback that stopped before the corrected answers",
+        "before": "1 in 5",
+        "after": "the shape of the answer is now imposed"
+      },
+      {
+        "what": "One page of ranked offers",
+        "before": "9 s",
+        "after": "fixed; the new time was not written down"
+      }
+    ],
+    "source": "code:deploy/helm/service/files/whisper/server.py"
+  },
+  "sources": {
+    "code": {
+      "label": "nextrole",
+      "url": "https://github.com/yassinecher/nextrole",
+      "commit": "49ed072d9e66e0c44debdeea992687937383b2e6",
+      "visibility": "public"
+    }
+  },
+  "evidence": {
+    "level": "source",
+    "note": "Read in the public source code at commit 49ed072 (21 December 2026). Newer work that is not public yet is left out."
+  },
+  "links": [
+    { "label": "Live site", "url": "https://thenextrole.tech" },
+    { "label": "Source code", "url": "https://github.com/yassinecher/nextrole" }
+  ],
+  "lessons": [
+    "Checking an AI is a program, not a prompt. A rule written in code is the same every time.",
+    "Silence does not mean that someone has finished. The last words say more than the clock.",
+    "Free models are slow and stop often. Measuring them every day beats trusting a ranking.",
+    "Rules inside the database protect against the mistake I will make one day in a query."
+  ],
+  "limitations": [
+    "The coach service has 4 tests, against 222 for career.",
+    "There are no automated tests of the complete application in a browser.",
+    "The voice interview was mostly tested with synthetic voices, not yet with enough real microphones and rooms.",
+    "The live server is updated by a script. Jenkins only deploys to the local cluster.",
+    "One server: if it stops, everything stops."
+  ],
+  "improvements": [
+    "Storage for recordings, planned in the architecture notes and not built",
+    "Traces that follow one request through all services",
+    "Tests of the main paths in a real browser",
+    "A second and third server"
+  ]
+}

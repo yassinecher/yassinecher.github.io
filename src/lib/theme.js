@@ -1,12 +1,14 @@
 import { atom, useAtom, useAtomValue } from "jotai";
 import { useEffect, useMemo } from "react";
+import { isTunisEvening } from "./tunis";
 
 // Daylight or evening, for the room and the whole site at once. Automatic (evening after 7pm in
 // Tunis, and while the home page sits at the desk in the contact section) until the visitor uses
 // the switch; from then on the switch decides, for the rest of the visit.
 const KEY = "lights";
-const NIGHT_PAPER = "#16130f";
-const DAY_PAPER = "#f3eee5";
+// --color-ground, for the browser's own bars (design-system/tokens.css)
+const NIGHT_GROUND = "#30171c";
+const DAY_GROUND = "#f9dfcd";
 
 const readChoice = () => {
   try {
@@ -15,11 +17,6 @@ const readChoice = () => {
   } catch {
     return null;
   }
-};
-
-export const isTunisEvening = () => {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Africa/Tunis" }).format(new Date()));
-  return hour >= 19 || hour < 6;
 };
 
 const lightChoiceAtom = atom(readChoice());
@@ -43,7 +40,7 @@ export const useLights = () => {
   return { evening, toggle };
 };
 
-// Puts the current lights on <html data-theme>, which swaps the colour tokens in index.css.
+// Puts the current lights on <html data-theme>, which swaps the colour tokens (design-system/tokens.css).
 // The change is one crossfade of the whole page done by the compositor (View Transitions), not
 // hundreds of per-element colour transitions, which made it stutter. Browsers without it switch
 // at once.
@@ -55,7 +52,7 @@ export const ThemeSync = () => {
     if (root.dataset.theme === theme) return;
     const apply = () => {
       root.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", evening ? NIGHT_PAPER : DAY_PAPER);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", evening ? NIGHT_GROUND : DAY_GROUND);
     };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (document.startViewTransition && !reduce && document.visibilityState === "visible") document.startViewTransition(apply);

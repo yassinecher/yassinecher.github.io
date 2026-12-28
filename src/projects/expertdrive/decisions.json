@@ -1,0 +1,13 @@
+{
+  "decisions": [
+    {
+      "id": "client-is-a-user",
+      "title": "A client is a kind of user",
+      "status": "verified",
+      "context": "Everybody signs in, but only clients have hours, licences and subscriptions.",
+      "decision": "Client extends User: the account is shared, the rest is added.",
+      "consequences": "One sign-in for all roles. The same idea was used again for companies and candidates in OscarRecrutement.",
+      "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Client/Client.java"]
+    }
+  ]
+}

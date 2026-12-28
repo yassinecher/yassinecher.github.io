@@ -1,0 +1,13 @@
+{
+  "light": "#66412a",
+  "emblem": "car",
+  "parts": {
+    "front": "window+car",
+    "security": "barrier",
+    "auth": "idcard",
+    "client": "steeringwheel",
+    "subscription": "tickets",
+    "appointments": "calendar",
+    "db": "drum"
+  }
+}

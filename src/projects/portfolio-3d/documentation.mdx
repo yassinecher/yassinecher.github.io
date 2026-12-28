@@ -1,0 +1,85 @@
+## Introduction
+
+This site has two halves. The home page is a room, with me at the desk. The project pages are drawings and texts, made from files that say what I found in the code of each project.
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Architecture
+
+There is no server. Everything is prepared when the site is built. After that, <Part id="index" /> is the only door to the projects: the tree, the project pages and the home page all ask it.
+
+<FlowLinks />
+
+<Decisions only={["written-once", "say-unknown"]} />
+
+## The drawings
+
+### Finding the way
+
+In the data, a part says in which column and row it stands, and a connection only says from where to where. The rest is found: see <ChallengeLink id="readable-lines" />.
+
+### Standing up
+
+The 3D model uses the same numbers as the plan. It starts flat, exactly over it, then tilts, and each block rises to its measure. In this drawing, the measure is the number of lines of code.
+
+<Decisions only={["flat-first"]} />
+
+### An object for each part
+
+A drawing with twenty boxes is hard to find your way in. So each part has an object, made of a few solids: the same data gives a small picture for the plan and a shape for the model.
+
+<Decisions only={["object-each"]} />
+
+## The room
+
+The room and its light come from [My Room in 3D](https://github.com/brunosimon/my-room-in-3d) by Bruno Simon. What happens in it is mine: the character, the screens, the camera and the way they answer to the page.
+
+### He looks before he turns
+
+A person does not turn like a door. The eyes and the head go first, the chest follows, the chair comes last, and the hands leave the keyboard once he is looking. When he goes back to work, the head finds the screen first again.
+
+### His hands really touch things
+
+The typing movement only gives life to his arms and his back. The fingers are placed on the keys by calculation, and so are the hand on the mug and the mug on his lips.
+
+### The pages take its light
+
+The room has a warm light by day and a dim one in the evening, and so do the pages. On the home page the light changes from section to section, and on the projects it takes the colour of the one you point at.
+
+<Decisions only={["painted-light", "one-light", "fewer-frames"]} />
+
+## Deployment
+
+<Delivery />
+
+### The words come first
+
+Each address has a file with its page in it. The application comes after the text, and takes it over without drawing it again: see <ChallengeLink id="words-first" />.
+
+## Testing and quality
+
+The check is the test of the data. It follows every request from part to part, looks for the file behind each picture, and compares the technologies of a project with the parts made with them. For this project it also opens the files named as proofs, and counts their lines.
+
+The pages are looked at by hand, on a wide screen, on a phone, in the evening light and with the keyboard alone.
+
+## Challenges and solutions
+
+<Challenges />
+
+## Results
+
+<Results />
+
+### What I learned
+
+<Lessons />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

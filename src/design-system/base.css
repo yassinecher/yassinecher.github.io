@@ -1,0 +1,184 @@
+/*
+ * How the tokens are used: text styles, links, buttons, rules. Components and pages compose these
+ * classes; they do not restyle them.
+ */
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  #root {
+    min-height: 100vh;
+  }
+  ::selection {
+    background: var(--color-mark);
+    color: var(--color-on-mark);
+  }
+  /* Keyboard focus: always visible, on the page and on a sheet */
+  :focus-visible {
+    outline: 3px solid var(--color-mark);
+    outline-offset: 2px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer components {
+  /* Titles: Archivo, wide. The larger the title, the tighter and wider it is set. */
+  .title-1,
+  .title-2,
+  .title-3 {
+    font-family: var(--font-sans);
+    font-weight: 620;
+    text-wrap: balance;
+  }
+  .title-1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+    /* At this size the white beside the first letter shows: line it up with the text below */
+    margin-left: -0.045em;
+  }
+  .title-2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    font-stretch: 114%;
+    letter-spacing: -0.012em;
+  }
+  .title-3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-stretch: 104%;
+  }
+
+  /* Reading: Literata, never wider than a comfortable line */
+  .read {
+    font-family: var(--font-read);
+    font-size: var(--text-read);
+    line-height: var(--text-read--line-height);
+    text-wrap: pretty;
+    hanging-punctuation: first;
+  }
+  .lead {
+    font-family: var(--font-read);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    text-wrap: pretty;
+  }
+
+  /* On a drawing, and wherever a name has to fit a narrow place */
+  .narrow {
+    font-stretch: 84%;
+  }
+
+  /* A link in a sentence or a list: underlined, always. The line gets thicker under the pointer. */
+  .link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
+  }
+  /* Room for a finger. Inside a sentence this moves nothing */
+  @media (pointer: coarse) {
+    .link {
+      padding-block: 0.3rem;
+    }
+    .part-inline,
+    .part-button {
+      padding-block: 0.3rem;
+      margin-block: -0.3rem;
+    }
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 3px;
+    background: var(--color-ink);
+    color: var(--color-ground);
+    font-weight: 600;
+    text-align: left;
+  }
+  .button:hover {
+    background: var(--color-sheet);
+    border-color: var(--color-sheet);
+    color: var(--color-chalk);
+  }
+  .button:disabled {
+    opacity: 0.6;
+  }
+  .button-line {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .on-sheet .button {
+    background: var(--color-chalk);
+    border-color: var(--color-chalk);
+    color: var(--color-sheet);
+  }
+  .on-sheet .button:hover {
+    background: var(--color-mark);
+    border-color: var(--color-mark);
+    color: var(--color-on-mark);
+  }
+  .on-sheet .button-line {
+    background: transparent;
+    color: var(--color-chalk);
+  }
+
+  /* The board. Everything written on it is chalk. */
+  .on-sheet {
+    background: var(--color-sheet);
+    color: var(--color-chalk);
+    --rule: color-mix(in srgb, var(--color-chalk) 32%, transparent);
+    --quiet: var(--color-chalk-soft);
+  }
+  .on-page {
+    --rule: var(--color-rule);
+    --quiet: var(--color-soft);
+  }
+
+  .page-width {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

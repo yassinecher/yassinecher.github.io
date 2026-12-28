@@ -1,0 +1,19 @@
+{
+  "name": "shrink",
+  "private": true,
+  "type": "module",
+  "description": "Makes the light copies of the room's files that the site serves. Only needed when an original changes.",
+  "scripts": { "start": "node shrink.mjs", "still": "node still.mjs" },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/literata": "^6.0.1",
+    "@fontsource/iosevka": "^6.0.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "draco3dgltf": "^1.5.9",
+    "puppeteer-core": "^24.0.0",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0"
+  }
+}

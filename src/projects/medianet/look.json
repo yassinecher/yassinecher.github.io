@@ -1,0 +1,30 @@
+{
+  "light": "#8e3019",
+  "emblem": "rocket",
+  "parts": {
+    "frontoffice": "window+rocket",
+    "backoffice": "desk",
+    "nginx": "gatehouse",
+    "api-gateway": "arches",
+    "auth-service": "vault",
+    "notification-service": "bell",
+    "programme-service": "calendar",
+    "candidature-service": "clipboard",
+    "admin-ai-service": "robot",
+    "pitch-media-service": "projector",
+    "eureka": "signpost",
+    "auth-db": "drum+vault",
+    "notification-db": "drum+bell",
+    "programme-db": "drum+calendar",
+    "candidature-db": "drum+clipboard",
+    "admin-ai-db": "drum+robot",
+    "minio": "bucket",
+    "ollama": "llama",
+    "rabbitmq": "conveyor",
+    "google": "passport",
+    "brevo": "envelope",
+    "canva": "palette",
+    "photos": "photos",
+    "llm": "typewriter"
+  }
+}

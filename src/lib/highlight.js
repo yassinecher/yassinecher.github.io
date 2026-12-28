@@ -8,14 +8,14 @@ const KEYWORDS = {
 };
 
 export const TOKEN_COLORS = {
-  plain: "#d4d4d8",
-  keyword: "#c792ea",
-  string: "#c3e88d",
-  comment: "#6b7280",
-  number: "#f78c6c",
-  annotation: "#fbbf24",
-  type: "#82aaff",
-  key: "#89ddff",
+  plain: "#f3e0cf",
+  keyword: "#ff9f8f",
+  string: "#c3d383",
+  comment: "#a08077",
+  number: "#f5b36a",
+  annotation: "#ffc845",
+  type: "#a9dccb",
+  key: "#f7c69b",
 };
 
 const RULES = [

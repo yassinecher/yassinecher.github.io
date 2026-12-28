@@ -1,0 +1,59 @@
+## Introduction
+
+AppointmentEase is the final project of my bachelor's degree: a site where patients find a doctor near them, book an hour, and stay in touch by message or video.
+
+<Users />
+
+## The problem
+
+<Goals />
+
+## My role
+
+<Mine />
+
+## Architecture
+
+The application talks to two very different servers. <Part id="api" /> keeps what must last. <Part id="rtdb" /> carries what happens now.
+
+<FlowLinks />
+
+<Decisions />
+
+## Core features
+
+### A search on a map
+
+The patient chooses a place, a speciality and a day. A circle shows the distance, 20 km to begin with. Each doctor appears with their week, and only the hours they work can be chosen.
+
+### Presence
+
+Each person is shown as online, away or offline, and this changes by itself. Knowing that somebody has left is the difficult part: see <ChallengeLink id="really-online" />.
+
+### Messages and calls
+
+A conversation updates by itself on both sides. A call rings through the same database, then the two browsers exchange sound and picture through <Part id="apirtc" />.
+
+### An assistant on the home page
+
+A small robot answers questions with a language model. The model is told to start every answer with a number for how it feels, and the page turns that number into one of the robot's animations.
+
+## Database design
+
+Only the live database can be described from the code I have.
+
+<Stores />
+
+## Deployment
+
+<Delivery />
+
+## Challenges and solutions
+
+<Challenges />
+
+## Limits and next steps
+
+<Limits />
+
+<Improvements />

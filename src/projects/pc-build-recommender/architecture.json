@@ -1,0 +1,202 @@
+{
+  "summary": "Two parts that never run together: a preparation, done once on my computer, and a small API that loads its result.",
+  "height": { "of": "items", "label": "entries", "says": "The height of a block is what it holds: 3,645 products, then 1,100 PCs, then the 447 that are complete." },
+  "zones": [
+    { "id": "source", "label": "Source" },
+    { "id": "prepare", "label": "Preparation" },
+    { "id": "result", "label": "Files it leaves" },
+    { "id": "serve", "label": "API" },
+    { "id": "client", "label": "Who asks" }
+  ],
+  "components": [
+    {
+      "id": "pcpartpicker",
+      "name": "pcpartpicker.com",
+      "kind": "external",
+      "zone": "source",
+      "at": [0, 0.5],
+      "does": "People publish the PCs they built, part by part.",
+      "status": "verified",
+      "evidence": ["code:data_verify.py"],
+      "outside": true
+    },
+    {
+      "id": "scraper",
+      "name": "data_verify.py",
+      "kind": "job",
+      "zone": "prepare",
+      "at": [1, 0],
+      "tech": ["selenium", "python"],
+      "does": "Opens the page of each part in a real browser and reads its details.",
+      "why": "The list of a PC names its parts, not their details.",
+      "status": "verified",
+      "evidence": ["code:data_verify.py"]
+    },
+    {
+      "id": "tables",
+      "name": "Component tables (CSV)",
+      "kind": "file",
+      "zone": "result",
+      "at": [2, 0],
+      "tech": ["pandas"],
+      "does": "One table per kind of part, 25 in all: 542 graphics cards, 434 motherboards, 424 memory kits, 415 power supplies, 149 processors…",
+      "size": { "items": 3645 },
+      "status": "verified",
+      "evidence": ["code:video_card_components.csv", "code:cpu_components.csv"]
+    },
+    {
+      "id": "builds",
+      "name": "BuildDataSet.csv",
+      "kind": "file",
+      "zone": "result",
+      "at": [2, 1],
+      "tech": ["pandas"],
+      "does": "1,100 PCs in 10,822 lines, one per part.",
+      "size": { "items": 1100 },
+      "status": "verified",
+      "evidence": ["code:BuildDataSet.csv"]
+    },
+    {
+      "id": "notebook",
+      "name": "TrainingNoteBook.ipynb",
+      "kind": "job",
+      "zone": "prepare",
+      "at": [1, 2],
+      "tech": ["jupyter", "sklearn", "pandas", "numpy"],
+      "does": "Cleans the units, joins PCs with their parts, compares three methods and saves the chosen one.",
+      "why": "Each step can be read and run again.",
+      "status": "verified",
+      "evidence": ["code:TrainingNoteBook.ipynb"]
+    },
+    {
+      "id": "models",
+      "name": "models/",
+      "kind": "file",
+      "zone": "result",
+      "at": [2, 2],
+      "tech": ["sklearn"],
+      "does": "The 447 complete PCs, the scale of each feature and the nearest-neighbour model.",
+      "size": { "items": 447 },
+      "status": "verified",
+      "evidence": ["code:models/build_table.csv"]
+    },
+    {
+      "id": "api",
+      "name": "main.py (Flask)",
+      "kind": "ai",
+      "zone": "serve",
+      "at": [3, 2],
+      "port": 5000,
+      "tech": ["flask", "sklearn", "python", "numpy"],
+      "does": "POST /recommend: checks the request, fills what is missing with the median, and returns the five closest PCs.",
+      "why": "The shop is in TypeScript and the model in Python.",
+      "size": { "endpoints": 1 },
+      "status": "verified",
+      "evidence": ["code:main.py"]
+    },
+    {
+      "id": "shop",
+      "name": "GamingGear's PC builder",
+      "kind": "web",
+      "zone": "client",
+      "at": [4, 2],
+      "tech": ["react@18"],
+      "does": "Asks for five PCs to start from.",
+      "project": "gaminggear",
+      "status": "verified",
+      "evidence": ["code:main.py"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "scrape",
+      "from": "scraper",
+      "to": "pcpartpicker",
+      "type": "http",
+      "label": "Opens each part's page",
+      "main": true
+    },
+    {
+      "id": "write-tables",
+      "from": "scraper",
+      "to": "tables",
+      "type": "file",
+      "label": "Details of each part",
+      "main": true
+    },
+    {
+      "id": "read-tables",
+      "from": "notebook",
+      "to": "tables",
+      "type": "file",
+      "label": "Details of the parts",
+      "main": true
+    },
+    {
+      "id": "read-builds",
+      "from": "notebook",
+      "to": "builds",
+      "type": "file",
+      "label": "Which parts make a PC",
+      "main": true
+    },
+    {
+      "id": "save",
+      "from": "notebook",
+      "to": "models",
+      "type": "file",
+      "label": "Saves scale, model and PCs",
+      "main": true
+    },
+    {
+      "id": "load",
+      "from": "api",
+      "to": "models",
+      "type": "file",
+      "label": "Loads them once, at the start",
+      "main": true
+    },
+    { "id": "ask", "from": "shop", "to": "api", "type": "http", "label": "POST /recommend", "main": true }
+  ],
+  "flows": [
+    {
+      "id": "ask",
+      "title": "A request from the shop",
+      "steps": [
+        {
+          "who": "Customer",
+          "via": ["ask"],
+          "text": "The builder sends what the customer asked for: 8 cores, 12 GB of graphics memory."
+        },
+        {
+          "at": "api",
+          "text": "An unknown feature is refused with the list of the known ones. A missing one takes the median of the 447 PCs."
+        },
+        {
+          "at": "api",
+          "text": "The five features are put on the same scale, so that megahertz do not weigh more than cores."
+        },
+        { "at": "api", "text": "The five nearest PCs are found, by distance." },
+        { "via": ["ask"], "back": true, "text": "They come back with their name and their figures." }
+      ]
+    },
+    {
+      "id": "prepare",
+      "title": "How the data was prepared",
+      "steps": [
+        { "who": "On my computer", "via": ["scrape"], "text": "A script opens the page of each part." },
+        { "via": ["scrape"], "back": true, "text": "It reads cores, speeds, wattage, sizes." },
+        { "via": ["write-tables"], "text": "Each kind of part has its table." },
+        { "who": "Then", "via": ["read-tables"], "text": "The notebook opens the tables." },
+        { "via": ["read-tables"], "back": true, "text": "\"4.7 GHz\" and \"4700 MHz\" become the same number." },
+        { "via": ["read-builds"], "text": "It opens the list of PCs." },
+        {
+          "via": ["read-builds"],
+          "back": true,
+          "text": "1,100 PCs are joined with their parts. 653 lack at least one detail and are left out."
+        },
+        { "via": ["save"], "text": "447 PCs, the scale and the model are saved for the API." }
+      ]
+    }
+  ]
+}

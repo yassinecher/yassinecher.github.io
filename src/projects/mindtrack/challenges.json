@@ -1,0 +1,28 @@
+{
+  "challenges": [
+    {
+      "id": "advice-shape",
+      "title": "The model answers, but not in the right shape",
+      "area": "AI",
+      "status": "verified",
+      "problem": "The screen needs five pieces of advice with a title and a text. The model sometimes returns one, or adds words around them, or nothing usable.",
+      "difficulty": "The same request can work ten times and fail once.",
+      "solution": "The answer is asked for as JSON, the useful part is looked for in the text, one object or a list are both accepted, and an unreadable answer is asked again, five times at most, half a second apart.",
+      "tradeoffs": "In the worst case the person waits for five answers and receives an empty list.",
+      "parts": ["aichat", "gemini"],
+      "evidence": ["code:lib/modules/advices/ai_chat_service.dart"]
+    },
+    {
+      "id": "listen-first",
+      "title": "Advice that comes too early",
+      "area": "AI",
+      "status": "verified",
+      "problem": "Asked for help, a model gives advice after one sentence, before it knows what is wrong.",
+      "difficulty": "Nobody can say in advance how many messages are enough.",
+      "solution": "A second request judges the conversation: were feelings understood, is there enough context, after at least two exchanges? Advice is only written after a yes.",
+      "tradeoffs": "Two requests per message instead of one.",
+      "parts": ["aichat", "advices"],
+      "evidence": ["code:lib/modules/advices/ai_chat_service.dart"]
+    }
+  ]
+}

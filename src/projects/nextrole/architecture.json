@@ -1,0 +1,737 @@
+{
+  "summary": "One gateway, four services with a database each, and RabbitMQ between them: a service that changes something important publishes it, and the others follow.",
+  "height": { "of": "endpoints", "label": "REST endpoints" },
+  "zones": [
+    { "id": "fronts", "label": "Browser" },
+    { "id": "edge", "label": "Entry" },
+    { "id": "services", "label": "Services" },
+    { "id": "data", "label": "Data and speech" },
+    { "id": "outside", "label": "Other companies" }
+  ],
+  "components": [
+    {
+      "id": "web",
+      "name": "web",
+      "kind": "web",
+      "zone": "fronts",
+      "at": [0, 1.5],
+      "tech": ["angular@22", "typescript"],
+      "does": "The whole product in one Angular application: practice room, CV studio, offers, applications, coaches, administration.",
+      "why": "One application for every role, with pages loaded only when they are opened.",
+      "in": "JSON from the gateway, the recruiter's voice from Google",
+      "out": "Requests with a session cookie, the candidate's voice",
+      "status": "verified",
+      "evidence": ["code:web/src/app/core/live-ear.ts"]
+    },
+    {
+      "id": "traefik",
+      "name": "Traefik",
+      "kind": "proxy",
+      "zone": "edge",
+      "at": [1, 0],
+      "span": 5,
+      "tech": ["kubernetes"],
+      "does": "Receives HTTPS. Sends /api to the gateway and everything else to the web pages.",
+      "why": "It comes with k3s, the small Kubernetes the server runs.",
+      "status": "verified",
+      "evidence": ["code:deploy/helm/service/templates/ingress.yaml"]
+    },
+    {
+      "id": "gateway",
+      "name": "gateway",
+      "kind": "gateway",
+      "zone": "edge",
+      "at": [2, 0],
+      "span": 5,
+      "tech": ["spring-cloud-gateway", "java@21"],
+      "does": "Checks where a request comes from, trades the session cookie for a short token made for one service, and passes the request on.",
+      "why": "No token ever reaches the browser, so no script on a page can steal one.",
+      "in": "A request with a cookie",
+      "out": "The same request with a token for one service, valid 5 minutes",
+      "size": { "endpoints": 1, "tests": 7 },
+      "status": "verified",
+      "evidence": [
+        "code:services/gateway/src/main/java/tn/nextrole/gateway/EdgeFilter.java",
+        "code:services/gateway/src/main/java/tn/nextrole/gateway/SessionExchange.java"
+      ]
+    },
+    {
+      "id": "account",
+      "name": "account",
+      "kind": "service",
+      "zone": "services",
+      "at": [3, 0],
+      "tech": ["spring-boot@4.2", "java@21"],
+      "does": "Accounts, sessions, sign-in with Google, GitHub or Microsoft, plans, notifications, support and the audit journal.",
+      "why": "The only service that knows who somebody is. It signs the tokens the others trust.",
+      "in": "Sign-ins, and events that ask for a notification",
+      "out": "Tokens, e-mails, account events",
+      "size": { "endpoints": 61, "tables": 20, "tests": 48 },
+      "status": "verified",
+      "evidence": [
+        "code:services/account/src/main/java/tn/nextrole/account/token/TokenService.java",
+        "code:services/account/src/main/java/tn/nextrole/account/notify/Dispatcher.java"
+      ]
+    },
+    {
+      "id": "coach",
+      "name": "coach",
+      "kind": "service",
+      "zone": "services",
+      "at": [3, 1],
+      "tech": ["spring-boot@4.2", "java@21"],
+      "does": "The practice room: questions, answers, feedback and progress. Also the human coaches, their slots, exercises and messages.",
+      "why": "Practising with the AI and with a person share the same questions and progress.",
+      "in": "Answers, bookings",
+      "out": "Questions, feedback, reports",
+      "size": { "endpoints": 77, "tables": 13, "tests": 4 },
+      "status": "verified",
+      "evidence": [
+        "code:services/coach/src/main/java/tn/nextrole/coach/practice/PracticeService.java",
+        "code:services/coach/src/main/java/tn/nextrole/coach/coaching/BookingService.java"
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "ai",
+      "kind": "ai",
+      "zone": "services",
+      "at": [3, 2],
+      "tech": ["spring-boot@4.2", "java@21", "llm"],
+      "does": "The only way out to AI providers. Chooses the model for each task, removes personal data, counts the use and enforces limits.",
+      "why": "Keys, costs and personal data are watched in one place.",
+      "in": "A task and its messages",
+      "out": "A checked answer, and one line of usage without the text",
+      "size": { "endpoints": 34, "tables": 11, "tests": 20 },
+      "status": "verified",
+      "evidence": [
+        "code:services/ai/src/main/java/tn/nextrole/ai/model/ChatGateway.java",
+        "code:services/ai/src/main/java/tn/nextrole/ai/model/Scrubber.java"
+      ]
+    },
+    {
+      "id": "career",
+      "name": "career",
+      "kind": "service",
+      "zone": "services",
+      "at": [3, 4],
+      "tech": ["spring-boot@4.2", "java@21"],
+      "does": "Profile, CVs, letters, offer search, applications, learning paths and PDFs. The largest service.",
+      "why": "All of it reads and writes the same profile.",
+      "in": "The profile, offers found on job sites",
+      "out": "CVs and letters, ranked offers, applications",
+      "size": { "endpoints": 159, "tables": 33, "tests": 222 },
+      "status": "verified",
+      "evidence": [
+        "code:services/career/src/main/java/tn/nextrole/career/cv/review/Invented.java",
+        "code:services/career/src/main/java/tn/nextrole/career/search/SearchService.java"
+      ]
+    },
+    {
+      "id": "rabbitmq",
+      "name": "RabbitMQ",
+      "kind": "broker",
+      "zone": "services",
+      "at": [3, 3],
+      "tech": ["rabbitmq@4"],
+      "does": "Carries events between the services: an account deleted, a practice finished, a payment received, a notification to send.",
+      "why": "A service says what happened once. The others follow when they can, even if they were down at that moment.",
+      "in": "Events, published from an outbox table",
+      "out": "One queue per service, and a second one for what failed",
+      "status": "verified",
+      "evidence": [
+        "code:libs/platform-starter/src/main/java/tn/nextrole/platform/events/OutboxRelay.java",
+        "code:libs/platform-starter/src/main/java/tn/nextrole/platform/events/PlatformEventsAutoConfiguration.java"
+      ]
+    },
+    {
+      "id": "account-db",
+      "name": "account",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 0],
+      "tech": ["postgresql@17"],
+      "does": "Users, sessions, roles, orders, plans, notifications and the audit journal. 20 tables, 34 access rules.",
+      "why": "Private to account. All four databases live in one PostgreSQL cluster.",
+      "status": "verified",
+      "evidence": [
+        "code:services/account/src/main/resources/db/migration/V1__accounts.sql",
+        "code:deploy/cluster/postgres.yaml"
+      ]
+    },
+    {
+      "id": "coach-db",
+      "name": "coach",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 1],
+      "tech": ["postgresql@17"],
+      "does": "Sessions, questions, answers, feedback, bookings and exercises. 13 tables, 24 access rules.",
+      "why": "Private to coach.",
+      "status": "verified",
+      "evidence": ["code:services/coach/src/main/resources/db/migration/V1__practice.sql"]
+    },
+    {
+      "id": "ai-db",
+      "name": "ai",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 2],
+      "tech": ["postgresql@17"],
+      "does": "Models, chains, sealed keys, limits and usage. 11 tables, 16 access rules.",
+      "why": "Private to ai.",
+      "status": "verified",
+      "evidence": ["code:services/ai/src/main/resources/db/migration/V1__ai.sql"]
+    },
+    {
+      "id": "whisper",
+      "name": "whisper server",
+      "kind": "ai",
+      "zone": "data",
+      "at": [4, 3],
+      "tech": ["whisper", "python"],
+      "does": "Turns speech into text on our own processor. Keeps nothing, writes nothing.",
+      "why": "The backup of the live voice, and the only one used where Google's free offer is not allowed.",
+      "in": "A piece of sound",
+      "out": "Text, moments with a voice, hesitations",
+      "status": "verified",
+      "evidence": ["code:deploy/helm/service/files/whisper/server.py"]
+    },
+    {
+      "id": "career-db",
+      "name": "career",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 4],
+      "tech": ["postgresql@17"],
+      "does": "Profiles, CV versions, offers, applications, paths. 33 tables, 38 access rules.",
+      "why": "Private to career.",
+      "status": "verified",
+      "evidence": ["code:services/career/src/main/resources/db/migration/V1__career.sql"]
+    },
+    {
+      "id": "brevo",
+      "name": "Brevo",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 0],
+      "does": "Sends NextRole's own e-mails.",
+      "status": "verified",
+      "evidence": ["code:services/account/src/main/java/tn/nextrole/account/notify/Mailer.java"],
+      "outside": true
+    },
+    {
+      "id": "oauth",
+      "name": "Google, GitHub, Microsoft",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 0.55],
+      "does": "Sign-in without a password.",
+      "status": "verified",
+      "evidence": ["code:services/account/src/main/java/tn/nextrole/account/oauth/OAuthService.java"],
+      "outside": true
+    },
+    {
+      "id": "gmail",
+      "name": "Gmail API",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 1.1],
+      "does": "Sends an application from the candidate's own address. NextRole only asks for the right to send: it cannot read the mailbox.",
+      "status": "verified",
+      "evidence": ["code:services/account/src/main/java/tn/nextrole/account/mail/GmailService.java"],
+      "outside": true
+    },
+    {
+      "id": "konnect",
+      "name": "Konnect (test mode)",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 1.65],
+      "does": "Payments for coach sessions and passes. Only the test environment is connected.",
+      "status": "verified",
+      "evidence": ["code:services/account/src/main/java/tn/nextrole/account/payment/KonnectClient.java"],
+      "outside": true
+    },
+    {
+      "id": "llm",
+      "name": "Language models",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 2.2],
+      "tech": ["llm"],
+      "does": "Any provider with an OpenAI-compatible API; NVIDIA's free models by default.",
+      "status": "verified",
+      "evidence": ["code:services/ai/src/main/java/tn/nextrole/ai/model/ChatGateway.java"],
+      "outside": true
+    },
+    {
+      "id": "azure-speech",
+      "name": "Azure Speech",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 2.75],
+      "does": "The recruiter's voice when Google's is not used.",
+      "status": "verified",
+      "evidence": ["code:services/ai/src/main/java/tn/nextrole/ai/web/SpeakController.java"],
+      "outside": true
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini Live",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 3.3],
+      "tech": ["gemini"],
+      "does": "Listens and speaks during a voice interview. The browser talks to it directly, with a pass that opens one connection.",
+      "status": "verified",
+      "evidence": [
+        "code:services/ai/src/main/java/tn/nextrole/ai/web/LiveController.java",
+        "code:web/src/app/core/live.ts"
+      ],
+      "outside": true
+    },
+    {
+      "id": "jobs",
+      "name": "Job sites and career pages",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 3.85],
+      "does": "Offers, read the way each site allows: Keejob, Tanitjobs, TunisieTravail, public job APIs, company career pages.",
+      "status": "verified",
+      "evidence": [
+        "code:services/career/src/main/java/tn/nextrole/career/search/Sources.java",
+        "code:services/career/src/main/java/tn/nextrole/career/search/Fetcher.java"
+      ],
+      "outside": true
+    },
+    {
+      "id": "apify",
+      "name": "Apify",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 4.4],
+      "does": "LinkedIn and Indeed offers. NextRole never calls these two sites itself.",
+      "status": "verified",
+      "evidence": ["code:services/career/src/main/java/tn/nextrole/career/search/Apify.java"],
+      "outside": true
+    },
+    {
+      "id": "github",
+      "name": "GitHub API",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 4.95],
+      "does": "Reads the candidate's own projects, to find what their code proves.",
+      "status": "verified",
+      "evidence": ["code:services/career/src/main/java/tn/nextrole/career/growth/GithubClient.java"],
+      "outside": true
+    }
+  ],
+  "connections": [
+    {
+      "id": "web-traefik",
+      "from": "web",
+      "to": "traefik",
+      "type": "http",
+      "label": "HTTPS with a session cookie",
+      "main": true
+    },
+    { "id": "traefik-gw", "from": "traefik", "to": "gateway", "type": "http", "label": "/api/**", "main": true },
+    {
+      "id": "gw-session",
+      "from": "gateway",
+      "to": "account",
+      "type": "auth",
+      "label": "Trades the session for a token (kept 30 s)",
+      "main": true
+    },
+    {
+      "id": "gw-account",
+      "from": "gateway",
+      "to": "account",
+      "type": "http",
+      "label": "/api/account",
+      "main": true
+    },
+    { "id": "gw-coach", "from": "gateway", "to": "coach", "type": "http", "label": "/api/coach", "main": true },
+    { "id": "gw-ai", "from": "gateway", "to": "ai", "type": "http", "label": "/api/ai", "main": true },
+    {
+      "id": "gw-career",
+      "from": "gateway",
+      "to": "career",
+      "type": "http",
+      "label": "/api/career",
+      "main": true
+    },
+    {
+      "id": "account-sql",
+      "from": "account",
+      "to": "account-db",
+      "type": "sql",
+      "label": "JDBC, one user per connection",
+      "main": true
+    },
+    {
+      "id": "coach-sql",
+      "from": "coach",
+      "to": "coach-db",
+      "type": "sql",
+      "label": "JDBC, one user per connection",
+      "main": true
+    },
+    {
+      "id": "ai-sql",
+      "from": "ai",
+      "to": "ai-db",
+      "type": "sql",
+      "label": "JDBC, one user per connection",
+      "main": true
+    },
+    {
+      "id": "career-sql",
+      "from": "career",
+      "to": "career-db",
+      "type": "sql",
+      "label": "JDBC, one user per connection",
+      "main": true
+    },
+    {
+      "id": "account-pub",
+      "from": "account",
+      "to": "rabbitmq",
+      "type": "event",
+      "label": "account.user_deleted, account.plan_updated, account.coach_session_paid…",
+      "main": true
+    },
+    {
+      "id": "coach-pub",
+      "from": "coach",
+      "to": "rabbitmq",
+      "type": "event",
+      "label": "coach.practice_started, coach.practice_reported, coach.status_changed, notify.requested…",
+      "main": true
+    },
+    {
+      "id": "career-pub",
+      "from": "career",
+      "to": "rabbitmq",
+      "type": "event",
+      "label": "notify.requested, audit.entry",
+      "main": true
+    },
+    { "id": "ai-pub", "from": "ai", "to": "rabbitmq", "type": "event", "label": "audit.entry", "main": true },
+    {
+      "id": "account-sub",
+      "from": "rabbitmq",
+      "to": "account",
+      "type": "event",
+      "label": "notify.requested, audit.entry, coach.status_changed, coach.booking_refund_due",
+      "main": true
+    },
+    {
+      "id": "coach-sub",
+      "from": "rabbitmq",
+      "to": "coach",
+      "type": "event",
+      "label": "account.pass_activated, account.coach_session_paid, account.user_deleted",
+      "main": true
+    },
+    {
+      "id": "ai-sub",
+      "from": "rabbitmq",
+      "to": "ai",
+      "type": "event",
+      "label": "account.plan_updated, coach.practice_started, coach.practice_reported, account.user_deleted",
+      "main": true
+    },
+    {
+      "id": "career-sub",
+      "from": "rabbitmq",
+      "to": "career",
+      "type": "event",
+      "label": "account.user_deleted",
+      "main": true
+    },
+    {
+      "id": "coach-ai",
+      "from": "coach",
+      "to": "ai",
+      "type": "http",
+      "label": "Questions, feedback, the live voice",
+      "evidence": ["code:services/coach/src/main/java/tn/nextrole/coach/clients/AiClient.java"]
+    },
+    {
+      "id": "coach-career",
+      "from": "coach",
+      "to": "career",
+      "type": "http",
+      "label": "The candidate's background, the offer",
+      "evidence": ["code:services/coach/src/main/java/tn/nextrole/coach/clients/CareerClient.java"]
+    },
+    {
+      "id": "coach-account",
+      "from": "coach",
+      "to": "account",
+      "type": "http",
+      "label": "Names to show",
+      "evidence": ["code:services/coach/src/main/java/tn/nextrole/coach/clients/AccountClient.java"]
+    },
+    {
+      "id": "career-ai",
+      "from": "career",
+      "to": "ai",
+      "type": "http",
+      "label": "CV, letters, reading an offer",
+      "evidence": ["code:services/career/src/main/java/tn/nextrole/career/clients/AiClient.java"]
+    },
+    {
+      "id": "career-account",
+      "from": "career",
+      "to": "account",
+      "type": "http",
+      "label": "Send with Gmail, a token for night work",
+      "evidence": ["code:services/career/src/main/java/tn/nextrole/career/clients/AccountClient.java"]
+    },
+    {
+      "id": "career-coach",
+      "from": "career",
+      "to": "coach",
+      "type": "http",
+      "label": "Practice progress. In the code, but not allowed by the cluster's network rules",
+      "status": "unknown",
+      "evidence": [
+        "code:services/career/src/main/java/tn/nextrole/career/clients/CoachClient.java",
+        "code:deploy/cluster/network-policies.yaml"
+      ]
+    },
+    {
+      "id": "account-coach",
+      "from": "account",
+      "to": "coach",
+      "type": "http",
+      "label": "The price of a booking",
+      "evidence": ["code:services/account/src/main/java/tn/nextrole/account/payment/CoachBookings.java"]
+    },
+    {
+      "id": "ai-whisper",
+      "from": "ai",
+      "to": "whisper",
+      "type": "http",
+      "label": "Sound to text, inside the same pod",
+      "main": true
+    },
+    {
+      "id": "ai-llm",
+      "from": "ai",
+      "to": "llm",
+      "type": "http",
+      "label": "Chat completions, without personal data",
+      "main": true
+    },
+    { "id": "ai-azure", "from": "ai", "to": "azure-speech", "type": "http", "label": "Text to voice" },
+    {
+      "id": "ai-gemini",
+      "from": "ai",
+      "to": "gemini",
+      "type": "auth",
+      "label": "Asks for a one-connection pass",
+      "main": true
+    },
+    {
+      "id": "web-gemini",
+      "from": "web",
+      "to": "gemini",
+      "type": "stream",
+      "label": "WebSocket: voice both ways",
+      "main": true
+    },
+    {
+      "id": "account-brevo",
+      "from": "account",
+      "to": "brevo",
+      "type": "mail",
+      "label": "E-mails",
+      "main": true
+    },
+    { "id": "account-oauth", "from": "account", "to": "oauth", "type": "auth", "label": "OAuth sign-in" },
+    { "id": "account-gmail", "from": "account", "to": "gmail", "type": "mail", "label": "gmail.send only" },
+    {
+      "id": "account-konnect",
+      "from": "account",
+      "to": "konnect",
+      "type": "http",
+      "label": "Payments, test mode"
+    },
+    {
+      "id": "career-jobs",
+      "from": "career",
+      "to": "jobs",
+      "type": "http",
+      "label": "One request per second and site at most",
+      "main": true
+    },
+    { "id": "career-apify", "from": "career", "to": "apify", "type": "http", "label": "Search results" },
+    {
+      "id": "career-github",
+      "from": "career",
+      "to": "github",
+      "type": "http",
+      "label": "Repositories of the candidate"
+    }
+  ],
+  "flows": [
+    {
+      "id": "request",
+      "title": "A click, without a token in the browser",
+      "steps": [
+        {
+          "who": "Candidate",
+          "via": ["web-traefik", "traefik-gw"],
+          "text": "The browser sends its cookie. Scripts on the page cannot read it."
+        },
+        {
+          "at": "gateway",
+          "text": "Does the request come from our own page? Headers that only our servers may set are removed."
+        },
+        { "via": ["gw-session"], "text": "The gateway asks account who this session belongs to." },
+        {
+          "via": ["gw-session"],
+          "back": true,
+          "text": "It gets a signed token: this person, for career only, for 5 minutes."
+        },
+        { "via": ["gw-career"], "text": "The request goes on with the token. The cookie stays behind." },
+        { "via": ["career-sql"], "text": "The database connection is told who is asking." },
+        { "via": ["career-sql"], "back": true, "text": "PostgreSQL itself only returns this person's rows." },
+        { "via": ["gw-career", "traefik-gw", "web-traefik"], "back": true, "text": "The page shows the CV." }
+      ]
+    },
+    {
+      "id": "delete",
+      "title": "An account is closed, everywhere",
+      "steps": [
+        {
+          "who": "Candidate",
+          "via": ["web-traefik", "traefik-gw", "gw-account"],
+          "text": "The person closes their account."
+        },
+        {
+          "via": ["account-sql"],
+          "text": "In one transaction, the account is deleted and the event is written to the outbox table. Both, or neither."
+        },
+        {
+          "via": ["account-sql", "gw-account", "traefik-gw", "web-traefik"],
+          "back": true,
+          "text": "The answer is immediate. The rest goes on without the person waiting."
+        },
+        {
+          "who": "Every second",
+          "via": ["account-pub"],
+          "text": "account sends what is waiting in its outbox: account.user_deleted."
+        },
+        {
+          "via": ["ai-sub"],
+          "text": "ai deletes what it knew. The event's number is noted, so a second delivery does nothing."
+        },
+        {
+          "who": "At the same time",
+          "via": ["coach-sub", "coach-sql"],
+          "text": "coach deletes the sessions and the answers."
+        },
+        {
+          "who": "At the same time",
+          "via": ["career-sub", "career-sql"],
+          "text": "career deletes the profile, the CVs and the applications. A service that was down finds the event when it comes back."
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "title": "A voice interview",
+      "steps": [
+        {
+          "who": "Candidate",
+          "via": ["web-traefik", "traefik-gw", "gw-coach"],
+          "text": "The candidate starts the call."
+        },
+        { "via": ["coach-career"], "text": "coach asks for their background and the offer." },
+        {
+          "via": ["coach-career"],
+          "back": true,
+          "text": "Experiences and skills, without a name or an address."
+        },
+        { "via": ["coach-ai"], "text": "It asks ai to open a door for this call." },
+        { "via": ["ai-gemini"], "text": "ai asks Google for a pass. The real key never leaves the server." },
+        {
+          "via": ["ai-gemini", "coach-ai", "gw-coach", "traefik-gw", "web-traefik"],
+          "back": true,
+          "text": "The pass opens one connection, for a few minutes."
+        },
+        {
+          "via": ["web-gemini"],
+          "text": "From here the browser and Google talk directly. One connection writes down the candidate, another one speaks."
+        },
+        {
+          "via": ["web-gemini"],
+          "back": true,
+          "text": "The recruiter's voice waits until the last words sound finished."
+        },
+        {
+          "via": ["web-traefik", "traefik-gw", "gw-coach", "coach-sql"],
+          "text": "Each answer is saved as soon as it is complete."
+        },
+        { "via": ["coach-sql"], "back": true, "text": "Saved." },
+        {
+          "via": ["coach-ai", "ai-llm"],
+          "text": "At the end, ai asks a language model for feedback on each answer."
+        },
+        {
+          "via": ["ai-llm", "coach-ai", "gw-coach", "traefik-gw", "web-traefik"],
+          "back": true,
+          "text": "The candidate reads what worked, and a corrected answer that keeps their own story."
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "title": "An application leaves with a yes",
+      "steps": [
+        { "who": "Every day", "via": ["career-jobs"], "text": "career looks for new offers, politely." },
+        { "via": ["career-jobs"], "back": true, "text": "Offers seen on two sites become one." },
+        {
+          "via": ["career-ai", "ai-llm"],
+          "text": "For a good match, the AI writes a CV and a letter for this job."
+        },
+        { "via": ["ai-llm", "career-ai"], "back": true, "text": "The draft comes back." },
+        {
+          "at": "career",
+          "text": "Every number, name and skill is looked up in the person's own CV. What is not there is refused."
+        },
+        {
+          "who": "Candidate",
+          "via": ["web-traefik", "traefik-gw", "gw-career"],
+          "text": "The person reads it, changes it, approves it."
+        },
+        { "via": ["career-account"], "text": "At a normal working hour, career asks account to send it." },
+        { "via": ["account-gmail"], "text": "It leaves from the person's own Gmail address." },
+        {
+          "via": ["account-gmail", "career-account"],
+          "back": true,
+          "text": "Sent. What really left is kept with the application."
+        },
+        { "via": ["career-pub"], "text": "notify.requested: the day's report is ready." },
+        {
+          "via": ["account-sub", "account-brevo"],
+          "text": "account writes to the person: here is what left today."
+        }
+      ]
+    }
+  ],
+  "delivery": [
+    { "name": "What changed", "tech": ["jenkins"], "does": "Jenkins compares with its last successful build and lists the services to work on. A change in the shared code means all of them.", "evidence": ["code:Jenkinsfile", "code:deploy/jenkins/ci.sh"] },
+    { "name": "Tests", "tech": ["docker"], "does": "Maven runs the tests of those services, against real databases started in Docker for the occasion.", "evidence": ["code:deploy/jenkins/ci.sh"] },
+    { "name": "Images", "tech": ["docker"], "does": "Jib makes the image of each Java service, without a Dockerfile.", "evidence": ["code:deploy/jenkins/ci.sh", "code:pom.xml"] },
+    { "name": "Local cluster", "tech": ["helm", "kubernetes"], "does": "Helm installs the new version and waits until it answers.", "evidence": ["code:deploy/jenkins/ci.sh"] },
+    { "name": "Live server", "tech": ["helm", "kubernetes"], "does": "Updated by a script that I start myself." }
+  ]
+}

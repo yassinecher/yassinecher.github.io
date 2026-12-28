@@ -1,23 +1,40 @@
 import { ValidationError, useForm } from "@formspree/react";
-import { PerformanceMonitor, useProgress } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
 import { useAtom, useSetAtom } from "jotai";
 import Lenis from "lenis";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { MoodMarks } from "../components/MoodMarks";
 import { RoomFx } from "../components/RoomFx";
-import { SECTIONS, SiteNav } from "../components/site/Nav";
+import { AllProjectsCard, ProjectCard } from "../components/project/ProjectCard";
+import { SECTIONS, SiteNav, sectionIndex } from "../components/site/Nav";
 import { education, experience, languages, profile, stack } from "../data/profile";
-import { projects as allProjects } from "../data/projects";
+import { technologies } from "../data/technologies";
+import { useLight } from "../lib/light";
+import { usePlace } from "../lib/place";
 import { sceneEveningAtom, useLights } from "../lib/theme";
-import { cvUrl, useCvAvailable } from "../lib/useCv";
-import { AvatarTracker, FrameDriver, Scene } from "../scene/Scene";
+import { SITE } from "../lib/titles";
+import { tunisTime } from "../lib/tunis";
+import { cvUrl } from "../lib/cv";
+import { useMedia } from "../lib/useMedia";
+import { usePageTitle } from "../lib/usePageTitle";
+import { warmPages } from "../lib/warm";
+import { featured, projectsUsing } from "../projects";
+import { thumbs } from "../projects/thumbs";
+import { fetchRoom } from "../scene/files";
 import { homeSectionAtom } from "../state";
 
-const featured = allProjects.filter((p) => p.featured);
+// The 3D engine and the room come after the text: the page can be read while they are on their way
+const HomeRoom = lazy(() => import("../scene/HomeRoom"));
 
-// What he says (in the handwritten note by his head) for each mood
+// Where each section is in the page, and its stop for the camera (scene/Scene.jsx)
+const WORK = sectionIndex("work");
+const CONTACT = sectionIndex("contact");
+
+// The light each section is read in: its colours follow (design-system/tokens.css). Among the
+// projects it is the light of the one you point at.
+const LIGHTS = { intro: "#8f3a1c", experience: "#6d4d10", skills: "#8c2f4d", contact: "#4d3a63" };
+
+// What he says (in the note by his head) for each mood
 const MOOD_LINES = {
   interested: "go on…",
   love: "thanks! talk soon",
@@ -37,220 +54,159 @@ const STARTLED_LINES = ["one moment!", "be right with you", "just finishing this
 // Showing a project: something true about it, from the project data
 const excitedLine = (project, count) => {
   const live = project.links.some((link) => /live/i.test(link.label));
-  const lines = [live ? "it's live, go try it" : null, `${project.stack[0]} + ${project.stack[1]}`, "ask me about this one"];
+  const [first, second] = project.technologies;
+  const lines = [live ? "it's live, go try it" : null, `${first.name} and ${second.name}`, "ask me about this one"];
   const usable = lines.filter(Boolean);
   return usable[count % usable.length];
 };
 
-const projectUrl = (p) => {
-  const link = p.links.find((l) => l.label.toLowerCase().includes("live")) || p.links[0];
-  return link ? link.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : p.slug;
-};
-
 // ---------------------------------------------------------------------------------------------
 
-const PHONE = "(max-width: 767px)";
-const usePhone = () => {
-  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
-  useEffect(() => {
-    const query = window.matchMedia(PHONE);
-    const change = () => setPhone(query.matches);
-    query.addEventListener("change", change);
-    return () => query.removeEventListener("change", change);
-  }, []);
-  return phone;
-};
+// Below this width the room gets its own panel above the text (home.css has the same limit)
+const PHONE = "(max-width: 63.9375rem)";
 
-const Label = ({ index, children }) => (
-  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-    {index && <span className="text-accent">{index}</span>}
-    {index && " — "}
-    {children}
-  </p>
+// A small note while the room is on its way; the room fades in once it has been drawn
+const RoomLoader = ({ barRef, done }) => (
+  <div aria-hidden className="room-loader" data-done={done}>
+    <span>Setting up the room</span>
+    <span ref={barRef} className="room-loader-bar" />
+  </div>
 );
 
-// The page is usable straight away; this small note tracks the room while it loads, and the
-// canvas fades in once everything is there.
-const RoomLoader = ({ onDone }) => {
-  const { progress, active } = useProgress();
-  const done = progress >= 100 && !active;
-  useEffect(() => {
-    if (done) onDone?.();
-  }, [done]);
-  return (
-    <div
-      aria-hidden
-      className={`pointer-events-none fixed bottom-6 right-6 z-30 flex items-center gap-3 rounded-full border border-line bg-card/90 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted backdrop-blur transition-opacity duration-700 md:right-10 ${
-        done ? "opacity-0" : "opacity-100"
-      }`}
-    >
-      <span className="relative h-1 w-16 overflow-hidden rounded-full bg-line">
-        <span className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-300" style={{ width: `${progress}%` }} />
-      </span>
-      Setting up the studio
-    </div>
-  );
-};
+// Without WebGL (switched off, or a very old machine) the picture of the room stays, and the rest of
+// the page does not depend on it
+class RoomBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 // ---------------------------------------------------------------------------------------------
 
-// On phones the room has its own panel at the top (Home), and each section's text starts below it
-const Section = ({ index, innerRef, children, className = "" }) => (
-  <section
-    ref={innerRef}
-    id={SECTIONS[index].id}
-    className={`relative flex min-h-screen items-start pt-[calc(46svh+5.5rem)] md:items-center md:pt-0 px-5 md:px-10 ${className}`}
-  >
-    {/* Only the text column takes the pointer: the rest of the screen is the room, which you can
-        hover and click (him, the monitor, the TV...) */}
-    <div className="mx-auto w-full max-w-[1400px] pb-10 md:pb-0">
-      <div className="pointer-events-auto max-w-[540px]">
-        {children}
-      </div>
+// Only the text column takes the pointer: the rest of the screen is the room, which you can hover
+// and click (him, the monitor, the TV...). On phones a section is a band of its own colour.
+const Section = ({ id, refs, light = LIGHTS[id], children }) => (
+  <section ref={(el) => (refs.current[sectionIndex(id)] = el)} id={id} className="home-section on-page" data-light="" style={{ "--light": light }}>
+    <div className="page-width">
+      <div className="home-column">{children}</div>
     </div>
   </section>
 );
 
-const Intro = ({ onJump }) => (
+const Intro = ({ onJump }) => {
+  const to = (id) => (e) => {
+    e.preventDefault();
+    onJump(id);
+  };
+  return (
+    <>
+      <h1 className="title-1 home-name">Yassine Cherni</h1>
+      <p className="lead">
+        I'm a full-stack software engineer in Tunisia. I build whole systems: the services, their databases, the web
+        applications and the pipelines that ship them.
+      </p>
+      <div className="actions">
+        <a className="button" href="#work" onClick={to("work")}>See my projects</a>
+        <a className="link" href="#contact" onClick={to("contact")}>Write to me</a>
+      </div>
+      <p className="read home-second">Most of them are drawn here from their own code, so you can see how they work before you ask.</p>
+    </>
+  );
+};
+
+// The card you point at, or reach with the keyboard, shows on the monitor. On a phone it is the one
+// in the middle of the page (Home).
+const Work = ({ cards, selected, setSelected }) => (
   <>
-    <div data-reveal style={{ "--d": "0ms" }}>
-      <Label>Portfolio · {new Date().getFullYear()}</Label>
-    </div>
-    <h1 data-reveal-lines className="mt-5 font-serif text-[clamp(3rem,6.2vw,5.8rem)] leading-[0.95] tracking-[-0.01em]">
-      <span className="line-mask">
-        <span style={{ "--d": "120ms" }}>I build software</span>
-      </span>
-      <span className="line-mask">
-        <span style={{ "--d": "260ms" }}>
-          <em className="text-accent">end to end.</em>
-        </span>
-      </span>
-    </h1>
-    <p data-reveal style={{ "--d": "450ms" }} className="mt-6 max-w-[440px] text-[17px] leading-relaxed text-muted">
-      Hi, I'm Yassine, a full-stack engineer from Tunisia. Spring Boot services, Next.js and Angular front ends, AI
-      features, and the pipelines that ship them.
-    </p>
-    <div data-reveal style={{ "--d": "600ms" }} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <button
-        onClick={() => onJump(3)}
-        className="group rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-paper transition-transform hover:-translate-y-0.5"
-      >
-        See my work <span className="inline-block transition-transform group-hover:translate-y-0.5">↓</span>
-      </button>
-      <a href={`mailto:${profile.email}`} className="link-draw text-[15px] font-medium">
-        or write to me
-      </a>
-    </div>
+    <h2 className="title-2">Selected projects</h2>
+    <p className="home-hint">The one that is lit is on my monitor.</p>
+    <ol className="picks">
+      {featured.map((project, i) => (
+        <li
+          key={project.slug}
+          ref={(el) => (cards.current[i] = el)}
+          data-on={i === selected || undefined}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setSelected(i)}
+          onFocus={() => setSelected(i)}
+        >
+          <ProjectCard project={project} brief />
+        </li>
+      ))}
+      <li className="picks-all"><AllProjectsCard /></li>
+    </ol>
   </>
 );
 
-const About = () => (
+const Dated = ({ items }) => (
+  <ol className="dated">
+    {items.map((item) => (
+      <li key={item.title + item.period}>
+        <span className="quiet">{item.period}</span>
+        <div>
+          <h3>{item.title}</h3>
+          <p className="quiet">{item.org}</p>
+          {item.text && <p className="dated-text">{item.text}</p>}
+          {item.project && (
+            <Link to={`/projects/${item.project}`} className="link print:hidden">See what I built</Link>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+);
+
+const Experience = () => (
   <>
-    <div data-reveal>
-      <Label index="01">About</Label>
-    </div>
-    <h2 data-reveal style={{ "--d": "100ms" }} className="mt-4 font-serif text-[clamp(2.4rem,4.4vw,4rem)] leading-[1]">
-      From the database schema <em className="text-accent">to the last pixel.</em>
-    </h2>
-    <p data-reveal style={{ "--d": "200ms" }} className="mt-5 text-[16px] leading-relaxed text-muted">
-      Engineering degree in computer science at ESPRIT (2023–2026), freelancing since 2019. For my final-year project
-      at Medianet I designed and shipped their startup-incubation platform: six Spring Boot services, two Next.js apps,
-      AI pitch analysis and the CI/CD that deploys it.
-    </p>
-    <dl data-reveal style={{ "--d": "300ms" }} className="mt-7 divide-y divide-line border-y border-line">
+    <h2 className="title-2">Experience</h2>
+    <Dated items={experience} />
+    <h2 className="title-3 home-sub">Studies</h2>
+    <Dated items={education} />
+  </>
+);
+
+const Skills = () => (
+  <>
+    <h2 className="title-2">What I work with</h2>
+    <p className="home-hint">Each name opens the projects that use it, with the parts it makes marked on their drawings.</p>
+    <dl className="skills">
       {stack.map((group) => (
-        <div key={group.group} className="grid grid-cols-[110px_1fr] gap-4 py-3 text-[14px]">
-          <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted pt-0.5">{group.group}</dt>
-          <dd className="text-ink">{group.items.join(" · ")}</dd>
+        <div key={group.group}>
+          <dt>{group.group}</dt>
+          <dd>
+            {group.items.map((id) =>
+              projectsUsing(id).length ? (
+                <Link key={id} className="link" to={`/projects?tech=${id}`}>{technologies[id]}</Link>
+              ) : (
+                <span key={id}>{technologies[id]}</span>
+              )
+            )}
+          </dd>
         </div>
       ))}
-      <div className="grid grid-cols-[110px_1fr] gap-4 py-3 text-[14px]">
-        <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted pt-0.5">Languages</dt>
-        <dd>{languages.map((l) => `${l.name} (${l.level})`).join(" · ")}</dd>
+      <div>
+        <dt>I speak</dt>
+        <dd>{languages.map((l) => <span key={l.name}>{l.name} ({l.level})</span>)}</dd>
       </div>
     </dl>
   </>
 );
 
-const Experience = ({ openProject }) => (
-  <>
-    <div data-reveal>
-      <Label index="02">Experience</Label>
-    </div>
-    <h2 data-reveal style={{ "--d": "100ms" }} className="mt-4 font-serif text-[clamp(2.4rem,4.4vw,4rem)] leading-[1]">Where I've worked.</h2>
-    <ol data-reveal style={{ "--d": "200ms" }} className="mt-7 border-t border-line">
-      {experience.map((job) => (
-        <li key={job.title} className="grid grid-cols-[92px_1fr] gap-4 border-b border-line py-3.5">
-          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted pt-1">{job.period}</span>
-          <div>
-            <p className="text-[15px] font-medium leading-snug">{job.title}</p>
-            <p className="text-[14px] text-muted">{job.org}</p>
-            {job.project && (
-              <button onClick={() => openProject(job.project)} className="link-draw mt-1 text-[13px] font-medium text-accent-ink">
-                Read the case study →
-              </button>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
-    <p className="mt-4 text-[13px] text-muted">
-      {education.map((e) => `${e.title}, ${e.org} (${e.period})`).join(" · ")}
-    </p>
-  </>
-);
-
-const Work = ({ selected, setSelected, openProject }) => {
-  const project = featured[selected];
-  return (
-    <>
-        <div data-reveal>
-        <Label index="03">Selected work</Label>
-      </div>
-      <p data-reveal style={{ "--d": "100ms" }} className="mt-3 text-[14px] text-muted">
-        Pick a project: it opens on the monitor. <span className="hidden md:inline">(↑ ↓ work too)</span>
-      </p>
-      <ol data-reveal style={{ "--d": "200ms" }} className="mt-5 border-t border-line">
-        {featured.map((p, i) => (
-          <li key={p.slug} className="border-b border-line">
-            <button
-              onMouseEnter={() => setSelected(i)}
-              onFocus={() => setSelected(i)}
-              onClick={() => (i === selected ? openProject(p.slug) : setSelected(i))}
-              className="group flex w-full items-baseline gap-4 py-3 text-left"
-            >
-              <span className={`font-mono text-[11px] ${i === selected ? "text-accent" : "text-muted"}`}>0{i + 1}</span>
-              <span
-                className={`font-serif text-[clamp(1.7rem,2.6vw,2.4rem)] leading-none transition-colors ${
-                  i === selected ? "text-ink" : "text-muted/70 group-hover:text-ink"
-                }`}
-              >
-                {p.title}
-              </span>
-              <span className={`ml-auto text-sm transition-opacity ${i === selected ? "opacity-100" : "opacity-0"}`}>→</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-5 min-h-[92px]">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-          {project.year} · {project.context}
-        </p>
-        <p className="mt-1 text-[15px] leading-relaxed">{project.tagline}.</p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-          <button
-            onClick={() => openProject(project.slug)}
-            className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-paper transition-transform hover:-translate-y-0.5"
-          >
-            Read the case study
-          </button>
-          <Link to="/projects" className="link-draw text-[14px] font-medium">
-            All {allProjects.length} projects
-          </Link>
-        </div>
-      </div>
-    </>
-  );
+const useTunisTime = () => {
+  const [time, setTime] = useState(null); // (not the hour of the build)
+  useEffect(() => {
+    const read = () => setTime(tunisTime());
+    read();
+    const id = setInterval(read, 15000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
 };
 
 const Contact = ({ mailRef, feel }) => {
@@ -258,7 +214,6 @@ const Contact = ({ mailRef, feel }) => {
   const [copied, setCopied] = useState(false);
   // Shown a moment after a failed send, once he's had his "oh no"
   const [failed, setFailed] = useState(false);
-  const cvAvailable = useCvAvailable();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
@@ -312,86 +267,81 @@ const Contact = ({ mailRef, feel }) => {
   // The visitor's message, ready to go in their own mail app
   const draft = () => {
     const { name, email, message } = mailRef.current;
-    const signature = [name, email].filter(Boolean).join(" · ");
-    const body = [message, signature && `— ${signature}`].filter(Boolean).join("\n\n");
+    const body = [message, [name, email].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
     return `mailto:${profile.email}?subject=${encodeURIComponent("Hello from your portfolio")}&body=${encodeURIComponent(body)}`;
   };
-  const field =
-    "w-full border-0 border-b border-line bg-transparent px-0 py-2.5 text-[15px] placeholder:text-muted/60 focus:border-ink focus:outline-hidden focus:ring-0 transition-colors";
+  const time = useTunisTime();
+  const Field = (name, label, props = {}) => {
+    const Tag = props.rows ? "textarea" : "input";
+    return (
+      <label className={props.rows ? "field field-wide" : "field"}>
+        <span>{label}</span>
+        <Tag name={name} required onChange={mirror(name)} {...props} />
+      </label>
+    );
+  };
 
   return (
     <>
-      <div data-reveal>
-      <Label index="04">Contact</Label>
-    </div>
-      <h2 data-reveal style={{ "--d": "100ms" }} className="mt-4 font-serif text-[clamp(2.6rem,5vw,4.6rem)] leading-[0.95]">
-        Let's build <em className="text-accent">something.</em>
-      </h2>
-      <p className="mt-5 text-[16px] leading-relaxed text-muted">
-        Hiring for a full-stack role, or have a project in mind? Write below and watch it land on my screen.
+      <h2 className="title-2">Write to me</h2>
+      <p className="read home-second">
+        About a full-stack role, a project, or one of these systems. What you write appears on my monitor as you type.
       </p>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <button onClick={copy} className="group flex items-center gap-3 rounded-full border border-ink px-5 py-2.5 text-[15px] font-medium transition-colors hover:bg-ink hover:text-paper">
-          {profile.email}
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted group-hover:text-paper/70">
-            {copied ? "copied" : "copy"}
-          </span>
-        </button>
-        {cvAvailable && (
-          <a href={cvUrl} download className="link-draw text-[15px] font-medium">
-            Download CV
-          </a>
-        )}
-      </div>
-
       {state.succeeded ? (
-        <p className="mt-8 font-serif text-2xl">Thank you, it just landed on my screen. I'll get back to you soon.</p>
+        <p className="lead contact-done" role="status">Thank you. It just landed on my screen, and I will answer soon.</p>
       ) : (
-        <form onSubmit={submit} className="mt-8 grid gap-4 sm:grid-cols-2">
-          <input aria-label="Name" name="name" required placeholder="Your name" className={field} onChange={mirror("name")} />
-          <input aria-label="Email" type="email" name="email" required placeholder="Your email" className={field} onChange={mirror("email")} />
-          <textarea aria-label="Message" name="message" required rows={3} placeholder="What are you working on?" className={`${field} sm:col-span-2 resize-none`} onChange={mirror("message")} />
-          <ValidationError className="text-sm text-accent-ink sm:col-span-2" errors={state.errors} />
+        // (the address is for a visitor who sends it before the application has arrived)
+        <form onSubmit={submit} action="https://formspree.io/f/mgegpwwl" method="POST" className="contact-form">
+          {Field("name", "Your name", { autoComplete: "name" })}
+          {Field("email", "Your e-mail", { type: "email", autoComplete: "email" })}
+          {Field("message", "Your message", { rows: 4 })}
+          <ValidationError className="field-wide contact-error" errors={state.errors} />
           {failed && (
-            <div role="alert" className="fallback-in border-l-2 border-accent pl-4 sm:col-span-2">
-              <p className="font-serif text-2xl leading-tight">That one didn't reach me.</p>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
-                Nothing is lost. Send it straight to{" "}
-                <a href={`mailto:${profile.email}`} className="font-medium text-ink underline underline-offset-2">
-                  {profile.email}
-                </a>
-                : your message is already written.
+            <div role="alert" className="field-wide contact-failed">
+              <p className="title-3">Your message was not sent</p>
+              <p>
+                Nothing is lost. Send it straight to <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>: it is
+                already written.
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <a href={draft()} className="rounded-full border border-ink px-4 py-2 text-[14px] font-medium transition-colors hover:bg-ink hover:text-paper">
-                  Open it in my mail app
-                </a>
-                <button type="button" onClick={copy} className="link-draw text-[14px] font-medium">
-                  {copied ? "Address copied" : "Copy the address"}
-                </button>
+              <div className="actions">
+                <a href={draft()} className="button button-line">Open it in my mail app</a>
+                <button type="button" onClick={copy} className="link">{copied ? "Address copied" : "Copy the address"}</button>
               </div>
             </div>
           )}
-          <button
-            disabled={state.submitting}
-            className="justify-self-start rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-paper transition-transform hover:-translate-y-0.5 disabled:opacity-60"
-          >
-            {state.submitting ? "Sending…" : failed ? "Try again" : "Send message"}
+          <button disabled={state.submitting} className="button">
+            {state.submitting ? "Sending…" : failed ? "Send it again" : "Send"}
           </button>
         </form>
       )}
-
-      <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
-        <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link-draw">LinkedIn ↗</a>
-        <a href={profile.github} target="_blank" rel="noreferrer" className="link-draw">GitHub ↗</a>
-        <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="link-draw">{profile.phone}</a>
-      </div>
-      <p className="mt-10 text-[12px] leading-relaxed text-muted">
-        Room model and baked lighting from{" "}
-        <a href="https://github.com/brunosimon/my-room-in-3d" target="_blank" rel="noreferrer" className="underline underline-offset-2">
-          Bruno Simon's “My Room in 3D”
-        </a>
-        . Built with React Three Fiber.
+      <dl className="skills contact-ways-list">
+        <div>
+          <dt>E-mail</dt>
+          <dd>
+            <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>
+            <button type="button" onClick={copy} className="link print:hidden">{copied ? "Copied" : "Copy"}</button>
+          </dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd>
+            <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="link">{profile.phone}</a>
+            {time && <span className="quiet">it is {time} here</span>}
+          </dd>
+        </div>
+        <div>
+          <dt>Elsewhere</dt>
+          <dd>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link">LinkedIn</a>
+            <a href={profile.github} target="_blank" rel="noreferrer" className="link">GitHub</a>
+            {cvUrl && <a href={cvUrl} download className="link">Download my CV</a>}
+          </dd>
+        </div>
+      </dl>
+      <p className="quiet credit">
+        The room and its baked light come from{" "}
+        <a href="https://github.com/brunosimon/my-room-in-3d" target="_blank" rel="noreferrer" className="link">Bruno Simon's My Room in 3D</a>.{" "}
+        <Link to="/projects/portfolio-3d" className="link">How I built the rest</Link>.
       </p>
     </>
   );
@@ -400,10 +350,16 @@ const Contact = ({ mailRef, feel }) => {
 // ---------------------------------------------------------------------------------------------
 
 export const Home = () => {
-  const navigate = useNavigate();
+  usePageTitle(SITE);
+  usePlace();
   const [requested, setRequested] = useAtom(homeSectionAtom);
   const sectionEls = useRef([]);
+  const cardEls = useRef([]);
   const progressRef = useRef(0);
+  // On a phone the room's panel slides under the header as you start to read: how much of it is
+  // hidden, how much can be, and where its top is in the window (pixels)
+  const panelEl = useRef(null);
+  const panelRef = useRef({ hidden: 0, most: 0, top: 0 });
   const nightRef = useRef(0);
   // What the monitor shows: { project } in the work section, { mail } (the contact form) in contact
   const screenRef = useRef({});
@@ -427,20 +383,29 @@ export const Home = () => {
   const [mood, setMood] = useState(null); // the little drawings next to his head
   const moodTimers = useRef([]);
   const [active, setActive] = useState(0);
-  const phone = usePhone();
+  const phone = useMedia(PHONE);
   const [touched, setTouched] = useState(false); // the phone hint goes once the room's been tapped
   const { evening, toggle: toggleEvening } = useLights();
   const setSceneEvening = useSetAtom(sceneEveningAtom);
-  const [sceneReady, setSceneReady] = useState(false);
-  const [dpr, setDpr] = useState(() => Math.min(1.5, window.devicePixelRatio));
+  const [sceneReady, setSceneReady] = useState(false); // the room has been drawn
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const [still, setStill] = useState(true); // its picture, until the room covers it
+  const [roomComes, setRoomComes] = useState(false);
+  const loaderBar = useRef(null);
   const lenisRef = useRef(null);
   const [selected, setSelected] = useState(0);
+  const lights = SECTIONS.map(({ id }) => LIGHTS[id] ?? featured[selected].light);
+  useLight(lights[active]);
 
-  const jump = (index) => {
-    const el = sectionEls.current[index];
+  // What covers the top of the text when you read: the header and the room on a phone, nothing on a
+  // wide screen
+  const covered = () => (panelRef.current.most ? panelRef.current.top + panelRef.current.hidden - panelRef.current.most + panelEl.current.offsetHeight : 0);
+  const jump = (id, { instant = false } = {}) => {
+    const el = sectionEls.current[sectionIndex(id)];
     if (!el) return;
-    if (lenisRef.current) lenisRef.current.scrollTo(el, { duration: 1.6 });
-    else el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const top = el.getBoundingClientRect().top + window.scrollY - covered();
+    if (lenisRef.current && !instant) lenisRef.current.scrollTo(top, { duration: 1.6 });
+    else window.scrollTo({ top, behavior: instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
 
   // Inertial smooth scrolling (skipped for reduced motion and touch, which scroll natively)
@@ -462,65 +427,78 @@ export const Home = () => {
     };
   }, []);
 
-  // Reveal content as it scrolls into view
+  // The text is on the screen: now the room, its files beside the 3D engine and not after it
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.12 }
-    );
-    document.querySelectorAll("[data-reveal], [data-reveal-lines]").forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    fetchRoom(evening, (done) => loaderBar.current?.style.setProperty("--done", done));
+    setRoomComes(true);
   }, []);
 
-  const openProject = (slug) => {
-    setRequested({ index: 3, at: Date.now() });
-    navigate(`/projects/${slug}`);
-  };
-
-  // Coming back from a case study (or a "Contact" link elsewhere): land on the right section
+  // Then the other pages, which are light
   useEffect(() => {
-    if (requested.index > 0) {
-      const el = sectionEls.current[requested.index];
-      if (el) window.scrollTo({ top: el.offsetTop, behavior: "instant" });
-      setRequested({ index: 0, at: 0 });
-    }
-  }, []);
+    if (!sceneReady) return;
+    warmPages();
+    const id = setTimeout(() => setStill(false), 800); // (it fades in: home.css)
+    return () => clearTimeout(id);
+  }, [sceneReady]);
 
-  // Scroll position → camera progress (a float across sections) and the active section.
-  // Section positions are measured only when the layout changes: reading them on every scroll
-  // event, right after the 3D loop has moved things on the page, forced a synchronous layout and
-  // dropped frames.
+  // Scroll position → camera progress (a float across sections), the active section and, on a
+  // phone, the project on the monitor. Positions are measured only when the layout changes: reading
+  // them on every scroll event, right after the 3D loop has moved things on the page, forced a
+  // synchronous layout and dropped frames.
   useEffect(() => {
     let sections = [];
-    let vh = window.innerHeight;
+    let cards = [];
+    let line = 0; // where the text begins to be readable, from the top of the window
+    let view = window.innerHeight; // and how much of it is
+    const middle = (el) => {
+      const box = el.getBoundingClientRect();
+      return box.top + window.scrollY + box.height / 2;
+    };
     const measure = () => {
-      vh = window.innerHeight;
-      sections = sectionEls.current.map((el) => (el ? { top: el.offsetTop, height: el.offsetHeight } : null));
+      const panel = panelRef.current;
+      const box = panelEl.current.getBoundingClientRect();
+      const header = phone ? document.querySelector(".site-nav-row").offsetHeight : 0;
+      panel.most = phone ? header - parseFloat(getComputedStyle(panelEl.current).top) : 0;
+      panel.header = header;
+      line = phone ? header + box.height - panel.most : 0;
+      view = window.innerHeight - line;
+      sections = sectionEls.current.map((el) => el && { top: el.getBoundingClientRect().top + window.scrollY, height: el.offsetHeight });
+      cards = phone ? cardEls.current.map((el) => el && middle(el)) : [];
     };
     const onScroll = () => {
       activityRef.current = performance.now();
-      const y = window.scrollY;
+      const panel = panelRef.current;
+      panel.hidden = Math.min(Math.max(window.scrollY, 0), panel.most);
+      panel.top = panel.header - panel.hidden;
+      const y = window.scrollY + line;
       let p = 0;
       let current = 0;
       sections.forEach((s, i) => {
         if (!s) return;
-        if (y >= s.top - 1) p = i + Math.min(1, (y - s.top) / s.height);
-        if (y + vh * 0.5 >= s.top) current = i;
+        // The camera stays at its stop while you read, and goes to the next one with the end of the
+        // section
+        const end = Math.min(s.height, view);
+        if (y >= s.top - 1) p = i + Math.min(1, Math.max(0, (y - s.top - s.height + end) / end));
+        if (y + view * 0.5 >= s.top) current = i;
       });
       progressRef.current = Math.min(p, sections.length - 1);
       setActive(current);
+      if (current === WORK && cards.length) {
+        const away = cards.map((at) => Math.abs(at - y - view * 0.4));
+        setSelected(away.indexOf(Math.min(...away)));
+      }
     };
     const relayout = () => {
+      if (!panelEl.current) return; // on the way out
       measure();
       onScroll();
     };
     relayout();
+    // From "About me" or "Contact" on another page: land on that section
+    if (requested.index > 0) {
+      jump(SECTIONS[requested.index].id, { instant: true });
+      setRequested({ index: 0, at: 0 });
+    }
     const observer = new ResizeObserver(relayout);
     sectionEls.current.forEach((el) => el && observer.observe(el));
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -530,7 +508,7 @@ export const Home = () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", relayout);
     };
-  }, []);
+  }, [phone]);
 
   useEffect(() => {
     const tip = document.getElementById("room-tip");
@@ -556,9 +534,18 @@ export const Home = () => {
     };
   }, []);
 
+  // The camera goes on, or the page does, and the pointer stays: it is not on that thing any more
+  useEffect(() => {
+    const tip = document.getElementById("room-tip");
+    return () => {
+      tip.dataset.show = "false";
+      document.body.style.cursor = "";
+    };
+  }, [active]);
+
   // The room, and the whole site with it, goes to evening light in the contact section (unless
   // the switch says otherwise, see lib/theme.js)
-  useEffect(() => setSceneEvening(active === 4), [active]);
+  useEffect(() => setSceneEvening(active === CONTACT), [active]);
   useEffect(() => () => setSceneEvening(false), []);
 
   const feel = useCallback((name, ms, { look = false, line = MOOD_LINES[name] } = {}) => {
@@ -580,12 +567,12 @@ export const Home = () => {
 
   // Browsing the work: every project he gets to show off makes him a little excited
   useEffect(() => {
-    if (active === 3) feel("excited", 2600, { line: excitedLine(featured[selected], selected) });
+    if (active === WORK) feel("excited", 2600, { line: excitedLine(featured[selected], selected) });
   }, [active, selected]);
 
   // The contact section: he turns around in his chair and stays with you while it's on screen
   useEffect(() => {
-    if (active !== 4) {
+    if (active !== CONTACT) {
       attentionRef.current.hold = false;
       return;
     }
@@ -615,25 +602,25 @@ export const Home = () => {
   useEffect(() => {
     const p = featured[selected];
     screenRef.current = {
-      project:
-        active === 3 ? { title: p.title, image: `${import.meta.env.BASE_URL}${p.gallery?.[0]?.src || p.cover}`, url: projectUrl(p) } : null,
-      mail: active === 4 ? mailRef.current : null,
+      project: active === WORK ? { slug: p.slug, title: p.title, technologies: p.technologies, light: p.light, thumb: thumbs[p.folder] } : null,
+      mail: active === CONTACT ? mailRef.current : null,
     };
   }, [active, selected]);
 
-  // Arrow keys move through projects while the work section is active
+  // Arrow keys move from card to card while the projects are on screen; after the last one, and
+  // before the first, they scroll the page again
   useEffect(() => {
+    if (active !== WORK) return;
     const onKey = (e) => {
-      if (active !== 3) return;
-      if (e.key === "ArrowDown") setSelected((s) => Math.min(featured.length - 1, s + 1));
-      if (e.key === "ArrowUp") setSelected((s) => Math.max(0, s - 1));
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") e.preventDefault();
+      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      const card = step && cardEls.current[selected + step];
+      if (!card) return;
+      e.preventDefault();
+      card.querySelector("a").focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active]);
-
-  const setRef = (i) => (el) => (sectionEls.current[i] = el);
+  }, [active, selected]);
 
   // Bothering him while he works. Hovering: a side-eye and "not now". Clicking: he jumps, turns
   // round cross and waves you off, then gets back to it. The warmer moments (your message, the
@@ -643,7 +630,7 @@ export const Home = () => {
     const busy = performance.now() < m.until;
     if (coffeeRef.current.active) return; // mid-sip: leave him be
     // On the way down to contact, and in it, he's turning to welcome you, not to be bothered
-    if (progressRef.current > 3.5) return;
+    if (progressRef.current > CONTACT - 0.5) return;
     // In contact he's yours (or reading your message): no "busy" faces there
     if (attentionRef.current.hold || (busy && m.name === "reading")) return;
     if (busy && m.name !== "annoyed" && m.name !== "excited") return;
@@ -677,83 +664,61 @@ export const Home = () => {
     if (action === "lights") toggleEvening();
     else if (action === "poke") poke();
     else if (action === "coffee") coffeeRef.current.request = true;
-    else jump(SECTIONS.findIndex((x) => x.id === action));
+    else jump(action);
   };
 
   return (
-    <div className="font-sans text-ink">
-      <a
-        href="#about"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-20 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
-      >
-        Skip to content
-      </a>
+    <div className="home on-page" data-at={SECTIONS[active].id}>
+      <a href="#work" className="button skip-link">Go to the projects</a>
+      <SiteNav tone="room" active={SECTIONS[active].id} onJump={jump} />
       {/* The room: behind everything on a wide screen; on a phone, its own panel under the header,
           above the text, so it's always in view and can be tapped (and dragged to look around) */}
-      <div
-        onPointerDown={() => setTouched(true)}
-        className={`fixed transition-opacity duration-1000 ${sceneReady ? "opacity-100" : "opacity-0"} ${
-          phone ? "room-panel inset-x-0 top-16 z-30 h-[46svh] overflow-hidden border-b border-line bg-paper" : "inset-0 z-0"
-        }`}
-      >
-        <Canvas
-          camera={{ fov: 20, near: 0.1, far: 150, position: [-18.9, 15.6, 18.9] }}
-          gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
-          dpr={dpr}
-          frameloop="demand"
-        >
-          <FrameDriver activityRef={activityRef} />
-          {/* Drop the pixel ratio on machines that can't keep up, raise it back when they can */}
-          <PerformanceMonitor
-            bounds={() => [24, 55]}
-            onDecline={() => setDpr(1)}
-            onIncline={() => setDpr(Math.min(1.5, window.devicePixelRatio))}
-          />
-          <Suspense fallback={null}>
-            <Scene
-              phone={phone}
-              progressRef={progressRef}
-              nightRef={nightRef}
-              screenRef={screenRef}
-              pointerRef={pointerRef}
-              attentionRef={attentionRef}
-              moodRef={moodRef}
-              coffeeRef={coffeeRef}
-              onAction={onRoomAction}
-              onAvatarHover={onAvatarHover}
-            />
-            <AvatarTracker noteId="avatar-note" moodId="avatar-mood" visibleRef={progressRef} />
-          </Suspense>
-        </Canvas>
-        {phone && (
-          <p
-            className={`pointer-events-none absolute bottom-3 left-4 rounded-full bg-paper/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-opacity duration-500 ${
-              touched ? "opacity-0" : "opacity-100"
-            }`}
-          >
-            Tap the room · drag to look
-          </p>
+      <div ref={panelEl} className="room" onPointerDown={() => setTouched(true)}>
+        {still && <div className="room-still" />}
+        <div className="room-canvas" data-ready={sceneReady}>
+          <RoomBoundary onFail={() => setSceneFailed(true)}>
+            {roomComes && (
+              <Suspense fallback={null}>
+                <HomeRoom
+                  phone={phone}
+                  panelRef={panelRef}
+                  progressRef={progressRef}
+                  nightRef={nightRef}
+                  screenRef={screenRef}
+                  pointerRef={pointerRef}
+                  activityRef={activityRef}
+                  attentionRef={attentionRef}
+                  moodRef={moodRef}
+                  coffeeRef={coffeeRef}
+                  onAction={onRoomAction}
+                  onAvatarHover={onAvatarHover}
+                  onDrawn={() => setSceneReady(true)}
+                />
+              </Suspense>
+            )}
+          </RoomBoundary>
+        </div>
+        {phone && sceneReady && (
+          <p className="room-hint" data-gone={touched || active > 0}>Tap things in the room, drag to look around</p>
         )}
+        <RoomLoader barRef={loaderBar} done={sceneReady || sceneFailed} />
+        {sceneFailed && <p className="room-missing">This is a picture of my room. The room itself is in 3D, and this browser could not show it.</p>}
       </div>
 
-      {/* The room fades into the paper behind the text column (desktop) */}
-      <div className="pointer-events-none fixed inset-0 z-[5] hidden md:block bg-[linear-gradient(90deg,var(--color-paper)_0%,var(--color-paper)_30%,color-mix(in_srgb,var(--color-paper)_70%,transparent)_42%,transparent_58%)]" />
+      {/* The text column stays on plain ground: the room fades out behind it (wide screens) */}
+      <div className="home-ground" />
 
-      {/* Handwritten note that follows the avatar in the intro */}
+      {/* The note that follows the avatar in the intro */}
       <div
         id="avatar-note"
-        className="pointer-events-none fixed left-0 top-0 z-10 hidden md:block opacity-0 transition-opacity duration-500"
+        className="pointer-events-none fixed left-0 top-0 z-10 hidden xl:block opacity-0 transition-opacity duration-500"
         style={{ willChange: "transform" }}
       >
-        <div className="relative text-ink">
-          <span className="absolute -left-[400px] -top-[205px] -rotate-6 whitespace-nowrap font-hand text-[30px] leading-none">
-            that's me, writing Java
-          </span>
-          <svg width="200" height="170" viewBox="0 0 200 170" fill="none" className="absolute -left-[205px] -top-[180px]">
-            <path d="M8 20 C 70 8, 150 40, 186 150" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <path d="M174 140 L186 152 L192 136" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
+        <span className="avatar-note-text">that's me, writing Java</span>
+        <svg viewBox="0 0 200 170" className="avatar-note-arrow" aria-hidden="true">
+          <path d="M84 22 C 130 30, 170 80, 186 150" />
+          <path d="M174 140 L186 152 L192 136" />
+        </svg>
       </div>
 
       <MoodMarks mood={mood} />
@@ -763,26 +728,23 @@ export const Home = () => {
       <div
         id="room-tip"
         data-show="false"
-        className="pointer-events-none fixed left-0 top-0 z-50 rounded-full bg-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-paper opacity-0 transition-opacity duration-150 data-[show=true]:opacity-100"
+        className="room-tip"
       />
 
-      <RoomLoader onDone={() => setSceneReady(true)} />
-      <SiteNav active={active} onJump={jump} />
-
       <main className="pointer-events-none relative z-20">
-        <Section index={0} innerRef={setRef(0)}>
+        <Section id="intro" refs={sectionEls}>
           <Intro onJump={jump} />
         </Section>
-        <Section index={1} innerRef={setRef(1)}>
-          <About />
+        <Section id="work" refs={sectionEls} light={featured[selected].light}>
+          <Work cards={cardEls} selected={selected} setSelected={setSelected} />
         </Section>
-        <Section index={2} innerRef={setRef(2)}>
-          <Experience openProject={openProject} />
+        <Section id="experience" refs={sectionEls}>
+          <Experience />
         </Section>
-        <Section index={3} innerRef={setRef(3)}>
-          <Work selected={selected} setSelected={setSelected} openProject={openProject} />
+        <Section id="skills" refs={sectionEls}>
+          <Skills />
         </Section>
-        <Section index={4} innerRef={setRef(4)} className="pb-16">
+        <Section id="contact" refs={sectionEls}>
           <Contact mailRef={mailRef} feel={feel} />
         </Section>
       </main>

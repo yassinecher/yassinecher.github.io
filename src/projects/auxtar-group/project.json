@@ -1,0 +1,44 @@
+{
+  "slug": "auxtar-group",
+  "title": "Auxtar Group",
+  "tagline": "A company website that the client can change alone.",
+  "kind": "Freelance work",
+  "context": "A website for a company.",
+  "period": { "label": "2023" },
+  "year": 2023,
+  "state": "Delivered",
+  "categories": ["Web"],
+  "featured": false,
+  "role": {
+    "title": "Web developer",
+    "team": "",
+    "mine": ["The pages, built with WordPress and Elementor", "Making them work on phones"]
+  },
+  "users": [{"name": "The company", "needs": "Changes its pages without a developer"}],
+  "brief": {
+    "problem": "The company needed a professional site it could keep up to date alone.",
+    "built": "A site made with WordPress and Elementor, for computers and phones.",
+    "hardest": "",
+    "result": "The client edits the pages without code."
+  },
+  "objectives": [
+    "Present the company clearly",
+    "Let the client change texts and pictures",
+    "Work on phones as well as on computers"
+  ],
+  "technologies": ["wordpress", "elementor"],
+  "figures": [],
+  "sources": {
+    "behance": {
+      "label": "Behance case",
+      "url": "https://www.behance.net/gallery/195545695/Auxstargroup",
+      "visibility": "public"
+    }
+  },
+  "evidence": { "level": "stated", "note": "There is no source code to read: the pages can be seen on Behance." },
+  "links": [{"label": "Behance case", "url": "https://www.behance.net/gallery/195545695/Auxstargroup"}],
+  "cover": { "src": "projects/auxtar.jpg", "alt": "Pages of the Auxtar Group website" },
+  "lessons": [],
+  "limitations": [],
+  "improvements": []
+}

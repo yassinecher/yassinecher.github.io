@@ -1,0 +1,881 @@
+{
+  "summary": "Browsers reach one server through Nginx. The gateway sends each call to the service that owns the subject, and each service keeps its own database.",
+  "height": { "of": "endpoints", "label": "REST endpoints" },
+  "zones": [
+    { "id": "fronts", "label": "Web applications" },
+    { "id": "edge", "label": "Entry" },
+    { "id": "services", "label": "Services" },
+    { "id": "data", "label": "Data and models" },
+    { "id": "outside", "label": "Other companies" }
+  ],
+  "components": [
+    {
+      "id": "frontoffice",
+      "name": "nextjs-frontoffice",
+      "kind": "web",
+      "zone": "fronts",
+      "at": [0, 1],
+      "port": 3000,
+      "tech": ["nextjs@14", "typescript"],
+      "does": "The public site and the workspaces of founders, jury members and mentors: 36 pages.",
+      "why": "Visitors and participants never need administration code.",
+      "in": "Pages from its container, JSON from the gateway, live events",
+      "out": "Applications, videos, scores, bookings",
+      "status": "verified",
+      "evidence": ["code:frontend/nextjs-frontoffice/src/lib/api.ts"]
+    },
+    {
+      "id": "backoffice",
+      "name": "nextjs-backoffice",
+      "kind": "web",
+      "zone": "fronts",
+      "at": [0, 3],
+      "port": 3001,
+      "tech": ["nextjs@14", "typescript"],
+      "does": "The administration: programmes, sessions, roles, applications, page editor and the assistant. 28 pages.",
+      "why": "A separate application with its own address, so that it can be protected on its own.",
+      "in": "JSON from the gateway, the assistant's answer word by word",
+      "out": "Every administration action",
+      "status": "verified",
+      "evidence": ["code:frontend/nextjs-backoffice/src/lib/api.ts"]
+    },
+    {
+      "id": "nginx",
+      "name": "nginx",
+      "kind": "proxy",
+      "zone": "edge",
+      "at": [1, 0],
+      "span": 5,
+      "tech": ["nginx"],
+      "does": "Receives all HTTPS traffic, serves both applications and sends /api to the gateway. Public images go straight to storage.",
+      "why": "One certificate and one door for three addresses.",
+      "in": "HTTPS from browsers",
+      "out": "HTTP inside the server",
+      "status": "verified",
+      "evidence": ["code:nginx/nginx.conf"]
+    },
+    {
+      "id": "api-gateway",
+      "name": "api-gateway",
+      "kind": "gateway",
+      "zone": "edge",
+      "at": [2, 0],
+      "span": 5,
+      "port": 8080,
+      "tech": ["spring-cloud-gateway", "java@21"],
+      "does": "Sends each path to its service (25 routes) and refuses a token whose version is out of date.",
+      "why": "Browsers know one address, and an old session is stopped in one place.",
+      "in": "API calls with a JWT",
+      "out": "The same calls, sent to the right service",
+      "depends": ["eureka", "auth-service"],
+      "status": "verified",
+      "evidence": [
+        "code:backend/api-gateway/src/main/resources/application.yml",
+        "code:backend/api-gateway/src/main/java/com/medianet/gateway/TokenVersionFilter.java"
+      ]
+    },
+    {
+      "id": "auth-service",
+      "name": "auth-service",
+      "kind": "service",
+      "zone": "services",
+      "at": [3, 0],
+      "port": 8081,
+      "tech": ["spring-boot@3.2", "java@21"],
+      "does": "Accounts, Google sign-in, organisations, roles and their 51 permissions. Tells open sessions when their rights change.",
+      "why": "Rights are decided in one place and carried by the token.",
+      "in": "Sign-in, role and account changes",
+      "out": "JWT tokens, live events",
+      "size": { "endpoints": 66, "entities": 14, "tests": 33 },
+      "status": "verified",
+      "evidence": [
+        "code:backend/auth-service/src/main/java/com/medianet/auth/service/AuthService.java",
+        "code:backend/auth-service/src/main/java/com/medianet/auth/service/ModuleCatalog.java"
+      ]
+    },
+    {
+      "id": "notification-service",
+      "name": "notification-service",
+      "kind": "service",
+      "zone": "services",
+      "at": [3, 1],
+      "port": 8087,
+      "tech": ["spring-boot@3.2", "java@21"],
+      "does": "Invitations, contacts, groups and every e-mail. An invited juror can answer with a link, without an account.",
+      "why": "One place keeps the trace of what was sent to whom.",
+      "in": "Requests to invite or write",
+      "out": "E-mails and invitation answers",
+      "size": { "endpoints": 29, "entities": 3, "tests": 18 },
+      "status": "verified",
+      "evidence": [
+        "code:backend/notification-service/src/main/java/com/medianet/notification/service/NotificationService.java",
+        "code:backend/notification-service/src/main/java/com/medianet/notification/service/EmailService.java"
+      ]
+    },
+    {
+      "id": "programme-service",
+      "name": "programme-service",
+      "kind": "service",
+      "zone": "services",
+      "at": [3, 2],
+      "port": 8086,
+      "tech": ["spring-boot@3.2", "java@21"],
+      "does": "Programmes, sessions, participants, mentoring, tasks, public pages, files and pitch videos.",
+      "why": "It holds the calendar everything else refers to.",
+      "in": "Programme changes, files, bookings",
+      "out": "Programmes, criteria, participants",
+      "size": { "endpoints": 137, "entities": 22, "tests": 18 },
+      "status": "verified",
+      "evidence": [
+        "code:backend/programme-service/src/main/java/com/medianet/programme/service/ProgrammeService.java",
+        "code:backend/programme-service/src/main/java/com/medianet/programme/service/ParticipantService.java"
+      ]
+    },
+    {
+      "id": "candidature-service",
+      "name": "candidature-service",
+      "kind": "service",
+      "zone": "services",
+      "at": [3, 3],
+      "port": 8083,
+      "tech": ["spring-boot@3.2", "java@21"],
+      "does": "Applications, jury assignments, scores per criterion and the final decision.",
+      "why": "Scoring has its own rules and must not depend on the calendar.",
+      "in": "Applications and marks",
+      "out": "Weighted scores and decisions",
+      "size": { "endpoints": 21, "entities": 4, "tests": 16 },
+      "status": "verified",
+      "evidence": [
+        "code:backend/candidature-service/src/main/java/com/medianet/candidature/service/CandidatureService.java",
+        "code:backend/candidature-service/src/main/java/com/medianet/candidature/entity/Evaluation.java"
+      ]
+    },
+    {
+      "id": "admin-ai-service",
+      "name": "admin-ai-service",
+      "kind": "ai",
+      "zone": "services",
+      "at": [3, 4],
+      "port": 8088,
+      "tech": ["spring-boot@3.2", "java@21", "llm"],
+      "does": "The pitch evaluation, a second opinion on applications, and the admin's assistant with 52 tools.",
+      "why": "Prompts, model choice and quotas stay in one service.",
+      "in": "A question, a video to evaluate",
+      "out": "Marks with reasons, answers, actions to confirm",
+      "size": { "endpoints": 22, "entities": 5, "tests": 0 },
+      "status": "verified",
+      "evidence": [
+        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java",
+        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/tools/ToolCatalog.java"
+      ]
+    },
+    {
+      "id": "pitch-media-service",
+      "name": "pitch-media-service",
+      "kind": "ai",
+      "zone": "services",
+      "at": [3, 5],
+      "port": 8089,
+      "tech": ["python@3.11", "fastapi", "whisper"],
+      "does": "Turns a video into text and measures: transcript, speaking rate, pauses, hesitations, loudness and a few images.",
+      "why": "Speech and video tools live in Python, and the video must stay on the server.",
+      "in": "The address of a video in storage",
+      "out": "Transcript and measures as JSON",
+      "size": { "endpoints": 2, "tests": 0 },
+      "status": "verified",
+      "evidence": ["code:backend/pitch-media-service/app.py"]
+    },
+    {
+      "id": "eureka",
+      "name": "eureka-server",
+      "kind": "registry",
+      "zone": "edge",
+      "at": [2, 5],
+      "port": 8761,
+      "tech": ["eureka"],
+      "does": "Keeps the address of every running Java service.",
+      "why": "The gateway finds services by name, not by a fixed address.",
+      "in": "Registrations",
+      "out": "Addresses",
+      "status": "verified",
+      "evidence": ["code:backend/eureka-server/src/main/resources/application.yml"]
+    },
+    {
+      "id": "auth-db",
+      "name": "auth_db",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 0],
+      "tech": ["postgresql@15"],
+      "does": "Users, roles, permissions, organisations and profiles.",
+      "why": "Private to auth-service.",
+      "holds": [
+        "User",
+        "Role",
+        "Permission",
+        "Organization",
+        "OrganizationMember",
+        "OrgMemberInvitation",
+        "Company",
+        "AdminProfile",
+        "JuryProfile",
+        "MentorProfile",
+        "PorteurProfile",
+        "CoachingPlan",
+        "CoachingNote",
+        "PasswordResetToken"
+      ],
+      "status": "verified",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "notification-db",
+      "name": "notification_db",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 1],
+      "tech": ["postgresql@15"],
+      "does": "Contacts, groups and invitations.",
+      "why": "Private to notification-service.",
+      "holds": ["Contact", "ContactGroup", "Invitation"],
+      "status": "verified",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "programme-db",
+      "name": "programme_db",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 2],
+      "tech": ["postgresql@15"],
+      "does": "Programmes, sessions, participants, pages and pitch submissions.",
+      "why": "Private to programme-service.",
+      "holds": [
+        "Programme",
+        "ProgrammePhase",
+        "ProgrammeCriteria",
+        "ProgrammeParticipant",
+        "SessionDay",
+        "SessionActivity",
+        "SessionPreset",
+        "SessionAuditLog",
+        "ParcoursTemplate",
+        "PitchSubmission",
+        "Task",
+        "Workshop",
+        "MentorAvailability",
+        "CoachingPlan",
+        "CoachingMeeting",
+        "CoachingNote",
+        "CoachingReview",
+        "LandingPage",
+        "Partner",
+        "CatalogValue",
+        "SavedFormTemplate",
+        "CanvaToken"
+      ],
+      "status": "verified",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "candidature-db",
+      "name": "candidature_db",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 3],
+      "tech": ["postgresql@15"],
+      "does": "Applications, jury assignments and evaluations.",
+      "why": "Private to candidature-service.",
+      "holds": ["Candidature", "CandidatureSelection", "JuryAssignment", "Evaluation"],
+      "status": "verified",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "admin-ai-db",
+      "name": "admin_ai_db",
+      "kind": "database",
+      "zone": "data",
+      "at": [4, 4],
+      "tech": ["postgresql@15"],
+      "does": "Conversations, pending actions, memory and AI settings.",
+      "why": "Private to admin-ai-service.",
+      "holds": ["AiConversation", "AiMessage", "AiMemory", "AdminAction", "AiSettings"],
+      "status": "verified",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "minio",
+      "name": "MinIO",
+      "kind": "storage",
+      "zone": "data",
+      "at": [4, 5],
+      "port": 9000,
+      "tech": ["minio"],
+      "does": "Logos, documents and pitch videos, up to 2 GB each.",
+      "why": "Files do not belong in a database, and stay on our server.",
+      "in": "Uploads from programme-service",
+      "out": "Images to browsers, videos to the analysis",
+      "status": "verified",
+      "evidence": [
+        "code:backend/programme-service/src/main/java/com/medianet/programme/storage/FileStorageService.java",
+        "code:nginx/nginx.conf"
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "kind": "ai",
+      "zone": "data",
+      "at": [4, 6],
+      "tech": ["llm"],
+      "does": "Runs a small image model on the server. Optional, off by default.",
+      "why": "It describes a few images without sending them outside.",
+      "status": "verified",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "rabbitmq",
+      "name": "RabbitMQ",
+      "kind": "broker",
+      "zone": "data",
+      "at": [3, 6],
+      "tech": ["rabbitmq"],
+      "does": "Installed in the Compose file. No service publishes or reads a message yet.",
+      "why": "Planned to tell services about changes without waiting for each other.",
+      "status": "planned",
+      "evidence": ["code:docker-compose.yml"]
+    },
+    {
+      "id": "google",
+      "name": "Google sign-in",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 0],
+      "does": "Confirms who a founder is.",
+      "why": "One password less for founders.",
+      "status": "verified",
+      "evidence": ["code:backend/auth-service/src/main/java/com/medianet/auth/security/GoogleTokenVerifier.java"],
+      "outside": true
+    },
+    {
+      "id": "brevo",
+      "name": "Brevo SMTP",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 1],
+      "does": "Delivers the e-mails.",
+      "why": "A mail server of our own would end up in spam.",
+      "status": "verified",
+      "evidence": ["code:backend/notification-service/src/main/java/com/medianet/notification/service/EmailService.java"],
+      "outside": true
+    },
+    {
+      "id": "canva",
+      "name": "Canva API",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 2],
+      "does": "Receives a presentation made in the back office's studio and gives back a link to edit it.",
+      "why": "The team finishes its slides in a tool it already knows.",
+      "status": "verified",
+      "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/service/CanvaService.java"],
+      "outside": true
+    },
+    {
+      "id": "photos",
+      "name": "Pexels, Unsplash, Openverse",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 3],
+      "does": "Photo search for the page editor and the assistant.",
+      "why": "Real photos with a known licence.",
+      "status": "verified",
+      "evidence": ["code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/ToolExecutor.java"],
+      "outside": true
+    },
+    {
+      "id": "llm",
+      "name": "Language model",
+      "kind": "external",
+      "zone": "outside",
+      "at": [5, 4],
+      "tech": ["llm"],
+      "does": "Writes the evaluation and the assistant's answers. Any provider with an OpenAI-compatible API, chosen by the admin.",
+      "why": "A good model needs a graphics card the server does not have.",
+      "status": "verified",
+      "evidence": ["code:backend/admin-ai-service/src/main/java/com/medianet/adminai/client/OpenRouterClient.java"],
+      "outside": true
+    }
+  ],
+  "connections": [
+    {
+      "id": "fo-nginx",
+      "from": "frontoffice",
+      "to": "nginx",
+      "type": "http",
+      "label": "Pages and API calls over HTTPS",
+      "main": true
+    },
+    {
+      "id": "bo-nginx",
+      "from": "backoffice",
+      "to": "nginx",
+      "type": "http",
+      "label": "Pages and API calls over HTTPS",
+      "main": true
+    },
+    { "id": "nginx-gw", "from": "nginx", "to": "api-gateway", "type": "http", "label": "/api/**", "main": true },
+    {
+      "id": "nginx-minio",
+      "from": "nginx",
+      "to": "minio",
+      "type": "file",
+      "label": "/medianet/**: public images"
+    },
+    {
+      "id": "gw-auth",
+      "from": "api-gateway",
+      "to": "auth-service",
+      "type": "http",
+      "label": "/api/auth, /api/organizations, and the current token version",
+      "main": true
+    },
+    {
+      "id": "gw-notif",
+      "from": "api-gateway",
+      "to": "notification-service",
+      "type": "http",
+      "label": "/api/notifications",
+      "main": true
+    },
+    {
+      "id": "gw-prog",
+      "from": "api-gateway",
+      "to": "programme-service",
+      "type": "http",
+      "label": "/api/programmes, /participants, /tasks, /workshops, /pitch, /files, /landing-page…",
+      "main": true
+    },
+    {
+      "id": "gw-cand",
+      "from": "api-gateway",
+      "to": "candidature-service",
+      "type": "http",
+      "label": "/api/candidatures",
+      "main": true
+    },
+    {
+      "id": "gw-ai",
+      "from": "api-gateway",
+      "to": "admin-ai-service",
+      "type": "http",
+      "label": "/api/admin-ai",
+      "main": true
+    },
+    { "id": "auth-sql", "from": "auth-service", "to": "auth-db", "type": "sql", "label": "JPA", "main": true },
+    {
+      "id": "notif-sql",
+      "from": "notification-service",
+      "to": "notification-db",
+      "type": "sql",
+      "label": "JPA",
+      "main": true
+    },
+    {
+      "id": "prog-sql",
+      "from": "programme-service",
+      "to": "programme-db",
+      "type": "sql",
+      "label": "JPA",
+      "main": true
+    },
+    {
+      "id": "cand-sql",
+      "from": "candidature-service",
+      "to": "candidature-db",
+      "type": "sql",
+      "label": "JPA",
+      "main": true
+    },
+    {
+      "id": "ai-sql",
+      "from": "admin-ai-service",
+      "to": "admin-ai-db",
+      "type": "sql",
+      "label": "JPA",
+      "main": true
+    },
+    {
+      "id": "auth-notif",
+      "from": "auth-service",
+      "to": "notification-service",
+      "type": "http",
+      "label": "Send an e-mail, read an invitation",
+      "evidence": ["code:backend/auth-service/src/main/java/com/medianet/auth/service/NotificationClient.java"]
+    },
+    {
+      "id": "cand-prog",
+      "from": "candidature-service",
+      "to": "programme-service",
+      "type": "http",
+      "label": "Is this programme open to applications?",
+      "evidence": [
+        "code:backend/candidature-service/src/main/java/com/medianet/candidature/service/CandidatureService.java"
+      ]
+    },
+    {
+      "id": "prog-cand",
+      "from": "programme-service",
+      "to": "candidature-service",
+      "type": "http",
+      "label": "Which applications were accepted?",
+      "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/service/ParticipantService.java"]
+    },
+    {
+      "id": "prog-auth",
+      "from": "programme-service",
+      "to": "auth-service",
+      "type": "http",
+      "label": "The mentor's name",
+      "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/service/ParticipantService.java"]
+    },
+    {
+      "id": "prog-notif",
+      "from": "programme-service",
+      "to": "notification-service",
+      "type": "http",
+      "label": "Tell participants, read invitations",
+      "evidence": [
+        "code:backend/programme-service/src/main/java/com/medianet/programme/service/ContributorNotifier.java",
+        "code:backend/programme-service/src/main/java/com/medianet/programme/service/InvitationLookup.java"
+      ]
+    },
+    {
+      "id": "prog-minio",
+      "from": "programme-service",
+      "to": "minio",
+      "type": "file",
+      "label": "Stores documents and videos"
+    },
+    {
+      "id": "prog-canva",
+      "from": "programme-service",
+      "to": "canva",
+      "type": "http",
+      "label": "OAuth, then sends the .pptx"
+    },
+    {
+      "id": "ai-prog",
+      "from": "admin-ai-service",
+      "to": "programme-service",
+      "type": "http",
+      "label": "Reads submissions and criteria, saves the analysis"
+    },
+    {
+      "id": "ai-cand",
+      "from": "admin-ai-service",
+      "to": "candidature-service",
+      "type": "http",
+      "label": "Reads applications"
+    },
+    {
+      "id": "ai-auth",
+      "from": "admin-ai-service",
+      "to": "auth-service",
+      "type": "http",
+      "label": "Reads organisations and users"
+    },
+    {
+      "id": "ai-notif",
+      "from": "admin-ai-service",
+      "to": "notification-service",
+      "type": "http",
+      "label": "Invitations confirmed by the admin"
+    },
+    {
+      "id": "ai-media",
+      "from": "admin-ai-service",
+      "to": "pitch-media-service",
+      "type": "http",
+      "label": "POST /analyze",
+      "main": true
+    },
+    {
+      "id": "ai-llm",
+      "from": "admin-ai-service",
+      "to": "llm",
+      "type": "http",
+      "label": "Chat completions, streamed",
+      "main": true
+    },
+    { "id": "ai-photos", "from": "admin-ai-service", "to": "photos", "type": "http", "label": "Photo search" },
+    {
+      "id": "media-minio",
+      "from": "pitch-media-service",
+      "to": "minio",
+      "type": "file",
+      "label": "Downloads the video",
+      "main": true
+    },
+    {
+      "id": "media-ollama",
+      "from": "pitch-media-service",
+      "to": "ollama",
+      "type": "http",
+      "label": "One question per image"
+    },
+    {
+      "id": "auth-google",
+      "from": "auth-service",
+      "to": "google",
+      "type": "auth",
+      "label": "Verifies the Google token"
+    },
+    {
+      "id": "notif-brevo",
+      "from": "notification-service",
+      "to": "brevo",
+      "type": "mail",
+      "label": "SMTP",
+      "main": true
+    },
+    {
+      "id": "gw-eureka",
+      "from": "api-gateway",
+      "to": "eureka",
+      "type": "discovery",
+      "label": "Looks up addresses"
+    },
+    { "id": "auth-eureka", "from": "auth-service", "to": "eureka", "type": "discovery", "label": "Registers" },
+    {
+      "id": "notif-eureka",
+      "from": "notification-service",
+      "to": "eureka",
+      "type": "discovery",
+      "label": "Registers"
+    },
+    {
+      "id": "prog-eureka",
+      "from": "programme-service",
+      "to": "eureka",
+      "type": "discovery",
+      "label": "Registers"
+    },
+    {
+      "id": "cand-eureka",
+      "from": "candidature-service",
+      "to": "eureka",
+      "type": "discovery",
+      "label": "Registers"
+    },
+    { "id": "ai-eureka", "from": "admin-ai-service", "to": "eureka", "type": "discovery", "label": "Registers" }
+  ],
+  "flows": [
+    {
+      "id": "pitch",
+      "title": "A founder has a pitch analysed",
+      "steps": [
+        {
+          "via": ["fo-nginx", "nginx-gw", "gw-prog"],
+          "who": "Founder",
+          "text": "The founder uploads the video of the pitch."
+        },
+        {
+          "via": ["prog-minio"],
+          "text": "programme-service stores it, and keeps the submission in its database."
+        },
+        {
+          "via": ["prog-minio", "gw-prog", "nginx-gw", "fo-nginx"],
+          "back": true,
+          "text": "The upload is confirmed. The founder asks for the analysis."
+        },
+        {
+          "via": ["fo-nginx", "nginx-gw", "gw-ai"],
+          "text": "This request stays open until the end, so that each stage can be shown as it happens."
+        },
+        { "via": ["ai-prog"], "text": "admin-ai-service reads the submission." },
+        { "via": ["ai-prog"], "back": true, "text": "It gets the pitch and the address of the video." },
+        { "via": ["ai-media"], "text": "It asks the Python service to analyse the video." },
+        { "via": ["media-minio"], "text": "The Python service asks for the video." },
+        {
+          "via": ["media-minio"],
+          "back": true,
+          "text": "The video comes from our own storage. It never leaves the server."
+        },
+        {
+          "at": "pitch-media-service",
+          "text": "Transcript, voice measures and images are worked out side by side."
+        },
+        {
+          "via": ["ai-media"],
+          "back": true,
+          "text": "Back come the text, the pauses, the hesitations and the speaking rate."
+        },
+        {
+          "via": ["ai-llm"],
+          "text": "Text and measures go to the language model, with the programme's criteria."
+        },
+        { "via": ["ai-llm"], "back": true, "text": "It answers with marks, reasons and advice." },
+        {
+          "at": "admin-ai-service",
+          "text": "The server computes the overall mark itself and lowers promises that cannot add up."
+        },
+        { "via": ["ai-prog", "prog-sql"], "text": "The analysis is saved with the submission." },
+        {
+          "via": ["prog-sql", "ai-prog"],
+          "back": true,
+          "text": "Saved: it is there even if the founder closed the page."
+        },
+        {
+          "via": ["gw-ai", "nginx-gw", "fo-nginx"],
+          "back": true,
+          "as": "stream",
+          "text": "The founder sees the marks, the reasons and what to work on next."
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "title": "An admin removes a permission",
+      "steps": [
+        {
+          "via": ["bo-nginx", "nginx-gw", "gw-auth"],
+          "who": "Admin",
+          "text": "The admin removes a permission from a role."
+        },
+        {
+          "via": ["auth-sql"],
+          "text": "The change is saved first. Then the token version of every user with this role goes up."
+        },
+        { "via": ["auth-sql"], "back": true, "text": "Both are stored." },
+        {
+          "via": ["gw-auth", "nginx-gw", "fo-nginx"],
+          "back": true,
+          "as": "stream",
+          "text": "Open sessions are told at once: permissions-changed."
+        },
+        { "via": ["fo-nginx", "nginx-gw"], "text": "A request leaves with the old token." },
+        {
+          "via": ["gw-auth"],
+          "text": "The gateway asks for the user's current version. It remembers the answer for 10 seconds."
+        },
+        { "via": ["gw-auth"], "back": true, "text": "The current version is higher than the one in the token." },
+        {
+          "via": ["nginx-gw", "fo-nginx"],
+          "back": true,
+          "text": "The gateway answers 401 TOKEN_STALE. No service was reached."
+        },
+        {
+          "via": ["fo-nginx", "nginx-gw", "gw-auth"],
+          "text": "The application asks for a new token by itself."
+        },
+        {
+          "via": ["gw-auth", "nginx-gw", "fo-nginx"],
+          "back": true,
+          "text": "The new token carries the new rights, and the request is sent again."
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "title": "A founder applies, a jury scores",
+      "steps": [
+        {
+          "via": ["fo-nginx", "nginx-gw", "gw-cand"],
+          "who": "Founder",
+          "text": "The founder sends the application form."
+        },
+        { "via": ["cand-prog"], "text": "candidature-service asks if the programme takes applications today." },
+        { "via": ["cand-prog"], "back": true, "text": "It is open." },
+        { "via": ["cand-sql"], "text": "The application is saved as PENDING." },
+        {
+          "via": ["cand-sql", "gw-cand", "nginx-gw", "fo-nginx"],
+          "back": true,
+          "text": "The founder sees it in their workspace."
+        },
+        {
+          "who": "Jury member",
+          "via": ["fo-nginx", "nginx-gw", "gw-cand"],
+          "text": "Each jury member gives a mark per criterion, once per session."
+        },
+        {
+          "at": "candidature-service",
+          "text": "Weighted score: the sum of mark × weight, divided by the sum of the weights. The total is the average of the jury."
+        },
+        { "via": ["cand-sql"], "text": "Marks and scores are saved." },
+        {
+          "via": ["cand-sql", "gw-cand", "nginx-gw", "fo-nginx"],
+          "back": true,
+          "text": "The juror sees that the marks are kept."
+        },
+        {
+          "who": "Admin",
+          "via": ["bo-nginx", "nginx-gw", "gw-cand"],
+          "text": "The admin opens the comparison of the applications."
+        },
+        {
+          "via": ["gw-cand", "nginx-gw", "bo-nginx"],
+          "back": true,
+          "text": "Each application comes with its scores. The decision stays with a person."
+        }
+      ]
+    },
+    {
+      "id": "roster",
+      "title": "Accepted startups become participants",
+      "steps": [
+        {
+          "via": ["bo-nginx", "nginx-gw", "gw-prog"],
+          "who": "Admin",
+          "text": "The admin opens the participants of a programme."
+        },
+        { "via": ["prog-cand"], "text": "programme-service asks for the accepted applications." },
+        { "via": ["prog-cand"], "back": true, "text": "It gets each startup and its founder." },
+        {
+          "via": ["prog-sql"],
+          "text": "Missing participants are added. Those already there, or gone, are left alone."
+        },
+        {
+          "via": ["prog-sql", "gw-prog", "nginx-gw", "bo-nginx"],
+          "back": true,
+          "text": "The admin sees the list, and can give each startup a mentor."
+        }
+      ]
+    },
+    {
+      "id": "assistant",
+      "title": "The assistant changes something",
+      "steps": [
+        {
+          "via": ["bo-nginx", "nginx-gw", "gw-ai"],
+          "who": "Admin",
+          "text": "The admin writes: \"Add a training day to this programme.\""
+        },
+        { "via": ["ai-llm"], "text": "The model receives the question and the list of tools." },
+        { "via": ["ai-llm"], "back": true, "text": "It chooses a tool that reads the sessions." },
+        { "via": ["ai-prog"], "text": "Reading needs no confirmation. The call carries the admin's own token." },
+        { "via": ["ai-prog"], "back": true, "text": "Here are the days already planned." },
+        { "via": ["ai-sql"], "text": "Adding a day does need one: the change is kept as a pending action." },
+        {
+          "via": ["ai-sql", "gw-ai", "nginx-gw", "bo-nginx"],
+          "back": true,
+          "as": "stream",
+          "text": "The admin sees what will change: confirm or cancel."
+        },
+        { "via": ["bo-nginx", "nginx-gw", "gw-ai"], "text": "Confirmed." },
+        { "via": ["ai-prog", "prog-sql"], "text": "Only now is the day added, with the admin's own rights." },
+        {
+          "via": ["prog-sql", "ai-prog", "gw-ai", "nginx-gw", "bo-nginx"],
+          "back": true,
+          "text": "Done. The action can still be undone."
+        }
+      ]
+    }
+  ],
+  "delivery": [
+    { "name": "Push on main", "does": "Starts two workflows side by side.", "evidence": ["code:.github/workflows/ci.yml", "code:.github/workflows/deploy.yml"] },
+    { "name": "Checks", "tech": ["github-actions"], "does": "The seven Java services are compiled, the two web applications are checked and built, the Python service is compiled.", "evidence": ["code:.github/workflows/ci.yml"] },
+    { "name": "Images", "tech": ["docker", "github-actions"], "does": "One Docker image for each service, built and sent to Docker Hub.", "evidence": ["code:.github/workflows/deploy.yml"] },
+    { "name": "Server", "tech": ["docker"], "does": "The images are fetched one by one. The databases start first, one after the other, then the files, the broker and the registry, and the services last.", "evidence": ["code:.github/workflows/deploy.yml"] }
+  ]
+}

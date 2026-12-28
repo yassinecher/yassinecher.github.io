@@ -1,0 +1,92 @@
+{
+  "slug": "batigo",
+  "title": "Batigo",
+  "tagline": "One application to run a building site: projects, tasks, stock, orders, money and safety.",
+  "kind": "Team project at ESPRIT",
+  "context": "Made with five other students during the second term of 2025.",
+  "period": { "label": "Feb – May 2025", "note": "The automated build was added in October 2025." },
+  "year": 2025,
+  "state": "Finished, runs on a local machine",
+  "categories": ["Full-stack", "AI"],
+  "featured": true,
+  "role": {
+    "title": "Developer and integrator",
+    "team": "Six students. Each one owned a subject from the database to the screen.",
+    "mine": [
+      "Starting the project, and the page template everybody used",
+      "Accounts, sign-in and tokens",
+      "Workflows and tasks, with their board and calendar",
+      "Tasks proposed by an AI from the figures of a building",
+      "Bringing the six parts together in one application"
+    ],
+    "others": [
+      "Projects and deliverables",
+      "Products, suppliers and low stock",
+      "Cart, orders and deliveries",
+      "Income, expenses and accounts",
+      "Incidents and inspections"
+    ]
+  },
+  "users": [
+    {
+      "name": "Company staff",
+      "needs": "Plan the work, follow stock, orders and money, record incidents and inspections"
+    },
+    { "name": "Administrator", "needs": "Approves projects and deliverables, manages the accounts" }
+  ],
+  "brief": {
+    "problem": "On a building site the plan, the stock, the invoices and the safety reports usually live in separate files.",
+    "built": "One Angular application and one Spring Boot API with seven subjects, and two small AI helpers next to it.",
+    "hardest": "Making the parts of six people behave like one product: same accounts, same pages, same database.",
+    "result": "A complete application of 108 endpoints that runs on a local machine. It was never put online."
+  },
+  "objectives": [
+    "Follow a project from the plan to the last delivery",
+    "Propose the list of tasks for a building instead of starting from an empty page",
+    "Warn when a product is about to run out",
+    "Estimate how far a project may go over its budget"
+  ],
+  "technologies": [
+    "spring-boot@3.4",
+    "java@17",
+    "angular@16",
+    "typescript",
+    "mysql",
+    "spring-security",
+    "jwt",
+    "jpa",
+    "n8n",
+    "python",
+    "flask",
+    "sklearn",
+    "github-actions",
+    "sonarqube"
+  ],
+  "figures": [
+    { "value": "108", "label": "REST endpoints", "source": "counted in the code" },
+    { "value": "19", "label": "entities in one database", "source": "counted in the code" },
+    { "value": "6", "label": "students in the team", "source": "counted in the history of the code" }
+  ],
+  "sources": {
+    "api": { "label": "batigo-backend", "commit": "ef62a1018d16efcc5c9d8bc709f440754c3be182", "visibility": "private" },
+    "web": { "label": "batigo-client", "commit": "4f0a43fa9aca54891ddcd3019414694271258744", "visibility": "private" }
+  },
+  "evidence": {
+    "level": "source",
+    "note": "Read in the source code. Both repositories are private, so the files are named but not linked."
+  },
+  "links": [],
+  "lessons": [],
+  "limitations": [
+    "The rights of each role are written but not switched on in the API.",
+    "The proposed tasks come with their dependencies, but the dates do not use them: every task starts today.",
+    "The n8n workflow that writes the tasks is not in the repository, so it cannot be rebuilt from the code alone.",
+    "The low-stock text message is prepared and never sent: the last line is switched off.",
+    "The 5,000 projects behind the budget estimate look generated, not real. The estimate is a demonstration.",
+    "One automated test, which only checks that the application starts."
+  ],
+  "improvements": [
+    "Read a plan of the building instead of typing its figures; the button exists, the rest does not",
+    "Send the two AI requests through the API instead of from the browser"
+  ]
+}
