@@ -19,6 +19,8 @@
     "problem": "Someone who wants \"eight cores and a good graphics card\" still has to find parts that work together.",
     "built": "A set of 1,100 real PCs with the details of each part, a comparison of three ways to find the closest ones, and an API that the shop calls.",
     "hardest": "The data. More than half of the PCs lacked at least one detail, usually the power supply, and had to be left out.",
+    "solved": "I kept only the PCs with every detail, rather than filling the holes with guesses.",
+    "solvedIn": ["holes"],
     "result": "An answer is always five PCs that exist and work. It searches among 447 complete ones."
   },
   "objectives": [

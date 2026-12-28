@@ -6,6 +6,7 @@
       "status": "verified",
       "context": "The list, the pages, the plans and the models all talk about the same systems.",
       "decision": "The facts of a project are in files of their own, apart from the text. Every view is made from them, and a check compares them before each build.",
+      "why": "A sentence copied in five places ends up being true in four. With the facts apart, I correct one line and every drawing follows.",
       "consequences": "A mistake stops the build instead of appearing on the site. A new project is mostly files to fill in.",
       "evidence": [
         "code:src/projects/index.js",
@@ -18,6 +19,7 @@
       "status": "verified",
       "context": "Some projects have no code left to read, and some parts are only in my CV.",
       "decision": "Every part, problem and decision has a status and a proof. A part that is only in my CV is an empty box. A tool that was installed and never used is in red.",
+      "why": "A drawing looks true even when it was guessed. The first version of this site had systems drawn from memory, and some were wrong. A visible doubt is better than a wrong certainty.",
       "consequences": "Some drawings have holes. The rest can be trusted.",
       "evidence": [
         "code:src/design-system/Evidence.jsx",
@@ -30,6 +32,7 @@
       "status": "verified",
       "context": "A 3D drawing is pleasant to turn, and slower to read.",
       "decision": "The plan is flat. It can be printed, and read with a keyboard or a screen reader. The model lies exactly on it, stands up, and adds one measure: the height of each block.",
+      "why": "People come here to understand a system, and a flat plan is the quickest way. An angle hides names and makes distances hard to compare. The model is there for what a plan does not show well: size.",
       "consequences": "Nothing can be found only in the model.",
       "evidence": [
         "code:src/architecture-renderer/Plan.jsx",
@@ -42,6 +45,7 @@
       "status": "verified",
       "context": "Boxes with a name all look the same. Every label has to be read to find the right one.",
       "decision": "Each part is drawn as the thing it does: a safe for the accounts, a bell for the notifications, a cash register for the orders. The same object is on the plan, in the list and on top of its block in the model.",
+      "why": "A shape is recognised before a word is read. Somebody who follows a request sees the bell or the safe first, and only then checks its name.",
       "consequences": "The check refuses a drawing that has the same object twice. A new kind of part needs a new object.",
       "evidence": [
         "code:src/architecture-renderer/objects",
@@ -55,6 +59,7 @@
       "status": "verified",
       "context": "Real lights and shadows in a full room are heavy work for a phone.",
       "decision": "Day and night are two pictures of the same room, mixed. A third one says where the lamp, the television and the monitor shine. The idea and the pictures are Bruno Simon’s.",
+      "why": "The furniture does not move, so its light is the same in every frame. Calculating it again sixty times a second would give the same picture and a warm phone.",
       "consequences": "The evening costs no more than the day. Nothing that moves can cast a new shadow on the room.",
       "evidence": [
         "code:src/scene/bakedMaterial.js"
@@ -66,6 +71,7 @@
       "status": "verified",
       "context": "The first colours of these pages were cold, and the same everywhere.",
       "decision": "Each project has one colour of light. The paper, the cards, the lines and the text of its page are mixed from it. By day they lean towards sunlight, in the evening towards a lamp.",
+      "why": "Colours chosen by hand for fifteen projects drift apart, and a cold one always finds its way back. Mixed from one colour by one rule, a page holds together by itself.",
       "consequences": "One value in look.json changes a whole page, and every project looks like itself.",
       "evidence": [
         "code:src/design-system/tokens.css",
@@ -78,6 +84,7 @@
       "status": "verified",
       "context": "The room is behind the text while somebody reads.",
       "decision": "Every frame while the visitor scrolls or moves, or when he makes a large movement. 30 a second the rest of the time.",
+      "why": "Each frame uses battery and takes time from the page. Behind a text, on a man who is only typing, nobody sees the difference between 30 frames and 60.",
       "consequences": "The room is still alive, for less work.",
       "evidence": [
         "code:src/scene/Scene.jsx"

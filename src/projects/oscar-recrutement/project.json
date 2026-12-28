@@ -23,6 +23,8 @@
     "problem": "An offer is only useful if the right person finds it, and most people look for work near where they live.",
     "built": "A public site prepared on the server so that search engines can read it, a separate administration, and one Spring Boot API with PostgreSQL.",
     "hardest": "A search with ten optional filters, including the distance, that stays one readable query.",
+    "solved": "Each filter that was chosen adds one condition, and the database receives a single query. The distance is turned into degrees and compared with the coordinates of each offer.",
+    "solvedIn": ["ten-filters"],
     "result": "Three spaces around the same offers, served by 44 endpoints."
   },
   "objectives": [

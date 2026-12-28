@@ -116,6 +116,13 @@ export const Decisions = ({ only }) => {
               <dd>{d.decision}</dd>
             </div>
             <div>
+              <dt>Why</dt>
+              <dd>
+                {d.why}
+                {d.whyStatus && <span className="why-status"><Evidence status={d.whyStatus} /></span>}
+              </dd>
+            </div>
+            <div>
               <dt>What it brings and costs</dt>
               <dd>{d.consequences}</dd>
             </div>
@@ -177,6 +184,39 @@ const Excerpt = ({ from }) => {
   );
 };
 
+/** Each rule that was changed: how it was, and how it is now. */
+const Changes = ({ changes }) => (
+  <dl className="changes">
+    {changes.map((change) => (
+      <div key={change.what}>
+        <dt>{change.what}</dt>
+        <dd><span className="quiet">Before:</span> {change.before}.</dd>
+        <dd><span className="quiet">Now:</span> {change.after}.</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+const Measures = ({ caption, columns, rows }) => (
+  <div className="table-scroll">
+    <table className="table results">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>{columns.map((name) => <th key={name} scope="col">{name}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map(([what, before, after]) => (
+          <tr key={what}>
+            <td>{what}</td>
+            <td>{before}</td>
+            <th scope="row">{after}</th>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
 const Challenge = ({ challenge: c, open, onToggle }) => {
   const { viewer } = useCase();
   return (
@@ -203,6 +243,7 @@ const Challenge = ({ challenge: c, open, onToggle }) => {
         <p>{c.difficulty}</p>
         <h4>What I did</h4>
         <p>{c.solution}</p>
+        {c.changes && <Changes changes={c.changes} />}
         {c.how && <p>{c.how}</p>}
         {c.code && <Excerpt from={c.id} />}
         {c.alternatives?.length > 0 && (
@@ -221,6 +262,7 @@ const Challenge = ({ challenge: c, open, onToggle }) => {
           <>
             <h4>What changed</h4>
             <p>{c.impact}</p>
+            {c.measures && <Measures {...c.measures} />}
           </>
         )}
       </Beside>

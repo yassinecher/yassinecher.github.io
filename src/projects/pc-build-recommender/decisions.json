@@ -6,6 +6,8 @@
       "status": "verified",
       "context": "A model that combines parts by itself must know every rule of compatibility.",
       "decision": "Search among complete PCs that people built, instead of assembling new ones.",
+      "why": "A PC that somebody built has already passed the test I would have had to program. What is left is a simpler question: which one looks most like the request?",
+      "whyStatus": "inferred",
       "consequences": "Compatibility comes for free. A new part only appears once somebody has used it.",
       "evidence": ["code:main.py"]
     },
@@ -15,6 +17,8 @@
       "status": "verified",
       "context": "The data does not change while the API runs.",
       "decision": "The notebook saves the scale, the model and the table. The API only reads them.",
+      "why": "Preparing the data is slow, and an answer must be quick. Kept apart, the person never waits for the first, and the same question gets the same answer until the files change.",
+      "whyStatus": "inferred",
       "consequences": "The API is 90 lines. New data means running the notebook again.",
       "evidence": ["code:main.py", "code:TrainingNoteBook.ipynb"]
     }

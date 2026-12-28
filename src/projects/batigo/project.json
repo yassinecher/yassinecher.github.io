@@ -38,6 +38,8 @@
     "problem": "On a building site the plan, the stock, the invoices and the safety reports usually live in separate files.",
     "built": "One Angular application and one Spring Boot API with seven subjects, and two small AI helpers next to it.",
     "hardest": "Making the parts of six people behave like one product: same accounts, same pages, same database.",
+    "solved": "We all started from the same template, the same sign-in and the same folders, and only then shared out the subjects. I merged the six parts at the end.",
+    "solvedIn": ["six-people"],
     "result": "A complete application of 108 endpoints that runs on a local machine. It was never put online."
   },
   "objectives": [

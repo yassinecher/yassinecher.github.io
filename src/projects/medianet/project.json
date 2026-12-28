@@ -36,6 +36,8 @@
     "problem": "The incubator ran its programmes with online forms from other tools, spreadsheets and e-mails. There was no single place to see who applied, who scores them and what comes next.",
     "built": "Two web applications, an API gateway and five Java services with a database each, plus a Python service that analyses pitch videos without sending them to anyone else.",
     "hardest": "Making the AI's marks for a pitch fair. The first version gave almost the same mark to a contest winner and to a deliberately bad talk.",
+    "solved": "One missing item no longer limits the whole mark: it lowers only its own part. What is expected now depends on the kind of pitch, and the server computes the final mark instead of asking the model for it. I replayed five videos whose ranking is known after each change.",
+    "solvedIn": ["fair-marks"],
     "result": "It runs online. On five reference videos the gap between the best and the worst pitch grew from 1.4 to 5.0 points out of 10, and preparing a video went from about 89 to 13 seconds."
   },
   "objectives": [

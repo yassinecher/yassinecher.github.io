@@ -38,6 +38,8 @@
     "problem": "Planning a trip means one site for the rooms, another for the activities, and a map somewhere else.",
     "built": "One Symfony application with public pages and a back office for events, activities, places to stay, products, deals and reviews.",
     "hardest": "An activity is rarely one address: a hike has a start, stops and an end. Each one is marked on a map.",
+    "solved": "The form contains a map. Each point is placed with a click, and the list of points is saved with the activity, then drawn again on its page.",
+    "solvedIn": ["several-places"],
     "result": "A complete site with 91 routes that runs on a local machine."
   },
   "objectives": [

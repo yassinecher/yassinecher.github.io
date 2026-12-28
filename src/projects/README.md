@@ -6,8 +6,8 @@ One folder for each project. A fact is written here once, and everything on the 
 |---|---|
 | `project.json` | The facts: role, dates, brief, figures, technologies, sources, limits, ideas for later |
 | `architecture.json` | The parts, what travels between them, the requests to follow, the steps of a delivery |
-| `challenges.json` | The problems, how they were solved and what the solution costs |
-| `decisions.json` | The choices: situation, decision, consequences |
+| `challenges.json` | The problems, how they were solved (`changes`: each rule before and after, `measures`: a table) and what the solution costs |
+| `decisions.json` | The choices: situation, decision, `why`, consequences. `whyStatus: "inferred"` when the reason is not written anywhere |
 | `documentation.mdx` | The text of the page. It calls the facts with the blocks below and does not copy them |
 | `look.json` | How it looks: its light, its emblem, and the object of each part. No facts here |
 

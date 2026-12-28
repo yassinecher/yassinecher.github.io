@@ -6,6 +6,8 @@
       "status": "verified",
       "context": "A journal is private, and people write it in the evening, wherever they are.",
       "decision": "Typed moods, activities and advice are kept in SQLite.",
+      "why": "Nobody writes freely in a journal while wondering who can read it. On the phone it opens at once, with or without a network, and there is no server to protect.",
+      "whyStatus": "inferred",
       "consequences": "It works without a network. Losing the phone means losing the journal, unless it was exported.",
       "evidence": ["code:lib/services/database_helper.dart"]
     },
@@ -15,6 +17,8 @@
       "status": "verified",
       "context": "There is no data to train a model with.",
       "decision": "An average with four fixed weights, between 1 and 10.",
+      "why": "A model trained on nothing would give a figure that looks scientific and is not. A rule can be checked by hand: anger, anxiety and fear weigh more, joy weighs less.",
+      "whyStatus": "inferred",
       "consequences": "Anybody can read how the figure is made. It describes the week, it does not predict the next one.",
       "evidence": ["code:lib/services/stress_predictor.dart"]
     }

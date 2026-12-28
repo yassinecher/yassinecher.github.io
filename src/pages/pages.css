@@ -432,6 +432,27 @@
     text-wrap: pretty;
   }
 
+  .why-status {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: var(--text-ui);
+    color: var(--color-soft);
+  }
+  .changes {
+    margin-block: 1rem 1.5rem;
+  }
+  .changes > div {
+    margin-bottom: 1rem;
+  }
+  .changes dt {
+    font-weight: 600;
+  }
+  .doc-body .table caption {
+    padding-bottom: 0.5rem;
+    text-align: left;
+    color: var(--color-soft);
+  }
+
   .challenges-head {
     display: flex;
     flex-wrap: wrap;

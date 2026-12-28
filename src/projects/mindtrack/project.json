@@ -29,6 +29,8 @@
     "problem": "People stop a journal after a few days: writing takes time, and nothing comes back.",
     "built": "A Flutter application with four tabs: moods, activities, advice and profile. A mood can be typed or spoken, and becomes charts, a calendar and a PDF.",
     "hardest": "Getting usable advice out of a language model, which does not always answer in the shape it was asked for.",
+    "solved": "The answer is asked for as JSON, the useful part is looked for in what comes back, and an answer that cannot be read is asked again, five times at most.",
+    "solvedIn": ["advice-shape"],
     "result": "A working prototype. Moods, activities and advice stay on the phone."
   },
   "objectives": [

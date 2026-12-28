@@ -27,6 +27,8 @@
     "problem": "Booking a doctor often means calling when the line is busy, and choosing from a list that does not say who is near.",
     "built": "An Angular application with two spaces, a Spring Boot API for doctors and appointments, and Firebase for everything that happens live.",
     "hardest": "Showing who is really there. A person who closes their laptop does not say goodbye.",
+    "solved": "The application leaves an instruction with Firebase in advance: when this connection ends, write \"offline\". The server applies it, even when the page is already gone.",
+    "solvedIn": ["really-online"],
     "result": "A complete path, from the map to the video call."
   },
   "objectives": [

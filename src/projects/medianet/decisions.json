@@ -6,8 +6,12 @@
       "status": "verified",
       "context": "Users, applications, programmes, messages and AI conversations change at different speeds.",
       "decision": "Five PostgreSQL databases. A service never reads another one's tables: it asks over HTTP and keeps only the identifier.",
+      "why": "A service that reads another one's tables breaks on the day those tables change. With its own database, each service can change its model without asking the others, and a dependence can be seen: it is a call, not a hidden join.",
       "consequences": "Each service can change its tables alone. The price is memory on a small server, and no joins between services.",
-      "evidence": ["code:docker-compose.yml"]
+      "evidence": [
+        "code:docker-compose.yml",
+        "report:Deployment choices"
+      ]
     },
     {
       "id": "own-pitch-pipeline",
@@ -15,8 +19,12 @@
       "status": "verified",
       "context": "A pitch shows a founder's face, voice and idea before it is public.",
       "decision": "Transcript, voice measures and image reading run in our own Python service. Only text goes to the language model.",
+      "why": "The videos are heavy and personal, and Whisper runs well enough on a processor, for free. The language model is the opposite case: a good one needs a graphics card that the server does not have. So it stays outside, and receives text only.",
       "consequences": "No cost per minute and no video sent outside, but small models and slower work.",
-      "evidence": ["code:backend/pitch-media-service/app.py"]
+      "evidence": [
+        "code:backend/pitch-media-service/app.py",
+        "My own notes on the project"
+      ]
     },
     {
       "id": "measured-first",
@@ -24,10 +32,12 @@
       "status": "verified",
       "context": "A language model asked to judge a voice from a text invents what it cannot hear.",
       "decision": "Speaking rate, pauses, hesitations and loudness are measured by code and given to the model as facts.",
+      "why": "A model can make up a fact, and writes it with the same confidence as a true one. So I never ask it for something that can be measured. It receives the figures and says what they mean for the programme's criteria.",
       "consequences": "The feedback quotes real numbers. The model explains; it does not measure.",
       "evidence": [
         "code:backend/pitch-media-service/app.py",
-        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java"
+        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java",
+        "report:Chapter 2"
       ]
     },
     {
@@ -36,6 +46,7 @@
       "status": "verified",
       "context": "One server, one developer.",
       "decision": "All containers are described in one Compose file, with health checks and start order.",
+      "why": "Kubernetes is worth its price with several machines: it moves containers from one to another, replaces them one by one and adds copies. But its own control services need memory too, and here there is one server. Compose gives one file to read and one command to start everything.",
       "consequences": "Simple to run and to explain. No automatic restart on another machine: there is only one.",
       "evidence": ["code:docker-compose.yml", "report:Deployment choices"]
     },
@@ -45,10 +56,12 @@
       "status": "verified",
       "context": "Permission changes, the assistant's answers and the stages of an analysis all go from the server to the browser.",
       "decision": "One HTTP answer that stays open, rather than WebSocket.",
+      "why": "The browser only has to listen. WebSocket opens a channel in both directions, which nothing here needs. This is plain HTTP: it is simple to reconnect, and it passes through the gateway and nginx without special settings.",
       "consequences": "It passes through the gateway like any request. Long silences need a regular signal so the connection is not cut.",
       "evidence": [
         "code:backend/auth-service/src/main/java/com/medianet/auth/service/AuthEventService.java",
-        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/controller/AdminAiController.java"
+        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/controller/AdminAiController.java",
+        "My own notes on the project"
       ]
     },
     {
@@ -57,6 +70,8 @@
       "status": "verified",
       "context": "The public site and the administration have different users and different risks.",
       "decision": "A front office for founders, jury and mentors, and a separate back office for the team.",
+      "why": "A founder should never download the screens that manage users. Two applications can also be published and protected apart, each at its own address.",
+      "whyStatus": "inferred",
       "consequences": "No administration code reaches a visitor's browser. Some components exist twice.",
       "evidence": ["code:frontend/nextjs-frontoffice/src/lib/api.ts", "code:frontend/nextjs-backoffice/src/lib/api.ts"]
     },
@@ -66,8 +81,12 @@
       "status": "verified",
       "context": "Four roles written in the code did not fit how the incubator shares its work.",
       "decision": "13 modules, each with its actions (read, create, update, delete…). The admin composes roles from these 51 permissions; a role can extend another.",
+      "why": "The first checks were made by role, and they were too coarse: an account could be let in where it had no business, or stopped where it should pass. I went through the controllers one by one and gave each action its own permission. The admin can now open one screen to one mentor without inventing a role.",
       "consequences": "New roles need no release. The code has to name a permission for each protected action.",
-      "evidence": ["code:backend/auth-service/src/main/java/com/medianet/auth/service/ModuleCatalog.java"]
+      "evidence": [
+        "code:backend/auth-service/src/main/java/com/medianet/auth/service/ModuleCatalog.java",
+        "report:Retrospectives"
+      ]
     },
     {
       "id": "mentor-per-programme",
@@ -75,8 +94,12 @@
       "status": "verified",
       "context": "A startup can join two programmes and need a different mentor in each.",
       "decision": "The mentor is attached to the participation, not to the startup.",
+      "why": "The mentor first belonged to the startup, once for all its programmes. Giving it another one for a new programme would also have changed the old ones.",
       "consequences": "One more entity (ProgrammeParticipant), and the history stays right.",
-      "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/entity/ProgrammeParticipant.java"]
+      "evidence": [
+        "code:backend/programme-service/src/main/java/com/medianet/programme/entity/ProgrammeParticipant.java",
+        "My own notes on the project"
+      ]
     },
     {
       "id": "merged-services",
@@ -84,8 +107,12 @@
       "status": "verified",
       "context": "The first design had a session service, a scoring service and a mentor-matching service.",
       "decision": "Sessions moved into programme-service, and scoring into admin-ai-service. The automatic matching of mentors was dropped.",
+      "why": "A session is a phase of a programme. Kept in two services, they had to call each other all the time. The two AI services were small, each with its own tools; one service, with a language model that can be replaced, does more than both.",
       "consequences": "Fewer calls and less memory. programme-service became the biggest service, with 137 endpoints.",
-      "evidence": ["report:Retrospectives"]
+      "evidence": [
+        "report:Deployment choices",
+        "My own notes on the project"
+      ]
     },
     {
       "id": "next-over-angular",
@@ -93,8 +120,11 @@
       "status": "verified",
       "context": "The first screens were made with Angular 17.",
       "decision": "Both applications were rebuilt with Next.js 14.",
+      "why": "Four reasons. The public pages have to be found by search engines, and Next.js prepares them on the server. Its middleware stops a visitor before a protected page is shown. Pages as files, shared layouts and Tailwind let me change a screen faster, and I was alone on two applications. And its standalone build makes a light Docker image.",
       "consequences": "Public pages are rendered on the server. The first screens had to be written again.",
-      "evidence": ["report:Retrospectives"]
+      "evidence": [
+        "My own notes on the project"
+      ]
     },
     {
       "id": "rabbitmq",
@@ -102,6 +132,8 @@
       "status": "verified",
       "context": "The design planned for services to be told about changes through messages.",
       "decision": "The broker runs in Compose, but the services still call each other over HTTP.",
+      "why": "Most calls need an answer at once: who was accepted, who is invited. HTTP gives it, and it was the shortest way to a platform that works. Messages are right for what needs no answer, such as adding an accepted startup to the participants or sending an e-mail. I have not built that part yet.",
+      "whyStatus": "inferred",
       "consequences": "A slow service slows down the one that called it. It is the first thing I would change.",
       "evidence": ["code:docker-compose.yml"]
     }

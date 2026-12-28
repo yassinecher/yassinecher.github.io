@@ -5,17 +5,51 @@
       "title": "A contest winner and a bad talk got the same mark",
       "area": "Business logic",
       "status": "verified",
-      "problem": "The first scoring rules had hard limits: one missing item capped the whole mark. A pitch that won a contest and a deliberately bad student talk both got 3 out of 10.",
+      "problem": "The first version was too kind, so I made it stricter with hard limits: without the team or the request for money, the whole mark could not go above 4. A pitch that had won a contest and a deliberately bad student talk then both got 3 out of 10.",
       "difficulty": "There is no correct answer to compare with, and a language model writes a convincing explanation for any mark.",
       "alternatives": [
         {
           "option": "Trust the model's own overall mark",
-          "why": "It did not always follow from the marks it had given to each part"
+          "why": "Left free, it followed the worst weakness and forgot the rest"
         }
       ],
-      "solution": "I chose five public videos whose ranking is known and replayed them after every change. A missing item now lowers only its own dimension, the expectations follow the kind of pitch, and the server computes the overall mark as the average of the dimensions.",
+      "solution": "The limits were applied before the strengths had been read, so every pitch ended at the bottom of the scale. I replaced them with rules that let each part of a pitch keep its own mark. To know whether a change helped, I took five public videos whose ranking is known and replayed all of them after each one.",
+      "changes": [
+        {
+          "what": "Something is missing",
+          "before": "The whole mark stops at 4",
+          "after": "Only its own part goes down. Without the team, the team's mark is low, and the market keeps its own"
+        },
+        {
+          "what": "What is expected",
+          "before": "The same for every video",
+          "after": "It depends on the kind of pitch, which is recognised first: demo day, contest, investors or internal review. Two minutes on a stage are not marked down for leaving out the financial plan"
+        },
+        {
+          "what": "A proven strength",
+          "before": "It could not lift a limited mark",
+          "after": "Paying customers, income or margins give at least 7 out of 10 for the market, even when the rest is incomplete"
+        },
+        {
+          "what": "The final mark",
+          "before": "Written by the model",
+          "after": "Computed by the server, as the average of the parts"
+        }
+      ],
+      "how": "The marks for rhythm and confidence do not come from an impression either. They follow limits on what was measured, such as the number of hesitations per minute. And a video that is not a pitch at all stays at 3 or below, with a sentence that says so.",
+      "measures": {
+        "caption": "The five videos, marked out of 10 with the old rules and the new ones",
+        "columns": ["Video", "Before", "After"],
+        "rows": [
+          ["A startup at a Y Combinator demo day", "4", "7"],
+          ["The winner of an elevator pitch contest", "4", "5.9"],
+          ["The winner of a pitch contest", "3", "5"],
+          ["A deliberately bad student talk", "3", "2.3"],
+          ["A parody of a conference talk", "2.6", "2"]
+        ]
+      },
       "tradeoffs": "Five videos are a small sample: enough to see a change go the wrong way, not enough to prove the marks are right for every pitch.",
-      "impact": "The gap between the best and the worst pitch went from 1.4 to 5.0 points out of 10.",
+      "impact": "The gap between the best and the worst went from 1.4 to 5.0 points, and both winners now stand above the bad talk and the parody. Nothing changed in the videos, only in the rules.",
       "parts": ["admin-ai-service", "llm"],
       "evidence": [
         "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java",
@@ -134,7 +168,7 @@
       "status": "verified",
       "problem": "The advice came with the points to gain (\"+3 if you name your market\"). Added up, it could take a pitch above 10.",
       "difficulty": "The model writes each piece of advice on its own and does not keep count.",
-      "solution": "The server keeps the count. For each criterion it knows how much room is left, and scales the promised gains down to it.",
+      "solution": "The server keeps the count. The final mark is an average, so a part marked 4 out of 10 can bring at most 6 points divided by the number of parts. Promised gains above that are scaled down, all the advice about one part shares the same room, and the mark to hope for is computed again from what is left.",
       "tradeoffs": "The gains stay estimates. They are now possible ones.",
       "code": {
         "file": "AdminAiService.java",

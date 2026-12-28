@@ -83,6 +83,7 @@ const Brief = ({ project }) => {
     ["The problem", brief.problem],
     ["What I built", brief.built],
     ["The hardest part", brief.hardest],
+    ["How I solved it", brief.solved],
     ["The result", brief.result],
   ].filter(([, text]) => text);
   return (
@@ -93,7 +94,10 @@ const Brief = ({ project }) => {
           {parts.map(([title, text]) => (
             <div key={title}>
               <h3 className="title-3">{title}</h3>
-              <p className="read">{text}</p>
+              <p className="read">
+                {text}
+                {text === brief.solved && brief.solvedIn?.length > 0 && <> <a className="link" href={`#${brief.solvedIn[0]}`}>Read the whole story</a></>}
+              </p>
             </div>
           ))}
         </div>

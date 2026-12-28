@@ -32,6 +32,8 @@
     "problem": "Someone looking for a job uses one tool for the CV, another for offers, and practises interviews alone. AI tools help, but they readily invent a skill or a figure that the person then has to defend.",
     "built": "Five Java services behind a gateway, an Angular application and a voice interview. The services keep each other up to date with events through RabbitMQ.",
     "hardest": "Trust. Every number, name and skill the AI adds to a CV is checked against what the person really wrote, and refused if it is not there.",
+    "solved": "A program, not the AI, reads each suggestion. A number, a month, a name or a skill that is neither in the CV nor in the profile is refused. The job offer never counts as a source.",
+    "solvedIn": ["nothing-invented"],
     "result": "It is online. In the voice interview the AI answers 3.3 seconds after the last word, 2.6 of which are a deliberate wait so that it does not cut people off."
   },
   "objectives": [

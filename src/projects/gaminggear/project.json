@@ -30,6 +30,8 @@
     "problem": "A graphics card, a keyboard and a power supply have nothing in common except their price. And a customer who buys nine separate parts needs to know that they fit together.",
     "built": "A Next.js application with the shop and its back office, a specification table for each kind of product, and a PC builder that checks each choice against compatible groups of parts.",
     "hardest": "Compatibility. The builder answers after each choice, and says which part is the problem.",
+    "solved": "I did not write a rule for each pair of parts. The owner makes groups of parts that work together, and two parts fit when one group contains both. The groups arrive with the page, so the answer is immediate.",
+    "solvedIn": ["compatibility"],
     "result": "A complete shop, from the catalogue to the printed invoice, with single parts, custom PCs and packs in the same order."
   },
   "objectives": [

@@ -6,6 +6,7 @@
       "status": "inferred",
       "context": "Four students, one term, a course about Symfony.",
       "decision": "Twig pages, with JavaScript only where a page needs it: the map, the upload, the chat.",
+      "why": "With Twig, the forms, their checks, the rights and the pages are written in one place. A separate application in the browser would have needed an API as well, while we were still learning the framework.",
       "consequences": "Little code in the browser. Each action loads a page.",
       "evidence": ["code:templates/base.html.twig"]
     },
@@ -15,6 +16,8 @@
       "status": "verified",
       "context": "Every subject needs pictures.",
       "decision": "A small address that receives a picture and returns where it is. The forms only keep that text.",
+      "why": "Receiving a file, naming it and storing it is the same work for every subject. Written once, it is right or wrong in one place only, and the four of us did not have to solve it four times.",
+      "whyStatus": "inferred",
       "consequences": "Each student could add pictures with a few lines. Pictures of a form that was never sent stay on the disk.",
       "evidence": ["code:src/Controller/ImageUploadApi.php"]
     }

@@ -42,6 +42,8 @@
     "problem": "A portfolio shows pictures of projects. It rarely shows how they are built, and nobody can check what it says.",
     "built": "One folder of facts for each project. The list, the pages, the plans and the 3D models are all made from it, and the build stops when two facts disagree. The home page keeps a 3D room, with me at the desk.",
     "hardest": "Lines between services that a person can follow. And a man who drinks his coffee without the mug going through his face.",
+    "solved": "Each line looks for its own way on a fine grid where a bend or a crossing has a price, and the cheapest drawing is kept. For the coffee, the mug leads: its rim goes to the lips, and the arm is worked out backwards from the hand.",
+    "solvedIn": ["readable-lines", "mug-and-face"],
     "result": "Every project is told the same way, and each page says what was read in the code and what was not."
   },
   "results": {

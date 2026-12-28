@@ -6,6 +6,7 @@
       "status": "inferred",
       "context": "Appointments need rules and a history. Messages and presence need to arrive at once.",
       "decision": "Doctors and appointments go to Spring Boot. Conversations, calls and presence go to the Realtime Database.",
+      "why": "An appointment is a matter of rules: who, when, and whether the doctor works at that hour. That belongs in an API with a database behind it. A message or a presence is worth nothing if it arrives late, and Firebase sends each change to the open pages by itself. Writing that part too would have meant keeping every connection open on a server of my own.",
       "consequences": "Live features came quickly. Each person exists in two places, which have to agree.",
       "evidence": ["code:src/app/services/doctor-services.service.ts", "code:src/app/services/chats.service.ts"]
     },
@@ -15,6 +16,8 @@
       "status": "verified",
       "context": "A change is easier to judge when it can be opened.",
       "decision": "GitHub Actions publishes each pull request on its own temporary address.",
+      "why": "Firebase writes this step itself when a project is linked to GitHub, so having it cost nothing. A change can be tried at a real address, and on a phone, before it replaces the site.",
+      "whyStatus": "inferred",
       "consequences": "Only the Angular application is published this way. The API ran on a local machine.",
       "evidence": ["code:.github/workflows/firebase-hosting-pull-request.yml"]
     }

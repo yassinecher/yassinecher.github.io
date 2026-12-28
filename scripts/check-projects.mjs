@@ -182,6 +182,10 @@ function checkStory({ profile, architecture, challenges, decisions, text }) {
     // The code links to its file through one of the proofs, which says in which repository it is
     if (c.code) expect(c.code.source && c.evidence?.some((reference) => reference.endsWith(`:${c.code.path}`)), `the code of challenge "${c.id}" is from "${c.code.path}", which is not one of its proofs`);
   }
+  for (const d of decisions) expect(d.context && d.decision && d.why && d.consequences, `decision "${d.id}" is not finished: it needs its situation, its reason (why) and what it costs`);
+  const { hardest, solved, solvedIn = [] } = profile.brief;
+  expect(!hardest || solved, "says what the hardest part was, and not how it was solved (brief.solved)");
+  for (const id of solvedIn) expect(named.ChallengeLink.has(id), `brief.solvedIn names the unknown challenge "${id}"`);
   for (const item of [...challenges, ...decisions]) {
     expect(STATUS.includes(item.status), `"${item.id}" has the unknown status "${item.status}"`);
     expect(item.evidence?.length, `"${item.id}" comes without a proof`);
