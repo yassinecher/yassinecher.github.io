@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../../i18n/language";
 
 // The menu of a case study: its chapters, and the sections of the one you are in. It stays beside
 // the text; on a phone it is one line at the top that opens.
@@ -55,14 +56,14 @@ export const SectionNav = ({ groups, title }) => {
   );
   return (
     <>
-      <nav className="section-nav" aria-label={`Sections of ${title}`}>
+      <nav className="section-nav" aria-label={t("Sections of {title}", { title })}>
         {list(false)}
       </nav>
       <details ref={fold} className="section-fold">
         <summary>
           <span className="quiet">{group.sections.length > 1 ? group.title : title}</span> {section.title}
         </summary>
-        <nav aria-label={`Sections of ${title}`}>{list(true)}</nav>
+        <nav aria-label={t("Sections of {title}", { title })}>{list(true)}</nav>
       </details>
     </>
   );

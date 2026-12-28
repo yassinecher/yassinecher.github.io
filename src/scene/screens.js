@@ -3,6 +3,8 @@ import { curve } from "../architecture-renderer/shapes.js";
 import { readColors } from "../design-system/colors.js";
 import { TOKEN_COLORS, tokenizeLine } from "../lib/highlight";
 import { drawFilm } from "./tvFilm";
+import { profile } from "../data/profile";
+import { t as say } from "../i18n/language";
 
 // Canvas "programs" for the room's screens. Each exposes draw(ctx, w, h, time, dt) and is redrawn
 // into a CanvasTexture by <ScreenMesh>.
@@ -321,13 +323,13 @@ export const createPcScreen = () => {
     ctx.fillStyle = INK;
     ctx.font = `600 18px ${SANS}`;
     ctx.textAlign = "center";
-    ctx.fillText("New message", w / 2, 39);
+    ctx.fillText(say("New message"), w / 2, 39);
     ctx.textAlign = "left";
 
     const rows = [
-      ["To", "yassinecherni9@gmail.com"],
-      ["From", mail.name ? `${mail.name}${mail.email ? `  <${mail.email}>` : ""}` : mail.email || ""],
-      ["Subject", "Hello from your portfolio"],
+      [say("To"), profile.email],
+      [say("From"), mail.name ? `${mail.name}${mail.email ? `  <${mail.email}>` : ""}` : mail.email || ""],
+      [say("Subject"), say("Hello from your portfolio")],
     ];
     rows.forEach(([label, value], i) => {
       const y = 112 + i * 52;
@@ -347,7 +349,7 @@ export const createPcScreen = () => {
     const caretOn = Math.floor(time * 2) % 2 === 0;
     if (!body) {
       ctx.fillStyle = SOFT;
-      ctx.fillText("Your message appears here as you type it…", 48, 300);
+      ctx.fillText(say("Your message appears here as you type it…"), 48, 300);
     }
     let lastX = 48;
     let lastY = 300;
@@ -368,7 +370,7 @@ export const createPcScreen = () => {
     ctx.fillStyle = "#fff";
     ctx.font = `600 20px ${SANS}`;
     ctx.textAlign = "center";
-    ctx.fillText("Send", w - 119, h - 50);
+    ctx.fillText(say("Send"), w - 119, h - 50);
     ctx.textAlign = "left";
 
     // Once the form is sent: a quiet confirmation over the mail
@@ -389,10 +391,10 @@ export const createPcScreen = () => {
       ctx.fillStyle = INK;
       ctx.font = `600 34px ${SANS}`;
       ctx.textAlign = "center";
-      ctx.fillText("Message sent", w / 2, h / 2 + 70);
+      ctx.fillText(say("Message sent"), w / 2, h / 2 + 70);
       ctx.fillStyle = SOFT;
       ctx.font = `400 22px ${SANS}`;
-      ctx.fillText("Thank you. I'll get back to you soon.", w / 2, h / 2 + 108);
+      ctx.fillText(say("Thank you. I'll get back to you soon."), w / 2, h / 2 + 108);
       ctx.textAlign = "left";
     } else if (mail.failed) {
       // It didn't go through: say so, and where to write instead
@@ -413,10 +415,10 @@ export const createPcScreen = () => {
       ctx.fillStyle = INK;
       ctx.font = `600 34px ${SANS}`;
       ctx.textAlign = "center";
-      ctx.fillText("Not sent", w / 2, h / 2 + 70);
+      ctx.fillText(say("Not sent"), w / 2, h / 2 + 70);
       ctx.fillStyle = SOFT;
       ctx.font = `400 22px ${SANS}`;
-      ctx.fillText("Write to yassinecherni9@gmail.com instead", w / 2, h / 2 + 108);
+      ctx.fillText(say("Write to {address} instead", { address: profile.email }), w / 2, h / 2 + 108);
       ctx.textAlign = "left";
     }
   };

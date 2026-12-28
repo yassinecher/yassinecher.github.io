@@ -1,7 +1,8 @@
 import { Suspense, lazy, useState } from "react";
 import { Navigate, Route, Routes, matchPath } from "react-router-dom";
+import { bare, languageAt, speak } from "./i18n/language";
 import { ThemeSync } from "./lib/theme";
-import { getProject, loadCase } from "./projects";
+import { gather, getProject, loadCase } from "./projects";
 
 // Each page is downloaded on its own: a link to a project (from the CV, from LinkedIn) opens without
 // the 3D engine of the home page, and the home page without the case studies.
@@ -30,7 +31,12 @@ const pages = [
  * Downloads all that the page at this address needs, before it is shown. Its text is in the file
  * already (vite-plugins/pages.js): the application replaces it with the same thing, in one go.
  */
-export const prepare = async (address) => {
+export const prepare = async (path) => {
+  const code = languageAt(path);
+  const address = bare(path);
+  const french = code === "fr" ? await import("./i18n/french") : null;
+  speak(code, french);
+  gather(french?.cards);
   const wanted = pages.find(({ path }) => matchPath(path, address));
   const project = getProject(matchPath("/projects/:slug", address)?.params.slug);
   await Promise.all([wanted?.get(), project && loadCase(project)]);

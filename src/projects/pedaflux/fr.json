@@ -1,0 +1,36 @@
+{
+  "texts": {
+    "Courses, teachers, groups and assessments in one school application.": "Cours, enseignants, groupes et évaluations dans une seule application scolaire.",
+    "Academic and personal project": "Projet académique et personnel",
+    "An application to run the teaching side of a school.": "Une application pour gérer la partie pédagogique d'une école.",
+    "Described from my CV": "Décrit d'après mon CV",
+    "Full-stack developer": "Développeur full-stack",
+    "The Angular application": "L'application Angular",
+    "The Spring Boot API": "L'API Spring Boot",
+    "Courses, teachers, groups and assessments depend on each other, and people need to know when something changes.": "Les cours, les enseignants, les groupes et les évaluations dépendent les uns des autres, et chacun doit savoir quand quelque chose change.",
+    "An Angular application and a Spring Boot API with MySQL, notifications and a dashboard.": "Une application Angular et une API Spring Boot avec MySQL, des notifications et un tableau de bord.",
+    "Manage courses, the teachers who give them and the groups that follow them": "Gérer les cours, les enseignants qui les donnent et les groupes qui les suivent",
+    "Keep assessments next to their course": "Garder les évaluations à côté de leur cours",
+    "Tell people about the changes that concern them": "Prévenir chacun des changements qui le concernent",
+    "Give an overview of the activity": "Donner une vue d'ensemble de l'activité",
+    "I could not find the source code. This page only repeats what my CV says.": "Je n'ai pas retrouvé le code source. Cette page ne fait que répéter ce que dit mon CV.",
+    "My CV": "Mon CV",
+    "Only the three parts named in my CV. The boxes are empty because the code could not be read.": "Seulement les trois parties citées dans mon CV. Les cases sont vides parce que le code n'a pas pu être lu.",
+    "Browser": "Navigateur",
+    "Server": "Serveur",
+    "Data": "Données",
+    "Angular application": "Application Angular",
+    "Spring Boot API": "API Spring Boot",
+    "Courses, teachers, groups, assessments and the dashboard.": "Les cours, les enseignants, les groupes, les évaluations et le tableau de bord.",
+    "The rules, and the notifications.": "Les règles et les notifications.",
+    "The data of the school.": "Les données de l'école.",
+    "PedaFlux keeps the teaching side of a school in one place. A course has a teacher, is followed by groups and has its assessments. When something changes, the people concerned receive a notification, and a dashboard shows the whole.": "PedaFlux réunit toute la partie pédagogique d'une école au même endroit. Un cours a un enseignant, il est suivi par des groupes et il a ses évaluations. Quand quelque chose change, les personnes concernées reçoivent une notification, et un tableau de bord montre l'ensemble.",
+    "The source code is not public, and I have not documented it here yet. I would rather leave a short page than fill it with guesses.": "Le code source n'est pas public, et je ne l'ai pas encore documenté ici. Je préfère laisser une page courte plutôt que de la remplir de suppositions."
+  },
+  "same": [
+    "PedaFlux",
+    "MySQL",
+    "REST",
+    "SQL"
+  ]
+}

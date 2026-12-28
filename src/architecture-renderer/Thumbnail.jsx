@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { t } from "../i18n/language.js";
 import { LINES, lineColor } from "./lines.js";
 import { curve } from "./shapes.js";
 
@@ -12,7 +13,7 @@ export const Thumbnail = memo(({ thumb, title, technology, className = "" }) => 
     className={`thumb ${className}`}
     viewBox={`0 0 ${thumb.width} ${thumb.height}`}
     role={title ? "img" : undefined}
-    aria-label={title ? `Drawing of ${title}: ${thumb.parts.length} parts` : undefined}
+    aria-label={title ? t("Drawing of {title}: {n} parts", { title, n: thumb.parts.length }) : undefined}
     aria-hidden={title ? undefined : true}
   >
     {thumb.zones.map(([x, y, w, h], i) => (

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "reac
 import { flushSync } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Emblem } from "../../design-system/Emblem";
+import { LANGUAGES, inLanguage, language, msg, t } from "../../i18n/language";
 import { isMuted, setMuted, subscribeSound } from "../../lib/sound";
 import { useLights } from "../../lib/theme";
 import { useInBrowser } from "../../lib/useMedia";
@@ -13,11 +14,11 @@ import { homeSectionAtom } from "../../state";
 
 // The home page sections, in order. The camera in the room has one stop for each (scene/Scene.jsx).
 export const SECTIONS = [
-  { id: "intro", label: "Start" },
-  { id: "work", label: "Selected projects" },
-  { id: "experience", label: "Experience" },
-  { id: "skills", label: "Skills" },
-  { id: "contact", label: "Contact" },
+  { id: "intro", label: msg("Start") },
+  { id: "work", label: msg("Selected projects") },
+  { id: "experience", label: msg("Experience") },
+  { id: "skills", label: msg("Skills") },
+  { id: "contact", label: msg("Contact") },
 ];
 export const sectionIndex = (id) => SECTIONS.findIndex((s) => s.id === id);
 
@@ -33,7 +34,7 @@ export const useGoHome = () => {
 // Sound on or off for the room (the guitar, the TV)
 const SoundToggle = () => {
   const muted = useSyncExternalStore(subscribeSound, isMuted, () => false);
-  const label = muted ? "Turn the sound on" : "Turn the sound off";
+  const label = muted ? t("Turn the sound on") : t("Turn the sound off");
   return (
     <button type="button" className="icon-button" onClick={() => setMuted(!muted)} aria-label={label} title={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -48,7 +49,7 @@ const SoundToggle = () => {
 const LightSwitch = () => {
   const { evening: isEvening, toggle } = useLights();
   const evening = useInBrowser() && isEvening; // the build does not know what time it is
-  const label = evening ? "Switch to daylight" : "Switch to the evening lights";
+  const label = evening ? t("Switch to daylight") : t("Switch to the evening lights");
   return (
     <button type="button" className="icon-button" onClick={toggle} aria-label={label} title={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -59,6 +60,26 @@ const LightSwitch = () => {
         )}
       </svg>
     </button>
+  );
+};
+
+/** The section you are reading. It has the same id in the other language. */
+const reading = (active) => (window.scrollY < 200 ? "" : active ?? document.querySelector('.section-nav [aria-current="location"]')?.hash.slice(1) ?? "");
+
+// The same page in the other language: another document, so a plain link and not one of the router
+const LanguageSwitch = ({ active }) => {
+  const { pathname, search, hash } = useLocation();
+  const here = useInBrowser(); // the build knows the address, not what follows it
+  const other = language() === "fr" ? "en" : "fr";
+  const to = inLanguage(pathname, other);
+  const follow = (e) => {
+    const section = pathname === "/projects" ? "" : reading(active);
+    if (section) e.currentTarget.href = `${to}${search}#${section}`;
+  };
+  return (
+    <a className="language" href={here ? to + search + hash : to} lang={other} hrefLang={other} onClick={follow}>
+      {LANGUAGES[other].name}
+    </a>
   );
 };
 
@@ -89,19 +110,19 @@ const Menu = ({ jump, close, children }) => {
     };
   }, []);
   return (
-    <nav className="site-menu" aria-label="Site">
+    <nav className="site-menu" aria-label={t("Site")}>
       <ul>
         <li>
           <Link to="/projects" className="card menu-card" onClick={close}>
-            <strong className="title-3">Projects</strong>
-            <span className="quiet">{order.length} projects in {inside(inWords(branches.length))} branches</span>
+            <strong className="title-3">{t("Projects")}</strong>
+            <span className="quiet">{t("{n} projects in {branches} branches", { n: order.length, branches: inside(inWords(branches.length)) })}</span>
             <Emblem of={objects.binders} eager />
           </Link>
           <ul className="menu-branches">
             {branches.map((branch) => (
               <li key={branch.id}>
                 <Link to={`/projects#${branch.id}`} className="card menu-card" onClick={close}>
-                  <strong>{branch.title}</strong>
+                  <strong>{t(branch.title)}</strong>
                   <Emblem of={objects[branch.object]} eager />
                 </Link>
               </li>
@@ -110,15 +131,15 @@ const Menu = ({ jump, close, children }) => {
         </li>
         <li>
           <button type="button" className="card menu-card" onClick={() => jump("experience")}>
-            <strong className="title-3">About me</strong>
-            <span className="quiet">Experience, studies and skills</span>
+            <strong className="title-3">{t("About me")}</strong>
+            <span className="quiet">{t("Experience, studies and skills")}</span>
             <Emblem of={objects.person} eager />
           </button>
         </li>
         <li>
           <button type="button" className="card menu-card" onClick={() => jump("contact")}>
-            <strong className="title-3">Contact</strong>
-            <span className="quiet">Write to me</span>
+            <strong className="title-3">{t("Contact")}</strong>
+            <span className="quiet">{t("Write to me")}</span>
             <Emblem of={objects.mailbox} eager />
           </button>
         </li>
@@ -164,6 +185,7 @@ export const SiteNav = ({ tone = "page", active = null, onJump }) => {
   const about = active === "experience" || active === "skills";
   const switches = (
     <div className="site-switches">
+      <LanguageSwitch active={active} />
       {room && <SoundToggle />}
       <LightSwitch />
     </div>
@@ -172,14 +194,14 @@ export const SiteNav = ({ tone = "page", active = null, onJump }) => {
     <header className={`site-nav ${tone === "sheet" && !open ? "" : "on-page"}`} data-tone={tone} data-scrolled={scrolled || undefined} data-open={open || undefined}>
       <div className="page-width site-nav-row">
         <button type="button" className="site-name" onClick={() => jump("intro")}><Mark />Yassine Cherni</button>
-        <nav className="site-links max-md:hidden" aria-label="Site">
-          <Link to="/projects" aria-current={pathname === "/projects" ? "page" : active === "work" ? "true" : undefined}>Projects</Link>
-          <button type="button" className="nav-link" aria-current={about ? "true" : undefined} onClick={() => jump("experience")}>About me</button>
-          <button type="button" className="nav-link" aria-current={active === "contact" ? "true" : undefined} onClick={() => jump("contact")}>Contact</button>
+        <nav className="site-links max-md:hidden" aria-label={t("Site")}>
+          <Link to="/projects" aria-current={pathname === "/projects" ? "page" : active === "work" ? "true" : undefined}>{t("Projects")}</Link>
+          <button type="button" className="nav-link" aria-current={about ? "true" : undefined} onClick={() => jump("experience")}>{t("About me")}</button>
+          <button type="button" className="nav-link" aria-current={active === "contact" ? "true" : undefined} onClick={() => jump("contact")}>{t("Contact")}</button>
         </nav>
         <div className="max-md:hidden">{switches}</div>
         <button type="button" className="menu-button md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Close" : "Menu"}
+          {open ? t("Close") : t("Menu")}
         </button>
       </div>
       {open && <Menu jump={jump} close={() => setOpen(false)}>{switches}</Menu>}

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+import { inLanguage } from "../i18n/language";
 
 // Where a page opens: at its top, or at the part its address names. Going back returns you to the
 // place you left. The page somebody arrives on is left alone: its text was in the file, and they may
@@ -36,7 +37,7 @@ export const usePlace = (part) => {
   }, [part]);
   useBeforeItShows(() => {
     // Once another page has been asked for, the address is not this one any more
-    const keep = () => window.location.pathname === pathname && places.set(step, window.scrollY);
+    const keep = () => window.location.pathname === inLanguage(pathname) && places.set(step, window.scrollY);
     keep();
     window.addEventListener("scroll", keep, { passive: true });
     return () => window.removeEventListener("scroll", keep);

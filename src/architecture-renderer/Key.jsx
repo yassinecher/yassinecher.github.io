@@ -1,3 +1,4 @@
+import { t } from "../i18n/language.js";
 import { LINES } from "./lines.js";
 import { LineSample } from "./LineSample.jsx";
 
@@ -6,14 +7,14 @@ import { LineSample } from "./LineSample.jsx";
 export const Key = ({ viewer, measured = false }) => {
   const { index, architecture, shows, toggleType } = viewer;
   const types = Object.keys(LINES).filter((type) => index.types.includes(type));
-  const { label, says = `The height of a block is its number of ${label}, counted in the code.` } = architecture.height ?? {};
+  const { label, says = t("The height of a block is its number of {things}, counted in the code.", { things: label }) } = architecture.height ?? {};
   return (
     <div className="key">
-      <div className="key-lines" role="group" aria-label="Kinds of lines. Press one to hide or show it.">
+      <div className="key-lines" role="group" aria-label={t("Kinds of lines. Press one to hide or show it.")}>
         {types.map((type) => (
-          <button key={type} type="button" aria-pressed={shows(type)} onClick={() => toggleType(type)} title={LINES[type].says}>
+          <button key={type} type="button" aria-pressed={shows(type)} onClick={() => toggleType(type)} title={t(LINES[type].says)}>
             <LineSample type={type} />
-            {LINES[type].name}
+            {t(LINES[type].name)}
           </button>
         ))}
       </div>

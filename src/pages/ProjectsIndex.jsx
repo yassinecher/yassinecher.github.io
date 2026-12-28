@@ -3,8 +3,9 @@ import { useLocation, useNavigationType, useSearchParams } from "react-router-do
 import { ProjectCard } from "../components/project/ProjectCard";
 import { SiteNav } from "../components/site/Nav";
 import { ContactBand, SiteFooter } from "../components/site/SiteChrome";
-import { groups, technologies } from "../data/technologies";
+import { groups, nameOf } from "../data/technologies";
 import { Emblem } from "../design-system/Emblem";
+import { named, t } from "../i18n/language";
 import { goTo, usePlace } from "../lib/place";
 import { aboutProjects } from "../lib/titles";
 import { useMedia } from "../lib/useMedia";
@@ -12,7 +13,7 @@ import { usePageTitle } from "../lib/usePageTitle";
 import { warmPages } from "../lib/warm";
 import { inFolder, projects, projectsUsing } from "../projects";
 import { objects } from "../projects/emblems";
-import { thumbs } from "../projects/thumbs";
+import { thumbOf } from "../projects/thumbs";
 import { branches } from "../projects/tree";
 
 // The tree of the projects, drawn like the architectures: five branches, and from each one a line
@@ -42,17 +43,17 @@ const Branch = ({ branch, technology, open, onToggle, folds }) => (
     <div className="card branch-card">
       <div className="branch-head">
         <h2 className="title-3" id={`${branch.id}-title`}>
-          {folds ? <button type="button" className="card-link" aria-expanded={open} onClick={onToggle}>{branch.title}</button> : branch.title}
+          {folds ? <button type="button" className="card-link" aria-expanded={open} onClick={onToggle}>{t(branch.title)}</button> : t(branch.title)}
         </h2>
-        <p className="branch-says">{branch.says}</p>
-        <p className="branch-count">{branch.projects.length === 1 ? "1 project" : `${branch.projects.length} projects`}</p>
+        <p className="branch-says">{t(branch.says)}</p>
+        <p className="branch-count">{branch.projects.length === 1 ? t("1 project") : t("{n} projects", { n: branch.projects.length })}</p>
       </div>
       <Emblem of={objects[branch.object]} eager />
     </div>
     <ol className="branch-projects">
       {inRows(branch.projects).map(({ project, span, first, last }) => (
         <li key={project.slug} style={{ "--span": span }} data-first={first || undefined} data-last={last || undefined}>
-          <ProjectCard project={project} thumb={isLarge(project) ? thumbs[project.folder] : null} large={span === 3} technology={technology} />
+          <ProjectCard project={project} thumb={isLarge(project) ? thumbOf(project.folder) : null} large={span === 3} technology={technology} />
         </li>
       ))}
     </ol>
@@ -104,21 +105,21 @@ export const ProjectsIndex = () => {
       <main className="on-page page-width">
         <header className="tree-head">
           <div>
-            <h1 className="title-1">Projects</h1>
-            <p className="lead">Choose a branch, then a project. Where the code could be read, the card shows the drawing I made from it.</p>
+            <h1 className="title-1">{t("Projects")}</h1>
+            <p className="lead">{t("Choose a branch, then a project. Where the code could be read, the card shows the drawing I made from it.")}</p>
           </div>
           <form className="tree-filter" onSubmit={(e) => e.preventDefault()}>
             <label>
-              <span>Made with</span>
+              <span>{t("Made with")}</span>
               <select value={tech} onChange={(e) => choose(e.target.value)}>
-                <option value="">any technology</option>
+                <option value="">{t("any technology")}</option>
                 {groups.map((group) => {
                   const used = Object.entries(group.items).filter(([id]) => projectsUsing(id).length);
                   return (
                     used.length > 0 && (
-                      <optgroup key={group.name} label={group.name}>
-                        {used.map(([id, name]) => (
-                          <option key={id} value={id}>{`${name} (${projectsUsing(id).length})`}</option>
+                      <optgroup key={group.name} label={t(group.name)}>
+                        {used.map(([id]) => (
+                          <option key={id} value={id}>{`${nameOf(id)} (${projectsUsing(id).length})`}</option>
                         ))}
                       </optgroup>
                     )
@@ -127,16 +128,16 @@ export const ProjectsIndex = () => {
               </select>
             </label>
             <output aria-live="polite">
-              {filtered ? `${count} of ${projects.length} projects` : `${projects.length} projects`}
-              {kind && ` of the kind "${kind}"`}
-              {tech && `. The parts made with ${technologies[tech]} are in yellow`}.{" "}
+              {filtered ? t("{count} of {n} projects", { count, n: projects.length }) : t("{n} projects", { n: projects.length })}
+              {kind && t(" of the kind \"{kind}\"", { kind: named(kind) })}
+              {tech && t(". The parts made with {name} are in yellow", { name: nameOf(tech) })}.{" "}
               {filtered && (
-                <button type="button" className="link" onClick={() => setParams({}, { replace: true, preventScrollReset: true })}>Show all</button>
+                <button type="button" className="link" onClick={() => setParams({}, { replace: true, preventScrollReset: true })}>{t("Show all")}</button>
               )}
             </output>
           </form>
         </header>
-        {state?.missing && <p className="read tree-missing" role="status">There is no project at this address. Here are all of them.</p>}
+        {state?.missing && <p className="read tree-missing" role="status">{t("There is no project at this address. Here are all of them.")}</p>}
         {tree.length ? (
           <div className="tree">
             {tree.map((branch) => (
@@ -144,7 +145,7 @@ export const ProjectsIndex = () => {
             ))}
           </div>
         ) : (
-          <p className="read">No project of this kind uses {technologies[tech]}.</p>
+          <p className="read">{t("No project of this kind uses {name}.", { name: nameOf(tech) })}</p>
         )}
       </main>
       <ContactBand />

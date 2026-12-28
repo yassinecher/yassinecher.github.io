@@ -1,9 +1,10 @@
 import { Emblem } from "../../design-system/Emblem";
+import { t } from "../../i18n/language";
 import { objects } from "../../projects/emblems";
 
 // The chapters of a case study as cards, in the order they are read, each with its sections under it.
 export const Chapters = ({ chapters }) => (
-  <nav className="chapters page-width" aria-label="Chapters">
+  <nav className="chapters page-width" aria-label={t("Chapters")}>
     <ol style={{ "--count": chapters.length }}>
       {chapters.map(({ id, title, object, sections }, i) => (
         <li key={id}>

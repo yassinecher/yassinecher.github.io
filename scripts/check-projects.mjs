@@ -1,9 +1,11 @@
 // Runs before every build (npm run check). The pages are made from the files in src/projects, so
 // this reads them all and stops the build when two of them disagree: an unknown part, a request
 // that jumps from one place to another, a proof that points nowhere, a missing picture.
+// It also makes sure that every sentence has its French, and that no French is left over.
 // What each file holds: src/projects/README.md
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { KINDS } from "../src/architecture-renderer/graph.js";
 import { LINES } from "../src/architecture-renderer/lines.js";
 import { experience, stack } from "../src/data/profile.js";
@@ -11,6 +13,8 @@ import { technologies } from "../src/data/technologies.js";
 import { chapterOf } from "../src/projects/chapters.js";
 import { branches, order } from "../src/projects/tree.js";
 import { draw } from "../vite-plugins/drawings.js";
+import { frenchOf } from "../vite-plugins/french.js";
+import { interfaceWords } from "./interface-words.mjs";
 
 const STATUS = ["verified", "inferred", "stated", "planned", "unknown"];
 const LEVELS = ["source", "partial", "stated"];
@@ -146,11 +150,44 @@ function checkArchitecture({ folder, profile, architecture: a }) {
     expect(answered || !["database", "broker"].includes(part[here]?.kind), `"${flow.title}" ends in "${here}", and the answer never comes back`);
   }
 
-  const drawing = draw(read(`src/projects/${folder}/architecture.json`));
+  checkDrawing(read(`src/projects/${folder}/architecture.json`));
+}
+
+/** No part on another one, and a way for every line. */
+function checkDrawing(source, where = "on the drawing") {
+  const a = JSON.parse(source);
+  const drawing = draw(source);
   const boxes = a.components.map((c) => ({ id: c.id, ...drawing.boxes[c.id] }));
   const apart = (b, o) => b.x + b.w <= o.x || o.x + o.w <= b.x || b.y + b.h <= o.y || o.y + o.h <= b.y;
-  boxes.forEach((b, i) => boxes.slice(i + 1).forEach((o) => expect(apart(b, o), `"${b.id}" and "${o.id}" overlap on the drawing`)));
-  for (const id of lines) expect(drawing.routes[id]?.length > 1, `the line "${id}" found no way on the drawing`);
+  boxes.forEach((b, i) => boxes.slice(i + 1).forEach((o) => expect(apart(b, o), `"${b.id}" and "${o.id}" overlap ${where}`)));
+  for (const { id } of a.connections) expect(drawing.routes[id]?.length > 1, `the line "${id}" found no way ${where}`);
+}
+
+// Every sentence has its French, and the French says things about the same parts
+const tagsOf = (text) => (text.match(/<[A-Z][^>]*>|\]\([^)]*\)/g) ?? []).sort().join(" ");
+const holesOf = (text) => (text.match(/\{\w+\}/g) ?? []).sort().join(" ");
+function checkFrench({ folder, architecture, text }) {
+  const dictionary = JSON.parse(read(`src/projects/${folder}/fr.json`) ?? "null");
+  if (!dictionary) return say("has no fr.json: its page would be in English on the French site");
+  const used = new Set();
+  const french = frenchOf(fileURLToPath(new URL(`src/projects/${folder}`, root)), {
+    onUse: (english) => used.add(english),
+    onMissing: (english) => say(`no French for "${english}"`),
+  });
+  for (const name of ["project", "architecture", "challenges", "decisions"]) if (read(`src/projects/${folder}/${name}.json`)) french.file(name);
+  expect(tagsOf(french.writing()) === tagsOf(text), "the French documentation does not have the same blocks and links as the English one");
+  for (const english of [...Object.keys(dictionary.texts), ...dictionary.same]) expect(used.has(english), `fr.json translates a sentence that is not there any more: "${english}"`);
+  if (architecture) checkDrawing(JSON.stringify(french.file("architecture")), "on the French drawing");
+}
+function checkInterface() {
+  const dictionary = JSON.parse(read("src/i18n/interface.fr.json"));
+  const chapters = [...JSON.stringify(all).matchAll(/"report:([^"]+)"/g)].map(([, name]) => name);
+  const words = new Set([...interfaceWords().keys(), ...chapters, ...all.flatMap(({ profile }) => [...(profile?.categories ?? []), ...(profile?.links ?? []).map((link) => link.label)])]);
+  for (const english of words) expect(dictionary[english], `no French for "${english}"`);
+  for (const [english, french] of Object.entries(dictionary)) {
+    expect(words.has(english), `nobody says "${english}" any more`);
+    expect(holesOf(english) === holesOf(french), `"${french}" does not have the same {names} as the English`);
+  }
 }
 
 // The light and the objects of a project. A thing is drawn once in a drawing, so that every part
@@ -233,7 +270,10 @@ for (const one of all) {
   checkLook(one);
   checkStory(one);
   checkOwnFiles(one);
+  checkFrench(one);
 }
+project = "src/i18n/interface.fr.json";
+checkInterface();
 project = "src/data/profile.js";
 for (const { group, items } of stack) for (const id of items) expect(technologies[id], `unknown technology "${id}" in ${group}`);
 for (const item of experience) if (item.project) expect(slugs.includes(item.project), `"${item.title}" links to the unknown project "${item.project}"`);
@@ -248,5 +288,5 @@ if (problems.length) {
 const count = (list) => all.reduce((sum, one) => sum + list(one).length, 0);
 console.log(
   `${all.length} projects agree: ${count((p) => p.architecture?.components ?? [])} parts, ${count((p) => p.architecture?.connections ?? [])} connections, ` +
-    `${count((p) => p.challenges)} challenges, ${count((p) => p.decisions)} decisions.`
+    `${count((p) => p.challenges)} challenges, ${count((p) => p.decisions)} decisions. All of it in French too.`
 );

@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App, { prepare } from './App'
+import { LANGUAGES, bare, languageAt } from './i18n/language'
 import './index.css'
 
 // The site used to live at /portfolio-3D/. Old links (CVs, LinkedIn) land here through
@@ -14,9 +15,14 @@ if (legacy) {
 const { pathname, search, hash } = window.location
 if (/^\/.+\/$/.test(pathname)) window.history.replaceState(null, '', pathname.replace(/\/+$/, '') + search + hash)
 
+// The first part of the address is the language, and all the links of the page stay in it
+const code = languageAt(pathname)
+const page = bare(pathname.replace(/(.)\/+$/, '$1'))
+document.documentElement.lang = code
+
 const app = (
   <React.StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') + LANGUAGES[code].root}>
       <App />
     </BrowserRouter>
   </React.StrictMode>
@@ -27,7 +33,7 @@ const app = (
 // meanwhile. With a choice in the address (?tech=, or #a-branch of the tree) the page is not the one
 // in the file: it is drawn anew. If a part could not be downloaded, the page says so itself.
 const root = document.getElementById('root')
-const asWritten = root.hasChildNodes() && !search && !(hash && pathname.startsWith('/projects') && !pathname.startsWith('/projects/'))
+const asWritten = root.hasChildNodes() && !search && !(hash && page === '/projects')
 prepare(window.location.pathname)
   .catch(() => {})
   .then(() =>

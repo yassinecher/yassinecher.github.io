@@ -2,30 +2,31 @@
 // lights up, which way it runs. No drawing here, only the project's own data.
 
 import { tech } from "../data/technologies.js";
+import { msg, t } from "../i18n/language.js";
 
 export const KINDS = {
-  web: "Web application",
-  mobile: "Mobile screen",
-  server: "Server",
-  proxy: "Reverse proxy",
-  gateway: "API gateway",
-  registry: "Service registry",
-  service: "Service",
-  module: "Module",
-  job: "Scheduled job",
-  ai: "AI service",
-  database: "Database",
-  broker: "Message broker",
-  storage: "File storage",
-  external: "Another company's service",
-  identity: "Sign-in and permissions",
-  file: "File",
-  device: "Device",
+  web: msg("Web application"),
+  mobile: msg("Mobile screen"),
+  server: msg("Server"),
+  proxy: msg("Reverse proxy"),
+  gateway: msg("API gateway"),
+  registry: msg("Service registry"),
+  service: msg("Service"),
+  module: msg("Module"),
+  job: msg("Scheduled job"),
+  ai: msg("AI service"),
+  database: msg("Database"),
+  broker: msg("Message broker"),
+  storage: msg("File storage"),
+  external: msg("Another company's service"),
+  identity: msg("Sign-in and permissions"),
+  file: msg("File"),
+  device: msg("Device"),
 };
 
 /** Who made a part, on a team project. Another company's service is connected, not made. */
 export const madeBy = ({ by, outside }) =>
-  by && (outside ? { me: "Connected by me", team: "Connected by a teammate", both: "Connected by the team" } : { me: "My work", team: "The work of a teammate", both: "Shared with my teammates" })[by];
+  by && (outside ? { me: t("Connected by me"), team: t("Connected by a teammate"), both: t("Connected by the team") } : { me: t("My work"), team: t("The work of a teammate"), both: t("Shared with my teammates") })[by];
 
 /** Drawn in outline only: what belongs to others, was never built, or is only stated. */
 export const isHollow = (part) => part.outside || ["planned", "unknown", "stated"].includes(part.status);
@@ -35,7 +36,7 @@ export function indexArchitecture(architecture, drawing) {
   // In a sentence, "account to account" says nothing when a service and its database share a name
   const shared = (c) => c.kind === "database" && architecture.components.some((other) => other !== c && other.name === c.name);
   const parts = architecture.components
-    .map((c) => ({ ...c, called: shared(c) ? `${c.name} database` : c.name, n: drawing.boxes[c.id].n, box: drawing.boxes[c.id], object: drawing.objects?.[c.id], technologies: (c.tech ?? []).map(tech) }))
+    .map((c) => ({ ...c, called: shared(c) ? t("{name} database", { name: c.name }) : c.name, n: drawing.boxes[c.id].n, box: drawing.boxes[c.id], object: drawing.objects?.[c.id], technologies: (c.tech ?? []).map(tech) }))
     .sort((a, b) => a.n - b.n);
   const partById = Object.fromEntries(parts.map((p) => [p.id, p]));
   const lines = architecture.connections;
@@ -101,8 +102,9 @@ export function highlight(index, { flow, step, pick, technology }) {
     parts.set(l.from, "near").set(l.to, "near");
   } else if (pick?.kind === "mine") {
     for (const p of index.parts) if (p.by === "me" || p.by === "both") parts.set(p.id, p.by === "me" && !p.outside ? "on" : "near");
-  } else if (technology) {
-    for (const p of index.parts) if (p.technologies.some((t) => t.id === technology)) parts.set(p.id, "on");
+  } else if (technology && index.parts.some((p) => p.technologies.some((one) => one.id === technology))) {
+    // (Docker, for example, holds the parts: none of them is made with it, so nothing is dimmed)
+    for (const p of index.parts) if (p.technologies.some((one) => one.id === technology)) parts.set(p.id, "on");
   } else return null;
   return { parts, lines };
 }
@@ -125,9 +127,9 @@ export function describe(part, index) {
   const into = index.into(part.id);
   const out = index.outOf(part.id);
   return [
-    `${KINDS[part.kind]}.`,
-    into.length ? `Receives from ${names(into, "from")}.` : "",
-    out.length ? `Sends to ${names(out, "to")}.` : "",
+    `${t(KINDS[part.kind])}.`,
+    into.length ? t("Receives from {parts}.", { parts: names(into, "from") }) : "",
+    out.length ? t("Sends to {parts}.", { parts: names(out, "to") }) : "",
   ]
     .filter(Boolean)
     .join(" ");

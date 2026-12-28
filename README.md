@@ -10,6 +10,7 @@ My portfolio. Each project has a case study, and nearly every one has a drawing 
 - **A page for each project** under `/projects/<slug>`: a summary to read in two minutes, then the decisions, the problems and their solutions, with links to the files that prove them.
 - **A drawing for each architecture**, as a plan, as a 3D model and as a list. On a phone it is one column that opens in place. Every part is an object of its own: a safe for the accounts, a bell for the notifications. Choose one to see who it talks to, or follow a request step by step.
 - **A home page with a 3D room**, where I type, drink coffee and answer when I am called. The room comes from [My Room in 3D](https://github.com/brunosimon/my-room-in-3d) by Bruno Simon.
+- **English and French**: the French pages are under `/fr`, and the menu switches from a page to the same one in the other language.
 - **Daylight and evening**: the site follows the hour in Tunis, or the switch in the menu.
 
 ## How it is organised
@@ -21,6 +22,7 @@ My portfolio. Each project has a case study, and nearly every one has a drawing 
 | [`src/design-system`](src/design-system/README.md) | Colours, type, shared components, and what each colour means |
 | `src/components`, `src/pages` | The blocks of a case study, the menu, the pages |
 | `src/scene` | The 3D room of the home page |
+| `src/i18n` | The two languages: which one a page is in, and the French words of the menus and buttons |
 | `src/data` | My profile, and the names of the technologies |
 | `vite-plugins` | What is prepared when the site is built: the way of each line, the objects, the texts, and one file per address with its own title and text |
 | [`scripts/shrink`](scripts/shrink/README.md) | Makes the light copies of the 3D models, pictures and fonts that the site serves |
@@ -48,7 +50,7 @@ npm ci
 npm run dev
 ```
 
-`npm run check` reads all the projects and says where two facts disagree. `npm run build` runs it first, then builds the site in `dist`.
+`npm run check` reads all the projects and says where two facts disagree, or where a sentence has no French. `npm run build` runs it first, then builds the site in `dist`.
 
 ## Deployment
 

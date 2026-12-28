@@ -66,6 +66,14 @@
     align-items: center;
     gap: 0.25rem;
   }
+  .language {
+    padding-block: 0.5rem; /* easy to touch */
+    margin-right: 0.25rem;
+  }
+  .language:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
   .icon-button {
     display: grid;
     place-items: center;
@@ -157,7 +165,7 @@
     width: 4rem;
   }
   .site-menu .site-switches {
-    margin: 0.75rem 0 0 -0.625rem;
+    margin-top: 0.75rem;
   }
   /* Over the room it stays at the top, on plain ground */
   .site-nav[data-tone="room"] {

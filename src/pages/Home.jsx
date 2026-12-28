@@ -8,18 +8,19 @@ import { RoomFx } from "../components/RoomFx";
 import { AllProjectsCard, ProjectCard } from "../components/project/ProjectCard";
 import { SECTIONS, SiteNav, sectionIndex } from "../components/site/Nav";
 import { education, experience, languages, profile, stack } from "../data/profile";
-import { technologies } from "../data/technologies";
+import { nameOf } from "../data/technologies";
+import { msg, named, rich, t } from "../i18n/language";
 import { useLight } from "../lib/light";
 import { usePlace } from "../lib/place";
 import { sceneEveningAtom, useLights } from "../lib/theme";
-import { SITE } from "../lib/titles";
+import { aboutSite } from "../lib/titles";
 import { tunisTime } from "../lib/tunis";
 import { cvUrl } from "../lib/cv";
 import { useMedia } from "../lib/useMedia";
 import { usePageTitle } from "../lib/usePageTitle";
 import { warmPages } from "../lib/warm";
 import { featured, projectsUsing } from "../projects";
-import { thumbs } from "../projects/thumbs";
+import { thumbOf } from "../projects/thumbs";
 import { fetchRoom } from "../scene/files";
 import { homeSectionAtom } from "../state";
 
@@ -36,26 +37,26 @@ const LIGHTS = { intro: "#8f3a1c", experience: "#6d4d10", skills: "#8c2f4d", con
 
 // What he says (in the note by his head) for each mood
 const MOOD_LINES = {
-  interested: "go on…",
-  love: "thanks! talk soon",
-  upset: "hmm, that didn't send",
-  annoyed: "just a sec, compiling…",
-  startled: "one moment!",
-  reading: "reading along…",
-  greeting: "hi, I'm Yassine!",
+  interested: msg("go on…"),
+  love: msg("thanks! talk soon"),
+  upset: msg("hmm, that didn't send"),
+  annoyed: msg("just a sec, compiling…"),
+  startled: msg("one moment!"),
+  reading: msg("reading along…"),
+  greeting: msg("hi, I'm Yassine!"),
 };
 // Hovering him while he works, and poking him (a click)
-const ANNOYED_LINES = ["just a sec, compiling…", "after this commit…", "deep in a bug, one sec"];
+const ANNOYED_LINES = [msg("just a sec, compiling…"), msg("after this commit…"), msg("deep in a bug, one sec")];
 // Arriving at contact: the first time, then coming back
-const GREETINGS = ["hi, I'm Yassine!", "hey, welcome back", "good to see you again"];
+const GREETINGS = [msg("hi, I'm Yassine!"), msg("hey, welcome back"), msg("good to see you again")];
 // Clicking him while he's facing you: he's all yours, never "one moment"
-const FRIENDLY = ["hey! I'm listening", "yes? go ahead", "I'm all yours", "ask me anything"];
-const STARTLED_LINES = ["one moment!", "be right with you", "just finishing this"];
+const FRIENDLY = [msg("hey! I'm listening"), msg("yes? go ahead"), msg("I'm all yours"), msg("ask me anything")];
+const STARTLED_LINES = [msg("one moment!"), msg("be right with you"), msg("just finishing this")];
 // Showing a project: something true about it, from the project data
 const excitedLine = (project, count) => {
   const live = project.links.some((link) => /live/i.test(link.label));
   const [first, second] = project.technologies;
-  const lines = [live ? "it's live, go try it" : null, `${first.name} and ${second.name}`, "ask me about this one"];
+  const lines = [live ? t("it's live, go try it") : null, t("{some} and {last}", { some: first.name, last: second.name }), t("ask me about this one")];
   const usable = lines.filter(Boolean);
   return usable[count % usable.length];
 };
@@ -68,7 +69,7 @@ const PHONE = "(max-width: 63.9375rem)";
 // A small note while the room is on its way; the room fades in once it has been drawn
 const RoomLoader = ({ barRef, done }) => (
   <div aria-hidden className="room-loader" data-done={done}>
-    <span>Setting up the room</span>
+    <span>{t("Setting up the room")}</span>
     <span ref={barRef} className="room-loader-bar" />
   </div>
 );
@@ -109,14 +110,13 @@ const Intro = ({ onJump }) => {
     <>
       <h1 className="title-1 home-name">Yassine Cherni</h1>
       <p className="lead">
-        I'm a full-stack software engineer in Tunisia. I build whole systems: the services, their databases, the web
-        applications and the pipelines that ship them.
+        {t("I'm a full-stack software engineer in Tunisia. I build whole systems: the services, their databases, the web applications and the pipelines that ship them.")}
       </p>
       <div className="actions">
-        <a className="button" href="#work" onClick={to("work")}>See my projects</a>
-        <a className="link" href="#contact" onClick={to("contact")}>Write to me</a>
+        <a className="button" href="#work" onClick={to("work")}>{t("See my projects")}</a>
+        <a className="link" href="#contact" onClick={to("contact")}>{t("Write to me")}</a>
       </div>
-      <p className="read home-second">Most of them are drawn here from their own code, so you can see how they work before you ask.</p>
+      <p className="read home-second">{t("Most of them are drawn here from their own code, so you can see how they work before you ask.")}</p>
     </>
   );
 };
@@ -125,8 +125,8 @@ const Intro = ({ onJump }) => {
 // in the middle of the page (Home).
 const Work = ({ cards, selected, setSelected }) => (
   <>
-    <h2 className="title-2">Selected projects</h2>
-    <p className="home-hint">The one that is lit is on my monitor.</p>
+    <h2 className="title-2">{t("Selected projects")}</h2>
+    <p className="home-hint">{t("The one that is lit is on my monitor.")}</p>
     <ol className="picks">
       {featured.map((project, i) => (
         <li
@@ -148,13 +148,13 @@ const Dated = ({ items }) => (
   <ol className="dated">
     {items.map((item) => (
       <li key={item.title + item.period}>
-        <span className="quiet">{item.period}</span>
+        <span className="quiet">{named(item.period)}</span>
         <div>
-          <h3>{item.title}</h3>
-          <p className="quiet">{item.org}</p>
-          {item.text && <p className="dated-text">{item.text}</p>}
+          <h3>{t(item.title)}</h3>
+          <p className="quiet">{named(item.org)}</p>
+          {item.text && <p className="dated-text">{t(item.text)}</p>}
           {item.project && (
-            <Link to={`/projects/${item.project}`} className="link print:hidden">See what I built</Link>
+            <Link to={`/projects/${item.project}`} className="link print:hidden">{t("See what I built")}</Link>
           )}
         </div>
       </li>
@@ -164,35 +164,35 @@ const Dated = ({ items }) => (
 
 const Experience = () => (
   <>
-    <h2 className="title-2">Experience</h2>
+    <h2 className="title-2">{t("Experience")}</h2>
     <Dated items={experience} />
-    <h2 className="title-3 home-sub">Studies</h2>
+    <h2 className="title-3 home-sub">{t("Studies")}</h2>
     <Dated items={education} />
   </>
 );
 
 const Skills = () => (
   <>
-    <h2 className="title-2">What I work with</h2>
-    <p className="home-hint">Each name opens the projects that use it, with the parts it makes marked on their drawings.</p>
+    <h2 className="title-2">{t("What I work with")}</h2>
+    <p className="home-hint">{t("Each name opens the projects that use it, with the parts it makes marked on their drawings.")}</p>
     <dl className="skills">
       {stack.map((group) => (
         <div key={group.group}>
-          <dt>{group.group}</dt>
+          <dt>{t(group.group)}</dt>
           <dd>
             {group.items.map((id) =>
               projectsUsing(id).length ? (
-                <Link key={id} className="link" to={`/projects?tech=${id}`}>{technologies[id]}</Link>
+                <Link key={id} className="link" to={`/projects?tech=${id}`}>{nameOf(id)}</Link>
               ) : (
-                <span key={id}>{technologies[id]}</span>
+                <span key={id}>{nameOf(id)}</span>
               )
             )}
           </dd>
         </div>
       ))}
       <div>
-        <dt>I speak</dt>
-        <dd>{languages.map((l) => <span key={l.name}>{l.name} ({l.level})</span>)}</dd>
+        <dt>{t("I speak")}</dt>
+        <dd>{languages.map((l) => <span key={l.name}>{t(l.name)} ({named(l.level)})</span>)}</dd>
       </div>
     </dl>
   </>
@@ -229,13 +229,13 @@ const Contact = ({ mailRef, feel }) => {
   const pause = useRef(0);
   useEffect(() => () => clearTimeout(pause.current), []);
   const react = (key, value) => {
-    let line = "go on…";
+    let line = t("go on…");
     if (key === "name") {
       const first = value.trim().split(/\s+/)[0].slice(0, 16);
-      line = first.length > 1 ? `nice to meet you, ${first}!` : "and your name is…?";
+      line = first.length > 1 ? t("nice to meet you, {name}!", { name: first }) : t("and your name is…?");
     }
-    if (key === "email") line = value.includes("@") ? "got it, I'll reply there" : "and your email?";
-    if (key === "message") line = value.length > 140 ? "tell me more, I'm all ears" : "sounds interesting";
+    if (key === "email") line = value.includes("@") ? t("got it, I'll reply there") : t("and your email?");
+    if (key === "message") line = value.length > 140 ? t("tell me more, I'm all ears") : t("sounds interesting");
     feel("interested", 3200, { look: true, line });
   };
   const mirror = (key) => (e) => {
@@ -268,7 +268,7 @@ const Contact = ({ mailRef, feel }) => {
   const draft = () => {
     const { name, email, message } = mailRef.current;
     const body = [message, [name, email].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
-    return `mailto:${profile.email}?subject=${encodeURIComponent("Hello from your portfolio")}&body=${encodeURIComponent(body)}`;
+    return `mailto:${profile.email}?subject=${encodeURIComponent(t("Hello from your portfolio"))}&body=${encodeURIComponent(body)}`;
   };
   const time = useTunisTime();
   const Field = (name, label, props = {}) => {
@@ -283,65 +283,67 @@ const Contact = ({ mailRef, feel }) => {
 
   return (
     <>
-      <h2 className="title-2">Write to me</h2>
+      <h2 className="title-2">{t("Write to me")}</h2>
       <p className="read home-second">
-        About a full-stack role, a project, or one of these systems. What you write appears on my monitor as you type.
+        {t("About a full-stack role, a project, or one of these systems. What you write appears on my monitor as you type.")}
       </p>
       {state.succeeded ? (
-        <p className="lead contact-done" role="status">Thank you. It just landed on my screen, and I will answer soon.</p>
+        <p className="lead contact-done" role="status">{t("Thank you. It just landed on my screen, and I will answer soon.")}</p>
       ) : (
         // (the address is for a visitor who sends it before the application has arrived)
         <form onSubmit={submit} action="https://formspree.io/f/mgegpwwl" method="POST" className="contact-form">
-          {Field("name", "Your name", { autoComplete: "name" })}
-          {Field("email", "Your e-mail", { type: "email", autoComplete: "email" })}
-          {Field("message", "Your message", { rows: 4 })}
+          {Field("name", t("Your name"), { autoComplete: "name" })}
+          {Field("email", t("Your e-mail"), { type: "email", autoComplete: "email" })}
+          {Field("message", t("Your message"), { rows: 4 })}
           <ValidationError className="field-wide contact-error" errors={state.errors} />
           {failed && (
             <div role="alert" className="field-wide contact-failed">
-              <p className="title-3">Your message was not sent</p>
+              <p className="title-3">{t("Your message was not sent")}</p>
               <p>
-                Nothing is lost. Send it straight to <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>: it is
-                already written.
+                {rich("Nothing is lost. Send it straight to {address}: it is already written.", {
+                  address: <a key="address" href={`mailto:${profile.email}`} className="link">{profile.email}</a>,
+                })}
               </p>
               <div className="actions">
-                <a href={draft()} className="button button-line">Open it in my mail app</a>
-                <button type="button" onClick={copy} className="link">{copied ? "Address copied" : "Copy the address"}</button>
+                <a href={draft()} className="button button-line">{t("Open it in my mail app")}</a>
+                <button type="button" onClick={copy} className="link">{copied ? t("Address copied") : t("Copy the address")}</button>
               </div>
             </div>
           )}
           <button disabled={state.submitting} className="button">
-            {state.submitting ? "Sending…" : failed ? "Send it again" : "Send"}
+            {state.submitting ? t("Sending…") : failed ? t("Send it again") : t("Send")}
           </button>
         </form>
       )}
       <dl className="skills contact-ways-list">
         <div>
-          <dt>E-mail</dt>
+          <dt>{t("E-mail")}</dt>
           <dd>
             <a href={`mailto:${profile.email}`} className="link">{profile.email}</a>
-            <button type="button" onClick={copy} className="link print:hidden">{copied ? "Copied" : "Copy"}</button>
+            <button type="button" onClick={copy} className="link print:hidden">{copied ? t("Copied") : t("Copy")}</button>
           </dd>
         </div>
         <div>
-          <dt>Phone</dt>
+          <dt>{t("Phone")}</dt>
           <dd>
             <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="link">{profile.phone}</a>
-            {time && <span className="quiet">it is {time} here</span>}
+            {time && <span className="quiet">{t("it is {time} here", { time })}</span>}
           </dd>
         </div>
         <div>
-          <dt>Elsewhere</dt>
+          <dt>{t("Elsewhere")}</dt>
           <dd>
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className="link">LinkedIn</a>
             <a href={profile.github} target="_blank" rel="noreferrer" className="link">GitHub</a>
-            {cvUrl && <a href={cvUrl} download className="link">Download my CV</a>}
+            {cvUrl && <a href={cvUrl} download className="link">{t("Download my CV")}</a>}
           </dd>
         </div>
       </dl>
       <p className="quiet credit">
-        The room and its baked light come from{" "}
-        <a href="https://github.com/brunosimon/my-room-in-3d" target="_blank" rel="noreferrer" className="link">Bruno Simon's My Room in 3D</a>.{" "}
-        <Link to="/projects/portfolio-3d" className="link">How I built the rest</Link>.
+        {rich("The room and its baked light come from {source}.", {
+          source: <a key="source" href="https://github.com/brunosimon/my-room-in-3d" target="_blank" rel="noreferrer" className="link">Bruno Simon's My Room in 3D</a>,
+        })}{" "}
+        <Link to="/projects/portfolio-3d" className="link">{t("How I built the rest")}</Link>.
       </p>
     </>
   );
@@ -350,7 +352,7 @@ const Contact = ({ mailRef, feel }) => {
 // ---------------------------------------------------------------------------------------------
 
 export const Home = () => {
-  usePageTitle(SITE);
+  usePageTitle(aboutSite());
   usePlace();
   const [requested, setRequested] = useAtom(homeSectionAtom);
   const sectionEls = useRef([]);
@@ -548,7 +550,7 @@ export const Home = () => {
   useEffect(() => setSceneEvening(active === CONTACT), [active]);
   useEffect(() => () => setSceneEvening(false), []);
 
-  const feel = useCallback((name, ms, { look = false, line = MOOD_LINES[name] } = {}) => {
+  const feel = useCallback((name, ms, { look = false, line = MOOD_LINES[name] && t(MOOD_LINES[name]) } = {}) => {
     const now = performance.now();
     const m = moodRef.current;
     if (m.name !== name || now > m.until) m.at = now; // a new feeling starts over; the same one lasts longer
@@ -584,7 +586,7 @@ export const Home = () => {
       const hello = () => {
         const m = moodRef.current;
         if (performance.now() > m.until || m.name === "annoyed" || m.name === "excited") {
-          feel("greeting", 3000, { look: true, line: GREETINGS[Math.min(pokes.current.hello, GREETINGS.length - 1)] });
+          feel("greeting", 3000, { look: true, line: t(GREETINGS[Math.min(pokes.current.hello, GREETINGS.length - 1)]) });
           pokes.current.hello++;
         }
       };
@@ -602,7 +604,7 @@ export const Home = () => {
   useEffect(() => {
     const p = featured[selected];
     screenRef.current = {
-      project: active === WORK ? { slug: p.slug, title: p.title, technologies: p.technologies, light: p.light, thumb: thumbs[p.folder] } : null,
+      project: active === WORK ? { slug: p.slug, title: p.title, technologies: p.technologies, light: p.light, thumb: thumbOf(p.folder) } : null,
       mail: active === CONTACT ? mailRef.current : null,
     };
   }, [active, selected]);
@@ -635,7 +637,7 @@ export const Home = () => {
     if (attentionRef.current.hold || (busy && m.name === "reading")) return;
     if (busy && m.name !== "annoyed" && m.name !== "excited") return;
     if (!busy || m.name !== "annoyed") pokes.current.hover++;
-    feel("annoyed", 2400, { line: ANNOYED_LINES[pokes.current.hover % ANNOYED_LINES.length] });
+    feel("annoyed", 2400, { line: t(ANNOYED_LINES[pokes.current.hover % ANNOYED_LINES.length]) });
   };
   const poke = () => {
     // mid-sip: the mug goes down first, then he answers
@@ -648,7 +650,7 @@ export const Home = () => {
     // Facing you already (contact, or turned to you as you write): a friendly hello, not "wait"
     const facing = attentionRef.current.hold || (performance.now() < m.until && ["interested", "greeting", "love", "reading"].includes(m.name));
     if (facing) {
-      feel("greeting", 2600, { look: true, line: FRIENDLY[pokes.current.click++ % FRIENDLY.length] });
+      feel("greeting", 2600, { look: true, line: t(FRIENDLY[pokes.current.click++ % FRIENDLY.length]) });
       return;
     }
     if (performance.now() < m.until && m.name === "startled") return;
@@ -656,7 +658,7 @@ export const Home = () => {
     // Out of the way of his face while he answers (it comes back when the pointer does)
     const tip = document.getElementById("room-tip");
     if (tip) tip.dataset.show = "false";
-    feel("startled", 3600, { look: true, line: STARTLED_LINES[(pokes.current.click - 1) % STARTLED_LINES.length] });
+    feel("startled", 3600, { look: true, line: t(STARTLED_LINES[(pokes.current.click - 1) % STARTLED_LINES.length]) });
   };
 
   // Clicking things in the room
@@ -669,7 +671,7 @@ export const Home = () => {
 
   return (
     <div className="home on-page" data-at={SECTIONS[active].id}>
-      <a href="#work" className="button skip-link">Go to the projects</a>
+      <a href="#work" className="button skip-link">{t("Go to the projects")}</a>
       <SiteNav tone="room" active={SECTIONS[active].id} onJump={jump} />
       {/* The room: behind everything on a wide screen; on a phone, its own panel under the header,
           above the text, so it's always in view and can be tapped (and dragged to look around) */}
@@ -699,10 +701,10 @@ export const Home = () => {
           </RoomBoundary>
         </div>
         {phone && sceneReady && (
-          <p className="room-hint" data-gone={touched || active > 0}>Tap things in the room, drag to look around</p>
+          <p className="room-hint" data-gone={touched || active > 0}>{t("Tap things in the room, drag to look around")}</p>
         )}
         <RoomLoader barRef={loaderBar} done={sceneReady || sceneFailed} />
-        {sceneFailed && <p className="room-missing">This is a picture of my room. The room itself is in 3D, and this browser could not show it.</p>}
+        {sceneFailed && <p className="room-missing">{t("This is a picture of my room. The room itself is in 3D, and this browser could not show it.")}</p>}
       </div>
 
       {/* The text column stays on plain ground: the room fades out behind it (wide screens) */}
@@ -714,7 +716,7 @@ export const Home = () => {
         className="pointer-events-none fixed left-0 top-0 z-10 hidden xl:block opacity-0 transition-opacity duration-500"
         style={{ willChange: "transform" }}
       >
-        <span className="avatar-note-text">that's me, writing Java</span>
+        <span className="avatar-note-text">{t("that's me, writing Java")}</span>
         <svg viewBox="0 0 200 170" className="avatar-note-arrow" aria-hidden="true">
           <path d="M84 22 C 130 30, 170 80, 186 150" />
           <path d="M174 140 L186 152 L192 136" />

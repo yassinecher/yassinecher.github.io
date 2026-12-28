@@ -10,10 +10,21 @@ One folder for each project. A fact is written here once, and everything on the 
 | `decisions.json` | The choices: situation, decision, `why`, consequences. `whyStatus: "inferred"` when the reason is not written anywhere |
 | `documentation.mdx` | The text of the page. It calls the facts with the blocks below and does not copy them |
 | `look.json` | How it looks: its light, its emblem, and the object of each part. No facts here |
+| `fr.json` | The French of every sentence in the files above |
 
 Three files are about all of them: [tree.js](tree.js) has the branches and the order, [chapters.js](chapters.js) says which chapter each section belongs to, and [index.js](index.js) is where the pages read the projects from.
 
 `project.json`, `look.json` and `documentation.mdx` are required. A project without `architecture.json` has a page without a drawing, which is better than a drawing that was guessed.
+
+## In French
+
+The facts are written once, in English. `fr.json` gives the French of each sentence, by its English words; `same` lists what is not translated, such as the name of a class:
+
+```json
+{ "texts": { "Reads the token of each request.": "Lit le jeton de chaque requête." }, "same": ["OffresService"] }
+```
+
+After a change of a sentence, `npm run check` says which ones have no French, and which French is about a sentence that is gone. Type normal spaces before `:` and `?`: the ones that do not break are put in by the build. The titles of the sections are in [sections.fr.json](../i18n/sections.fr.json), the words of the menus and buttons in [interface.fr.json](../i18n/interface.fr.json).
 
 ## What may be written
 

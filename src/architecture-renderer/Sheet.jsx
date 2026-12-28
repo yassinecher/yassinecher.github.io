@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Segmented } from "../design-system/Segmented.jsx";
+import { t } from "../i18n/language.js";
 import { useMedia } from "../lib/useMedia.js";
 import { Column } from "./Column.jsx";
 import { Key } from "./Key.jsx";
@@ -47,7 +48,7 @@ export const Sheet = ({ viewer, project, loadSolids }) => {
   // The build does not know who will read: it writes both, and column.css shows one of them
   const phone = useMedia(PHONE, null);
   return (
-    <section ref={viewer.sheetRef} id="drawing" aria-label="The architecture" className="sheet">
+    <section ref={viewer.sheetRef} id="drawing" aria-label={t("The architecture")} className="sheet">
       {phone !== false && <Column viewer={viewer} project={project} />}
       {phone !== true && <Board viewer={viewer} project={project} loadSolids={loadSolids} />}
     </section>
@@ -101,9 +102,9 @@ const Board = ({ viewer, project, loadSolids }) => {
   }, [offered]);
 
   const views = [
-    { id: "plan", label: "Plan" },
-    ...(offered ? [{ id: "model", label: "3D model" }] : []),
-    { id: "list", label: "Parts list" },
+    { id: "plan", label: t("Plan") },
+    ...(offered ? [{ id: "model", label: t("3D model") }] : []),
+    { id: "list", label: t("Parts list") },
   ];
   const choose = (id) => {
     remember(id);
@@ -113,10 +114,10 @@ const Board = ({ viewer, project, loadSolids }) => {
     <div className="board">
       <div className="sheet-wide">
         <div className="sheet-tools">
-          <Segmented label="How to look at it" options={views} value={view} onChange={choose} />
+          <Segmented label={t("How to look at it")} options={views} value={view} onChange={choose} />
           {index.flows.length > 0 && (
-            <div className="flow-picks" role="group" aria-label="Follow a request">
-              <span className="strip-quiet">Follow a request:</span>
+            <div className="flow-picks" role="group" aria-label={t("Follow a request")}>
+              <span className="strip-quiet">{t("Follow a request:")}</span>
               {index.flows.map((f) => (
                 <button key={f.id} type="button" className="link flow-pick" aria-pressed={flow?.id === f.id} onClick={() => (flow?.id === f.id ? clear() : follow(f.id))}>
                   {f.title}
@@ -126,7 +127,7 @@ const Board = ({ viewer, project, loadSolids }) => {
           )}
           {index.team && (
             <button type="button" className="link flow-pick" aria-pressed={pick?.kind === "mine"} onClick={pickMine}>
-              Show my parts
+              {t("Show my parts")}
             </button>
           )}
         </div>

@@ -27,6 +27,19 @@
       ]
     },
     {
+      "id": "two-languages",
+      "title": "French at its own address",
+      "status": "verified",
+      "context": "The site was in English only, and I wanted all of it in French too, the drawings included.",
+      "decision": "Every page exists twice, and the French one is under /fr. English stays the source: a file next to each project gives the French of each sentence, and the drawings are laid out again for the longer names.",
+      "why": "A page translated in the browser after it opened would first show the wrong language, and search engines would not find it. And if I had copied the projects to translate them, a correction made on one side would be forgotten on the other. This way the facts exist once, and only the words are double.",
+      "consequences": "An English page downloads nothing more. But a sentence cannot be changed without its French: the check stops the build.",
+      "evidence": [
+        "code:vite-plugins/french.js",
+        "code:src/i18n/language.js"
+      ]
+    },
+    {
       "id": "flat-first",
       "title": "The plan first, the model second",
       "status": "verified",

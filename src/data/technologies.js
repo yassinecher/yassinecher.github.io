@@ -1,10 +1,12 @@
+import { msg, named } from "../i18n/language.js";
+
 // Every technology on the site, once. Projects (src/projects/*), their architectures and the list
 // of what I work with all refer to these ids, so a name is never written two ways;
 // `npm run check` (part of the build) fails if an id is unknown.
 
 export const groups = [
   {
-    name: "Languages",
+    name: msg("Languages"),
     items: {
       java: "Java",
       typescript: "TypeScript",
@@ -14,7 +16,7 @@ export const groups = [
     },
   },
   {
-    name: "Back end",
+    name: msg("Back end"),
     items: {
       "spring-boot": "Spring Boot",
       "spring-cloud-gateway": "Spring Cloud Gateway",
@@ -33,7 +35,7 @@ export const groups = [
     },
   },
   {
-    name: "Front end",
+    name: msg("Front end"),
     items: {
       nextjs: "Next.js",
       react: "React",
@@ -58,7 +60,7 @@ export const groups = [
     },
   },
   {
-    name: "Data and messages",
+    name: msg("Data and messages"),
     items: {
       postgresql: "PostgreSQL",
       mysql: "MySQL",
@@ -69,11 +71,11 @@ export const groups = [
       rabbitmq: "RabbitMQ",
       minio: "MinIO",
       cloudinary: "Cloudinary",
-      "realtime-cloud": "Real-time cloud",
+      "realtime-cloud": msg("Real-time cloud"),
     },
   },
   {
-    name: "Accounts and calls",
+    name: msg("Accounts and calls"),
     items: {
       nextauth: "NextAuth",
       "firebase-auth": "Firebase Auth",
@@ -81,7 +83,7 @@ export const groups = [
     },
   },
   {
-    name: "Building and running",
+    name: msg("Building and running"),
     items: {
       docker: "Docker",
       kubernetes: "Kubernetes",
@@ -95,13 +97,13 @@ export const groups = [
     },
   },
   {
-    name: "AI and machine learning",
+    name: msg("AI and machine learning"),
     items: {
-      llm: "Language models",
+      llm: msg("Language models"),
       openai: "OpenAI API",
       gemini: "Gemini",
       whisper: "faster-whisper",
-      "machine-learning": "Machine learning",
+      "machine-learning": msg("Machine learning"),
       sklearn: "scikit-learn",
       pandas: "pandas",
       numpy: "NumPy",
@@ -110,13 +112,13 @@ export const groups = [
     },
   },
   {
-    name: "Mobile and devices",
+    name: msg("Mobile and devices"),
     items: {
       flutter: "Flutter",
       getx: "GetX",
       "fl-chart": "fl_chart",
-      sensors: "Sensors",
-      microcontrollers: "Microcontrollers",
+      sensors: msg("Sensors"),
+      microcontrollers: msg("Microcontrollers"),
     },
   },
 ];
@@ -124,13 +126,16 @@ export const groups = [
 /** id → name */
 export const technologies = Object.assign({}, ...groups.map((group) => group.items));
 
+/** Its name in the language of the page */
+export const nameOf = (id) => named(technologies[id]);
+
 /** Written on a part only when it has nothing more precise: "Spring Boot" already says Java. */
 export const isLanguage = (id) => id in groups[0].items;
 
 /** "spring-boot@3" → { id: "spring-boot", name: "Spring Boot", label: "Spring Boot 3" } */
 export const tech = (reference) => {
   const [id, version] = reference.split("@");
-  const name = technologies[id];
+  const name = nameOf(id);
   if (!name) throw new Error(`Unknown technology "${reference}"`);
   return { id, name, label: version ? `${name} ${version}` : name };
 };

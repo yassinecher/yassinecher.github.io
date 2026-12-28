@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Thumbnail } from "../../architecture-renderer/Thumbnail";
 import { Emblem } from "../../design-system/Emblem";
 import { Evidence } from "../../design-system/Evidence";
+import { msg, t } from "../../i18n/language";
 import { warm } from "../../lib/warm";
 import { inWords, inside } from "../../lib/words";
 import { projects } from "../../projects";
@@ -9,9 +10,9 @@ import { emblems, objects } from "../../projects/emblems";
 import { branches } from "../../projects/tree";
 
 const LEVEL = {
-  source: ["verified", "Drawn from the source code"],
-  partial: ["inferred", "Part of the source code is missing"],
-  stated: ["stated", "From my CV, no code to read"],
+  source: ["verified", msg("Drawn from the source code")],
+  partial: ["inferred", msg("Part of the source code is missing")],
+  stated: ["stated", msg("From my CV, no code to read")],
 };
 
 /**
@@ -34,7 +35,7 @@ export const ProjectCard = ({ project: p, thumb = null, large = !!thumb, brief =
       </div>
       <p className="card-says">{p.tagline}</p>
       {thumb && <Thumbnail thumb={thumb} technology={technology} />}
-      {!brief && <p className="card-proof"><Evidence status={status}>{words}</Evidence></p>}
+      {!brief && <p className="card-proof"><Evidence status={status}>{t(words)}</Evidence></p>}
     </article>
   );
 };
@@ -42,8 +43,8 @@ export const ProjectCard = ({ project: p, thumb = null, large = !!thumb, brief =
 /** The way up the tree, as a card. */
 export const AllProjectsCard = () => (
   <div className="card all-card">
-    <h3 className="title-3"><Link to="/projects" className="card-link">All the projects</Link></h3>
-    <p className="quiet">{projects.length} projects, in {inside(inWords(branches.length))} branches</p>
+    <h3 className="title-3"><Link to="/projects" className="card-link">{t("All the projects")}</Link></h3>
+    <p className="quiet">{t("{n} projects in {branches} branches", { n: projects.length, branches: inside(inWords(branches.length)) })}</p>
     <Emblem of={objects.binders} />
   </div>
 );

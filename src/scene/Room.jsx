@@ -10,6 +10,7 @@ import { PictureLoader } from "./pictures";
 import { createMacScreen, createPcScreen, createTvScreen } from "./screens";
 import { strum, tvSound } from "../lib/sound";
 import { roomFx } from "../components/RoomFx";
+import { msg, t } from "../i18n/language";
 
 // "My Room in 3D" by Bruno Simon (models and bakes), assembled in its original coordinates.
 
@@ -66,7 +67,7 @@ export const roomInteractive = (label, action, onAction) => ({
     document.body.style.cursor = "pointer";
     const tip = document.getElementById("room-tip");
     if (tip) {
-      tip.textContent = typeof label === "function" ? label() : label;
+      tip.textContent = t(typeof label === "function" ? label() : label);
       tip.dataset.show = "true";
     }
   },
@@ -81,7 +82,7 @@ export const roomInteractive = (label, action, onAction) => ({
     if (e.nativeEvent?.pointerType === "touch") {
       const tip = document.getElementById("room-tip");
       if (tip) {
-        tip.textContent = typeof label === "function" ? label() : label;
+        tip.textContent = t(typeof label === "function" ? label() : label);
         tip.style.transform = `translate(${e.nativeEvent.clientX - 60}px, ${e.nativeEvent.clientY + 24}px)`;
         tip.dataset.show = "true";
         clearTimeout(tip.hideTimer);
@@ -217,7 +218,7 @@ export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRe
     } else if (action === "guitar") strum();
     else onAction?.(action);
   };
-  const guitarHover = roomInteractive("The guitar. Give it a strum", "guitar", handle);
+  const guitarHover = roomInteractive(msg("The guitar. Give it a strum"), "guitar", handle);
   const guitar = {
     ...guitarHover,
     onPointerOver: (e) => {
@@ -323,19 +324,19 @@ export const Room = ({ nightRef, screenRef, onAction, swivelRef, tvRef, coffeeRe
         <primitive object={chair.scene} />
         {children}
       </group>
-      <primitive object={pc.scene} {...roomInteractive("My monitor. See my projects", "work", handle)} />
-      <primitive object={mac.scene} {...roomInteractive("The laptop. What I work with", "skills", handle)} />
+      <primitive object={pc.scene} {...roomInteractive(msg("My monitor. See my projects"), "work", handle)} />
+      <primitive object={mac.scene} {...roomInteractive(msg("The laptop. What I work with"), "skills", handle)} />
       <primitive object={steam.scene} />
-      {mug && <primitive object={mug} {...roomInteractive("My coffee. Let him take a sip", "coffee", handle)} />}
+      {mug && <primitive object={mug} {...roomInteractive(msg("My coffee. Let him take a sip"), "coffee", handle)} />}
       {/* The guitar is part of the baked room: a box around it takes the pointer */}
       <mesh position={[-3.1, 1.3, -3.75]} {...guitar}>
         <boxGeometry args={[0.8, 2.5, 0.8]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      <primitive object={elgato.scene} {...roomInteractive("The ring light. Switch the lights", "lights", handle)} />
+      <primitive object={elgato.scene} {...roomInteractive(msg("The ring light. Switch the lights"), "lights", handle)} />
       <primitive object={leds.scene} />
       <primitive object={loupedeck.scene} />
-      <primitive object={tvMesh} {...roomInteractive("The TV. Switch it off and on", "tv", handle)} />
+      <primitive object={tvMesh} {...roomInteractive(msg("The TV. Switch it off and on"), "tv", handle)} />
     </group>
   );
 };

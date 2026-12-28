@@ -11,6 +11,7 @@ import { fontsReady, label, topOf } from "./print.js";
 import { OUTLINE } from "./objects/paints.js";
 import { block, objectOf, paint, smooth } from "./solid.js";
 import { calm } from "./useViewer.js";
+import { digits, t } from "../i18n/language.js";
 
 // The plan, picked up and turned: the same cards on the same lines, each one as high as the number
 // the project gives it (its REST endpoints, its files, its rows), with its object standing on it.
@@ -71,7 +72,7 @@ const Block = ({ part, solids, tint, high, value, state, focused, colors, onPick
   const doubt = part.status === "planned" || part.status === "unknown";
   const hollow = isHollow(part);
   const top = useMemo(() => topOf(part, colors, { on, hollow, tint }), [part, colors, on]);
-  const front = useMemo(() => (value ? label(value.toLocaleString("en-US"), on ? colors["on-mark"] : hollow ? colors.chalk : colors["part-ink"], 17, 640) : null), [value, colors, on]);
+  const front = useMemo(() => (value ? label(digits(value), on ? colors["on-mark"] : hollow ? colors.chalk : colors["part-ink"], 17, 640) : null), [value, colors, on]);
   useEffect(() => () => solid.geometry.dispose(), [solid]);
   useEffect(() => () => top.dispose(), [top]);
   useEffect(() => () => front?.map.dispose(), [front]);
@@ -401,12 +402,12 @@ export const Model = ({ viewer, loadSolids, folding, onFolded, onReady }) => {
           <Stage viewer={viewer} solids={solids} colors={colors} view={view} folding={folding} onFolded={onFolded} onReady={onReady} />
         </Canvas>
       )}
-      <div className="model-controls" role="group" aria-label="Move the model">
-        <Control label="Turn to the left" path="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2" onClick={() => move((v) => ({ turn: v.turn + 0.35 }))} />
-        <Control label="Turn to the right" path="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h2" onClick={() => move((v) => ({ turn: v.turn - 0.35 }))} />
-        <Control label="Closer" path="M10 4v12M4 10h12" onClick={() => move((v) => ({ zoom: v.zoom * 1.35 }))} />
-        <Control label="Farther" path="M4 10h12" onClick={() => move((v) => ({ zoom: v.zoom / 1.35 }))} />
-        <Control label="Back to the first view" path="M4 4h4M4 4v4M16 4h-4M16 4v4M4 16h4M4 16v-4M16 16h-4M16 16v-4" onClick={() => move(() => ({ ...rest, zoom: 1 }))} />
+      <div className="model-controls" role="group" aria-label={t("Move the model")}>
+        <Control label={t("Turn to the left")} path="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2" onClick={() => move((v) => ({ turn: v.turn + 0.35 }))} />
+        <Control label={t("Turn to the right")} path="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h2" onClick={() => move((v) => ({ turn: v.turn - 0.35 }))} />
+        <Control label={t("Closer")} path="M10 4v12M4 10h12" onClick={() => move((v) => ({ zoom: v.zoom * 1.35 }))} />
+        <Control label={t("Farther")} path="M4 10h12" onClick={() => move((v) => ({ zoom: v.zoom / 1.35 }))} />
+        <Control label={t("Back to the first view")} path="M4 4h4M4 4v4M16 4h-4M16 4v4M4 16h4M4 16v-4M16 16h-4M16 16v-4" onClick={() => move(() => ({ ...rest, zoom: 1 }))} />
       </div>
     </div>
   );

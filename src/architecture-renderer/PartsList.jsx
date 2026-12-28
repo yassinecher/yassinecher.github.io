@@ -1,5 +1,6 @@
 import { Evidence } from "../design-system/Evidence.jsx";
 import { Numeral } from "../design-system/Numeral.jsx";
+import { t } from "../i18n/language.js";
 import { KINDS, madeBy } from "./graph.js";
 import { LINES } from "./lines.js";
 import { PartObject } from "./PartObject.jsx";
@@ -17,7 +18,7 @@ export const PartsList = ({ viewer, title }) => {
           <Numeral n={to.n} tone="chalk" />
           <span>
             {to.called}
-            <span className="strip-quiet">, {inside(LINES[line.type].name)}: {inside(line.label)}</span>
+            <span className="strip-quiet">, {t("{what}: {says}", { what: inside(t(LINES[line.type].name)), says: inside(line.label) })}</span>
           </span>
         </li>
       );
@@ -25,13 +26,13 @@ export const PartsList = ({ viewer, title }) => {
   return (
     <div className="parts-list">
       <table>
-        <caption className="sr-only">Parts of {title}</caption>
+        <caption className="sr-only">{t("Parts of {title}", { title })}</caption>
         <thead>
           <tr>
-            <th scope="col">Part</th>
-            <th scope="col">What it does</th>
-            <th scope="col">Sends to</th>
-            <th scope="col">Proof</th>
+            <th scope="col">{t("Part")}</th>
+            <th scope="col">{t("What it does")}</th>
+            <th scope="col">{t("Sends to")}</th>
+            <th scope="col">{t("Proof")}</th>
           </tr>
         </thead>
         {index.zones.map((z) => {
@@ -51,12 +52,12 @@ export const PartsList = ({ viewer, title }) => {
                         <Numeral n={part.n} tone={lit?.parts.get(part.id) === "on" ? "mark" : "chalk"} />
                         {part.name}
                       </button>
-                      <span className="strip-quiet">{[KINDS[part.kind], ...part.technologies.map(withVersion)].join(", ")}</span>
+                      <span className="strip-quiet">{[t(KINDS[part.kind]), ...part.technologies.map(withVersion)].join(", ")}</span>
                       {index.team && part.by && <span className="strip-quiet">{madeBy(part)}</span>}
                     </div>
                   </th>
                   <td>{part.does}</td>
-                  <td>{index.outOf(part.id).length ? <ul>{talk(part)}</ul> : <span className="strip-quiet">Nothing. It answers whoever asks.</span>}</td>
+                  <td>{index.outOf(part.id).length ? <ul>{talk(part)}</ul> : <span className="strip-quiet">{t("Nothing. It answers whoever asks.")}</span>}</td>
                   <td><Evidence status={part.status} /></td>
                 </tr>
               ))}

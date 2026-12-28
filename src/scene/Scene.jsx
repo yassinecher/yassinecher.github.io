@@ -6,6 +6,7 @@ import { Avatar } from "../components/Avatar";
 import { roomFx } from "../components/RoomFx";
 import { edgeLight } from "./avatarLook";
 import { CHAIR_PIVOT, Room, roomInteractive } from "./Room";
+import { msg } from "../i18n/language";
 
 // Camera stops, one per page section, in the room's coordinates. The page scroll position is a
 // float (2.4 = 40% of the way from section 2 to section 3) and the camera glides between stops.
@@ -328,7 +329,7 @@ export const Scene = ({ panelRef, progressRef, nightRef, screenRef, pointerRef, 
   });
   // At work he's busy (hovering gets a side-eye, a click a "one moment"); turned to you in
   // contact, he's all yours
-  const hover = roomInteractive(() => (attentionRef.current.hold ? "That's me. Say hi" : "That's me, busy coding"), "poke", onAction);
+  const hover = roomInteractive(() => (attentionRef.current.hold ? msg("That's me. Say hi") : msg("That's me, busy coding")), "poke", onAction);
   return (
     <>
       <AvatarLights nightRef={eveningRef} tvRef={tvRef} />
@@ -387,6 +388,7 @@ export const Scene = ({ panelRef, progressRef, nightRef, screenRef, pointerRef, 
 // Keeps DOM elements pinned to the avatar's head on screen: the handwritten note (intro only)
 // and the little drawings for his moods.
 export const AvatarTracker = ({ noteId, moodId, visibleRef, panelRef }) => {
+  const wide = useRef({}); // what he says now, and its width
   const { scene, camera, size } = useThree();
   const head = useRef(null);
   const elements = useRef(null);
@@ -422,10 +424,12 @@ export const AvatarTracker = ({ noteId, moodId, visibleRef, panelRef }) => {
     if (mood && mood.firstChild) {
       // Kept on screen even when his head is at the edge of the frame (on a phone, below the
       // header), and near the right edge the drawings go on the other side of his head
-      const mx = THREE.MathUtils.clamp(x, 90, (size.left ?? 0) + size.width - 90);
+      const left = x > (size.left ?? 0) + size.width - 240;
+      if (wide.current.of !== mood.firstChild) wide.current = { of: mood.firstChild, px: mood.firstChild.offsetWidth }; // (measured once for each sentence)
+      const mx = THREE.MathUtils.clamp(x, left ? wide.current.px + 44 : 90, Math.max((size.left ?? 0) + size.width - 90, left ? wide.current.px + 44 : 0));
       const my = Math.max(y, panelRef.current.top + panelRef.current.hidden + 178);
       write(mood, "mood", `translate(${mx}px, ${my}px)`, (el, value) => (el.style.transform = value));
-      write(mood, "side", x > (size.left ?? 0) + size.width - 240 ? "left" : "right", (el, value) => (el.dataset.side = value));
+      write(mood, "side", left ? "left" : "right", (el, value) => (el.dataset.side = value));
     }
   });
   return null;

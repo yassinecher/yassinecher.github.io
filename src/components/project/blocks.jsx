@@ -4,6 +4,7 @@ import { SourceLink, SourceList, sourceUrl } from "../../architecture-renderer/S
 import { Code } from "../../design-system/Code.jsx";
 import { Evidence } from "../../design-system/Evidence.jsx";
 import { Numeral } from "../../design-system/Numeral.jsx";
+import { rich, t } from "../../i18n/language";
 import { asset } from "../../lib/asset";
 import { withUnits, withVersion } from "../../lib/words";
 import { useCase } from "./CaseContext";
@@ -22,7 +23,7 @@ export const Part = ({ id }) => {
   const part = usePart(id);
   if (!part) return null;
   return (
-    <button type="button" className="part-inline" onClick={part.open} title="See it on the drawing">
+    <button type="button" className="part-inline" onClick={part.open} title={t("See it on the drawing")}>
       <Numeral n={part.n} />
       <span>{part.called}</span>
     </button>
@@ -78,7 +79,7 @@ export const Mine = () => {
   return (
     <>
       {role.team && <p>{role.team}</p>}
-      {role.others?.length > 0 && <h3>What I did</h3>}
+      {role.others?.length > 0 && <h3>{t("What I did")}</h3>}
       <ul>
         {role.mine.map((item) => (
           <li key={item}>{item}</li>
@@ -86,7 +87,7 @@ export const Mine = () => {
       </ul>
       {role.others?.length > 0 && (
         <>
-          <h3>{role.othersTitle ?? "What my teammates did"}</h3>
+          <h3>{role.othersTitle ?? t("What my teammates did")}</h3>
           <ul>
             {role.others.map((item) => (
               <li key={item}>{item}</li>
@@ -108,22 +109,22 @@ export const Decisions = ({ only }) => {
           <h3 id={d.id}>{d.title}</h3>
           <dl className="reasons">
             <div>
-              <dt>The situation</dt>
+              <dt>{t("The situation")}</dt>
               <dd>{d.context}</dd>
             </div>
             <div>
-              <dt>The decision</dt>
+              <dt>{t("The decision")}</dt>
               <dd>{d.decision}</dd>
             </div>
             <div>
-              <dt>Why</dt>
+              <dt>{t("Why")}</dt>
               <dd>
                 {d.why}
                 {d.whyStatus && <span className="why-status"><Evidence status={d.whyStatus} /></span>}
               </dd>
             </div>
             <div>
-              <dt>What it brings and costs</dt>
+              <dt>{t("What it brings and costs")}</dt>
               <dd>{d.consequences}</dd>
             </div>
           </dl>
@@ -134,7 +135,7 @@ export const Decisions = ({ only }) => {
 };
 
 /** On team projects: shows on the drawing which parts I made. A sentence of its own, with its full stop. */
-export const MyParts = ({ children = "Show my parts" }) => {
+export const MyParts = ({ children = t("Show my parts") }) => {
   const { viewer } = useCase();
   return (
     <span className="print:hidden">
@@ -151,14 +152,14 @@ export const FlowLinks = () => {
   if (!viewer.index?.flows.length) return null;
   return (
     <div className="flow-links">
-      <p>Follow one on the drawing, step by step:</p>
+      <p>{t("Follow one on the drawing, step by step:")}</p>
       <ul>
         {viewer.index.flows.map((flow) => (
           <li key={flow.id}>
             <button type="button" className="link" onClick={() => { viewer.follow(flow.id); viewer.show(); }}>
               {flow.title}
             </button>
-            <span className="quiet">, {flow.steps.length} steps</span>
+            <span className="quiet">, {t("{n} steps", { n: flow.steps.length })}</span>
           </li>
         ))}
       </ul>
@@ -190,8 +191,8 @@ const Changes = ({ changes }) => (
     {changes.map((change) => (
       <div key={change.what}>
         <dt>{change.what}</dt>
-        <dd><span className="quiet">Before:</span> {change.before}.</dd>
-        <dd><span className="quiet">Now:</span> {change.after}.</dd>
+        <dd><span className="quiet">{t("Before:")}</span> {change.before}.</dd>
+        <dd><span className="quiet">{t("Now:")}</span> {change.after}.</dd>
       </div>
     ))}
   </dl>
@@ -239,16 +240,16 @@ const Challenge = ({ challenge: c, open, onToggle }) => {
         }
       >
         <p>{c.problem}</p>
-        <h4>Why it was hard</h4>
+        <h4>{t("Why it was hard")}</h4>
         <p>{c.difficulty}</p>
-        <h4>What I did</h4>
+        <h4>{t("What I did")}</h4>
         <p>{c.solution}</p>
         {c.changes && <Changes changes={c.changes} />}
         {c.how && <p>{c.how}</p>}
         {c.code && <Excerpt from={c.id} />}
         {c.alternatives?.length > 0 && (
           <>
-            <h4>{c.alternatives.length > 1 ? "The other ways" : "The other way"}</h4>
+            <h4>{c.alternatives.length > 1 ? t("The other ways") : t("The other way")}</h4>
             <ul>
               {c.alternatives.map((a) => (
                 <li key={a.option}>{`${a.option}. ${a.why}.`}</li>
@@ -256,11 +257,11 @@ const Challenge = ({ challenge: c, open, onToggle }) => {
             </ul>
           </>
         )}
-        <h4>What it costs</h4>
+        <h4>{t("What it costs")}</h4>
         <p>{c.tradeoffs}</p>
         {c.impact && (
           <>
-            <h4>What changed</h4>
+            <h4>{t("What changed")}</h4>
             <p>{c.impact}</p>
             {c.measures && <Measures {...c.measures} />}
           </>
@@ -290,9 +291,9 @@ export const Challenges = () => {
     <div className="challenges">
       {challenges.length > 2 && (
         <p className="challenges-head">
-          <span>{challenges.length} problems I met.</span>
+          <span>{t("{n} problems I met.", { n: challenges.length })}</span>
           <button type="button" className="link" onClick={() => setOpen(new Set(all ? [] : challenges.map((c) => c.id)))}>
-            {all ? "Close all" : "Open all"}
+            {all ? t("Close all") : t("Open all")}
           </button>
         </p>
       )}
@@ -356,7 +357,7 @@ export const Stores = () => {
   const stores = viewer.index.parts.filter((p) => ["database", "storage", "file"].includes(p.kind) && !(p.outside && p.kind === "external"));
   return (
     <Listing
-      columns={["Where", "What it holds", "Made with"]}
+      columns={[t("Where"), t("What it holds"), t("Made with")]}
       rows={stores.map((p) => ({
         id: p.id,
         says: p.holds?.length ? `${capital(p.holds.join(", "))}.` : p.does,
@@ -374,7 +375,7 @@ export const Outside = () => {
   const callers = (id) => [...new Set([...index.into(id).map((l) => l.from), ...index.outOf(id).map((l) => l.to)])];
   return (
     <Listing
-      columns={["Run by others", "What it does here", "Called by"]}
+      columns={[t("Run by others"), t("What it does here"), t("Called by")]}
       rows={index.parts
         .filter((p) => p.outside)
         .map((p) => ({
@@ -424,9 +425,9 @@ export const Results = () => {
         <table className="table results">
           <thead>
             <tr>
-              <th scope="col">What was measured</th>
-              <th scope="col">Before</th>
-              <th scope="col">After</th>
+              <th scope="col">{t("What was measured")}</th>
+              <th scope="col">{t("Before")}</th>
+              <th scope="col">{t("After")}</th>
             </tr>
           </thead>
           <tbody>
@@ -442,7 +443,7 @@ export const Results = () => {
       </div>
       {results.source && (
         <p className="source-line">
-          Written in <SourceLink reference={results.source} sources={project.sources} long inText />
+          {rich("Written in {source}", { source: <SourceLink key="source" reference={results.source} sources={project.sources} long inText /> })}
         </p>
       )}
     </>
@@ -459,7 +460,7 @@ export const Lessons = () => (
 
 export const Limits = () => (
   <>
-    <h3>What does not work, or not yet</h3>
+    <h3>{t("What does not work, or not yet")}</h3>
     <ul className="penciled">
       {useCase().project.limitations.map((limit) => (
         <li key={limit}>{limit}</li>
@@ -470,7 +471,7 @@ export const Limits = () => (
 
 export const Improvements = () => (
   <>
-    <h3>What I would do next. None of this is built</h3>
+    <h3>{t("What I would do next. None of this is built")}</h3>
     <ul>
       {useCase().project.improvements.map((improvement) => (
         <li key={improvement}>{improvement}</li>
@@ -491,7 +492,7 @@ export const Gallery = () => {
     <div className="gallery">
       {pictures.map((picture, i) => (
         <figure key={picture.src}>
-          <button type="button" onClick={() => setShown(i)} aria-label={`Enlarge: ${picture.alt ?? picture.caption}`}>
+          <button type="button" onClick={() => setShown(i)} aria-label={t("Enlarge: {picture}", { picture: picture.alt ?? picture.caption })}>
             <img src={asset(picture.src)} alt={picture.alt ?? picture.caption} loading="lazy" decoding="async" />
           </button>
           {picture.caption && <figcaption>{picture.caption}</figcaption>}
@@ -502,7 +503,7 @@ export const Gallery = () => {
           <img src={asset(pictures[shown].src)} alt={pictures[shown].alt ?? pictures[shown].caption} />
           <div className="viewer-dialog-bar">
             <p>{pictures[shown].caption}</p>
-            <button type="button" className="button" onClick={() => dialog.current.close()}>Close</button>
+            <button type="button" className="button" onClick={() => dialog.current.close()}>{t("Close")}</button>
           </div>
         </dialog>
       )}

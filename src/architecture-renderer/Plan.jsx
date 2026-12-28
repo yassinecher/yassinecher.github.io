@@ -6,6 +6,7 @@ import { standing, tileOf } from "./card.js";
 import { card, curve } from "./shapes.js";
 import { calm } from "./useViewer.js";
 import { isLanguage } from "../data/technologies.js";
+import { msg, t } from "../i18n/language.js";
 
 // The plan: the drawing seen from above. One SVG, so it stays sharp at any size, prints, and can be
 // read with a keyboard and a screen reader: one tab stop, then the arrow keys go from part to part.
@@ -13,7 +14,7 @@ import { isLanguage } from "../data/technologies.js";
 const NAME = 13.5; // sizes as in sheet.css
 const MADE = 12;
 /** What a part says about itself when the code does not say it. */
-export const NOTES = { planned: "installed, not used", unknown: "not seen in the code", stated: "from my CV" };
+export const NOTES = { planned: msg("installed, not used"), unknown: msg("not seen in the code"), stated: msg("from my CV") };
 
 const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo }) => {
   const { box } = part;
@@ -35,7 +36,7 @@ const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo
   const hollow = isHollow(part);
   // The same words as on the drawing first, so that they can be spoken to choose a part (and with
   // spaces between the pieces of text below, or a machine reads "1src/projectsMDX")
-  const label = `${[part.n, names.join(" "), !box.terminal && stack, NOTES[part.status]].filter(Boolean).join(", ")}. ${says}`;
+  const label = `${[part.n, names.join(" "), !box.terminal && stack, NOTES[part.status] && t(NOTES[part.status])].filter(Boolean).join(", ")}. ${says}`;
   return (
     <g
       ref={refTo}
@@ -69,7 +70,7 @@ const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo
       {names.map((line, i) => [<text key={i} className="name" x={left} y={top + i * 15} style={fitting(line, NAME)}>{line}</text>, " "])}
       {stack && !box.terminal && <text className="made" x={left} y={top + names.length * 15 + 1} style={fitting(stack, MADE, "regular")}>{stack}</text>}
       {" "}
-      {NOTES[part.status] && <text className="doubt-word" x={box.w} y={box.h + 14}>{NOTES[part.status]}</text>}
+      {NOTES[part.status] && <text className="doubt-word" x={box.w} y={box.h + 14}>{t(NOTES[part.status])}</text>}
     </g>
   );
 });
@@ -122,7 +123,7 @@ const nextPart = (parts, from, key) => {
   return best?.p ?? null;
 };
 
-export const Plan = ({ viewer, title, hint = "Slide the drawing sideways to see all of it." }) => {
+export const Plan = ({ viewer, title, hint = t("Slide the drawing sideways to see all of it.") }) => {
   const { drawing, index, lit, shows, flow, step, pick, pickPart, pickLine, clear, setAt, sheetRef, coming } = viewer;
   const [stop, setStop] = useState(index.parts[0].id);
   const refs = useRef({});
@@ -185,7 +186,7 @@ export const Plan = ({ viewer, title, hint = "Slide the drawing sideways to see 
           viewBox={`0 0 ${drawing.width} ${drawing.height}`}
           style={{ "--w": `${drawing.width}px`, "--ratio": drawing.height / drawing.width }}
           role="group"
-          aria-label={`Architecture of ${title}: ${index.parts.length} parts, ${index.lines.length} connections. Use the arrow keys to go from part to part, Enter to open one.`}
+          aria-label={t("Architecture of {title}: {parts} parts, {lines} connections. Use the arrow keys to go from part to part, Enter to open one.", { title, parts: index.parts.length, lines: index.lines.length })}
           data-lit={lit ? true : undefined}
           onKeyDown={onKeyDown}
           onBlur={() => setAt(null)}

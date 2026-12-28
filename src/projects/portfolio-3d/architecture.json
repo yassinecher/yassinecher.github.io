@@ -82,10 +82,10 @@
       "tech": [
         "node"
       ],
-      "does": "Reads every project and stops the build when two files disagree.",
+      "does": "Reads every project and stops the build when two files disagree, or when a sentence has no French.",
       "why": "A wrong name or a request that jumps is found before anybody sees it.",
       "size": {
-        "lines": 249
+        "lines": 292
       },
       "status": "verified",
       "evidence": [
@@ -132,7 +132,7 @@
       ],
       "does": "Turns the text of a project into page components, and makes its menu.",
       "size": {
-        "lines": 80
+        "lines": 102
       },
       "status": "verified",
       "evidence": [
@@ -152,10 +152,10 @@
         "vite@7",
         "react@18"
       ],
-      "does": "Runs the application once for each address and writes the page into its file, with its text, its styles and its drawing.",
+      "does": "Runs the application once for each address, in English and in French, and writes the page into its file, with its text, its styles and its drawing.",
       "why": "GitHub Pages only serves files. This way a page can be read before any code has arrived, and a search engine can find it.",
       "size": {
-        "lines": 188
+        "lines": 225
       },
       "status": "verified",
       "evidence": [
@@ -178,7 +178,7 @@
       ],
       "does": "The only door to the projects. The list comes at once, the rest of a project when its page is opened.",
       "size": {
-        "lines": 65
+        "lines": 82
       },
       "status": "verified",
       "evidence": [

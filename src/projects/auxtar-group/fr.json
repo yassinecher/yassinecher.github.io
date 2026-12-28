@@ -1,0 +1,32 @@
+{
+  "texts": {
+    "A company website that the client can change alone.": "Un site d'entreprise que le client peut modifier seul.",
+    "Freelance work": "Travail en freelance",
+    "A website for a company.": "Un site web pour une entreprise.",
+    "Delivered": "Livré",
+    "Web developer": "Développeur web",
+    "The pages, built with WordPress and Elementor": "Les pages, faites avec WordPress et Elementor",
+    "Making them work on phones": "Leur adaptation aux téléphones",
+    "The company": "L'entreprise",
+    "Changes its pages without a developer": "Modifie ses pages sans développeur",
+    "The company needed a professional site it could keep up to date alone.": "L'entreprise avait besoin d'un site professionnel qu'elle puisse tenir à jour seule.",
+    "A site made with WordPress and Elementor, for computers and phones.": "Un site fait avec WordPress et Elementor, pour ordinateurs et téléphones.",
+    "The client edits the pages without code.": "Le client modifie les pages sans code.",
+    "Present the company clearly": "Présenter clairement l'entreprise",
+    "Let the client change texts and pictures": "Laisser le client changer les textes et les images",
+    "Work on phones as well as on computers": "Fonctionner aussi bien sur téléphone que sur ordinateur",
+    "Pages of the Auxtar Group website": "Pages du site d'Auxtar Group",
+    "There is no source code to read: the pages can be seen on Behance.": "Il n'y a pas de code source à lire : on peut voir les pages sur Behance.",
+    "Behance case": "Présentation sur Behance",
+    "WordPress instead of code": "WordPress plutôt que du code",
+    "The client wanted to change the site without a developer.": "Le client voulait modifier le site sans développeur.",
+    "WordPress for the content, Elementor for the pages.": "WordPress pour le contenu, Elementor pour les pages.",
+    "The client works with blocks on a screen. The site depends on two products that have to be updated.": "Le client travaille avec des blocs sur un écran. Le site dépend de deux produits qu'il faut mettre à jour.",
+    "Auxtar Group needed a site that presents the company and that its team can change without a developer. I built its pages with WordPress and Elementor.": "Auxtar Group avait besoin d'un site qui présente l'entreprise et que son équipe puisse modifier sans développeur. J'ai fait ses pages avec WordPress et Elementor.",
+    "There is no architecture to draw here: WordPress does the work, and the value is in the pages. They can be seen on Behance.": "Il n'y a pas d'architecture à dessiner ici : WordPress fait le travail, et la valeur est dans les pages. On peut les voir sur Behance.",
+    "What changes on a company's site is its words and pictures, not its logic. With code, every new sentence would have needed a developer.": "Ce qui change sur le site d'une entreprise, ce sont ses textes et ses images, pas sa logique. Avec du code, chaque nouvelle phrase aurait demandé un développeur."
+  },
+  "same": [
+    "Auxtar Group"
+  ]
+}

@@ -11,6 +11,7 @@ import { mdxComponents } from "../components/project/blocks";
 import { ContactBand, SiteFooter } from "../components/site/SiteChrome";
 import { SiteNav } from "../components/site/Nav";
 import { EVIDENCE, EvidenceMark } from "../design-system/Evidence";
+import { msg, rich, t } from "../i18n/language";
 import { asset } from "../lib/asset";
 import { useLight } from "../lib/light";
 import { goTo, usePlace } from "../lib/place";
@@ -21,7 +22,10 @@ import { withVersion } from "../lib/words";
 import { getProject, inFolder, loadCase, loadSolids, readyCase } from "../projects";
 import { inChapters } from "../projects/chapters";
 
-const SOURCES = { id: "sources", title: "Where this comes from", object: "magnifier", sections: [{ id: "sources", title: "Where this comes from" }] };
+const sourcesChapter = () => {
+  const title = t("Where this comes from");
+  return { id: "sources", title, object: "magnifier", sections: [{ id: "sources", title }] };
+};
 
 const Actions = ({ project }) => {
   const live = project.links.find((l) => /live/i.test(l.label));
@@ -30,13 +34,13 @@ const Actions = ({ project }) => {
     <div className="actions">
       {live && (
         <a className="button" href={live.url} target="_blank" rel="noreferrer">
-          Open the live site
+          {t("Open the live site")}
         </a>
       )}
-      <a className="link" href="#brief">Read it in two minutes</a>
+      <a className="link" href="#brief">{t("Read it in two minutes")}</a>
       {others.map((link) => (
         <a key={link.url} className="link" href={link.url} target="_blank" rel="noreferrer">
-          {link.label}
+          {t(link.label)}
         </a>
       ))}
     </div>
@@ -53,21 +57,21 @@ const TitleBlock = ({ project, viewer }) => {
     );
   return (
     <dl className="title-block">
-      {row("What it is", `${project.kind}. ${project.context}`)}
-      {row("My role", [project.role.title, project.role.team].filter(Boolean).join(". ").replace(/\.\./g, "."))}
-      {row("When", project.period.label)}
-      {row("Today", project.state)}
+      {row(t("What it is"), `${project.kind}. ${project.context}`)}
+      {row(t("My role"), [project.role.title, project.role.team].filter(Boolean).join(". ").replace(/\.\./g, "."))}
+      {row(t("When"), project.period.label)}
+      {row(t("Today"), project.state)}
       {row(
-        "Made with",
+        t("Made with"),
         <span className="made-with">
-          {project.technologies.map((t) =>
+          {project.technologies.map((made) =>
             viewer ? (
-              <button key={t.id} type="button" className="link" aria-pressed={viewer.technology === t.id} onClick={() => { viewer.setTechnology(t.id); viewer.show(); }} title={`Show the parts made with ${t.name}`}>
-                {withVersion(t)}
+              <button key={made.id} type="button" className="link" aria-pressed={viewer.technology === made.id} onClick={() => { viewer.setTechnology(made.id); viewer.show(); }} title={t("Show the parts made with {name}", { name: made.name })}>
+                {withVersion(made)}
               </button>
             ) : (
-              <Link key={t.id} className="link" to={`/projects?tech=${t.id}`} title={`Projects with ${t.name}`}>
-                {withVersion(t)}
+              <Link key={made.id} className="link" to={`/projects?tech=${made.id}`} title={t("Projects with {name}", { name: made.name })}>
+                {withVersion(made)}
               </Link>
             )
           )}
@@ -80,15 +84,15 @@ const TitleBlock = ({ project, viewer }) => {
 const Brief = ({ project }) => {
   const { brief, figures, cover } = project;
   const parts = [
-    ["The problem", brief.problem],
-    ["What I built", brief.built],
-    ["The hardest part", brief.hardest],
-    ["How I solved it", brief.solved],
-    ["The result", brief.result],
+    [t("The problem"), brief.problem],
+    [t("What I built"), brief.built],
+    [t("The hardest part"), brief.hardest],
+    [t("How I solved it"), brief.solved],
+    [t("The result"), brief.result],
   ].filter(([, text]) => text);
   return (
     <section id="brief" className="brief page-width">
-      <h2 className="title-2">In two minutes</h2>
+      <h2 className="title-2">{t("In two minutes")}</h2>
       <div className="brief-grid">
         <div className="brief-parts">
           {parts.map(([title, text]) => (
@@ -96,17 +100,17 @@ const Brief = ({ project }) => {
               <h3 className="title-3">{title}</h3>
               <p className="read">
                 {text}
-                {text === brief.solved && brief.solvedIn?.length > 0 && <> <a className="link" href={`#${brief.solvedIn[0]}`}>Read the whole story</a></>}
+                {text === brief.solved && brief.solvedIn?.length > 0 && <> <a className="link" href={`#${brief.solvedIn[0]}`}>{t("Read the whole story")}</a></>}
               </p>
             </div>
           ))}
         </div>
         {(figures.length > 0 || cover?.src) && (
           <div className="brief-side">
-            {cover?.src && <img src={asset(cover.src)} alt={cover.alt ?? `Screen of ${project.title}`} loading="lazy" decoding="async" />}
+            {cover?.src && <img src={asset(cover.src)} alt={cover.alt ?? t("Screen of {title}", { title: project.title })} loading="lazy" decoding="async" />}
             {figures.length > 0 && (
               <table className="figures">
-                <caption className="sr-only">{project.title} in figures</caption>
+                <caption className="sr-only">{t("{title} in figures", { title: project.title })}</caption>
                 <tbody>
                   {figures.map((f) => (
                     <tr key={f.label}>
@@ -128,23 +132,23 @@ const Brief = ({ project }) => {
 };
 
 const access = ({ visibility, commit }) => {
-  if (visibility === "private") return "Private repository. I can show it on request.";
-  if (visibility === "unpublished") return "Not published. I can send it on request.";
-  if (commit === "main") return "Public. The links open it as it is today.";
-  return commit ? "Public. You can open the exact version I describe." : "Public.";
+  if (visibility === "private") return t("Private repository. I can show it on request.");
+  if (visibility === "unpublished") return t("Not published. I can send it on request.");
+  if (commit === "main") return t("Public. The links open it as it is today.");
+  return commit ? t("Public. You can open the exact version I describe.") : t("Public.");
 };
 
 const Sources = ({ project }) => (
   <section id="sources" className="sources page-width">
-    <h2 className="title-2">{SOURCES.title}</h2>
+    <h2 className="title-2">{t("Where this comes from")}</h2>
     <div className="sources-grid">
       <p className="read">{project.evidence.note}</p>
       <div>
         <table className="table">
           <thead>
             <tr>
-              <th scope="col">Source</th>
-              <th scope="col">Access</th>
+              <th scope="col">{t("Source")}</th>
+              <th scope="col">{t("Access")}</th>
             </tr>
           </thead>
           <tbody>
@@ -156,7 +160,7 @@ const Sources = ({ project }) => (
                   ) : (
                     s.label
                   )}
-                  {s.commit && <span className="quiet"> at <span className="file">{s.commit.slice(0, 7)}</span></span>}
+                  {s.commit && <span className="quiet"> {rich("at {commit}", { commit: <span key="commit" className="file">{s.commit.slice(0, 7)}</span> })}</span>}
                 </th>
                 <td>{access(s)}</td>
               </tr>
@@ -166,8 +170,8 @@ const Sources = ({ project }) => (
         <dl className="marks">
           {["verified", "inferred", "stated", "unknown"].map((status) => (
             <div key={status} data-status={status}>
-              <dt className="evidence" data-status={status}><EvidenceMark status={status} />{EVIDENCE[status].label}</dt>
-              <dd>{EVIDENCE[status].says}</dd>
+              <dt className="evidence" data-status={status}><EvidenceMark status={status} />{t(EVIDENCE[status].label)}</dt>
+              <dd>{t(EVIDENCE[status].says)}</dd>
             </div>
           ))}
         </dl>
@@ -181,8 +185,8 @@ const Siblings = ({ project: { folder, branch } }) => {
   const at = branch.projects.indexOf(folder);
   const next = [...branch.projects.slice(at + 1), ...branch.projects.slice(0, at)].slice(0, 3);
   return (
-    <nav className="siblings page-width" aria-label="More projects">
-      <h2 className="title-2">Also in "{branch.title}"</h2>
+    <nav className="siblings page-width" aria-label={t("More projects")}>
+      <h2 className="title-2">{t("Also in \"{branch}\"", { branch: t(branch.title) })}</h2>
       <ul>
         {next.map((name) => (
           <li key={name}><ProjectCard project={inFolder(name)} /></li>
@@ -204,7 +208,7 @@ const CaseStudy = ({ content }) => {
   const chapters = useMemo(() => inChapters(toc), [toc]);
   const groups = useMemo(() => {
     const alone = (id, title) => ({ id, title, sections: [{ id, title }] });
-    return [...(architecture ? [alone("drawing", "The drawing")] : []), alone("brief", "In two minutes"), ...chapters, alone("sources", SOURCES.title)];
+    return [...(architecture ? [alone("drawing", t("The drawing"))] : []), alone("brief", t("In two minutes")), ...chapters, sourcesChapter()];
   }, [chapters, architecture]);
 
   // The page is long and arrives in two steps: go to the asked section once it exists.
@@ -222,7 +226,7 @@ const CaseStudy = ({ content }) => {
       </div>
       <div className="on-page">
         <Brief project={project} />
-        {chapters.length > 2 && <Chapters chapters={[...chapters, SOURCES]} />}
+        {chapters.length > 2 && <Chapters chapters={[...chapters, sourcesChapter()]} />}
         <div className="doc page-width">
           <SectionNav groups={groups} title={project.title} />
           <article className="doc-body">
@@ -239,10 +243,10 @@ const CaseStudy = ({ content }) => {
 const Head = ({ project, viewer }) => (
   <header className="case-head page-width">
     <div>
-      <nav className="path" aria-label="Where you are">
+      <nav className="path" aria-label={t("Where you are")}>
         <ol>
-          <li><Link className="link" to="/projects">Projects</Link></li>
-          <li><Link className="link" to={`/projects#${project.branch.id}`}>{project.branch.title}</Link></li>
+          <li><Link className="link" to="/projects">{t("Projects")}</Link></li>
+          <li><Link className="link" to={`/projects#${project.branch.id}`}>{t(project.branch.title)}</Link></li>
         </ol>
       </nav>
       <h1 className="title-1" style={{ "--longest": Math.max(...project.title.split(" ").map((w) => w.length)) }}>{project.title}</h1>
@@ -259,8 +263,8 @@ const Waiting = ({ project, failed, onRetry }) => (
     <Head project={project} />
     {failed ? (
       <div className="page-width waiting" role="alert">
-        <p className="lead">The rest of this page did not load. Check your connection, then try again.</p>
-        <button type="button" className="button" onClick={onRetry}>Try again</button>
+        <p className="lead">{t("The rest of this page did not load. Check your connection, then try again.")}</p>
+        <button type="button" className="button" onClick={onRetry}>{t("Try again")}</button>
       </div>
     ) : (
       <div className="sheet-waiting" />
@@ -297,7 +301,7 @@ export const ProjectDetail = () => {
   if (!project) return <Navigate to="/projects" replace state={{ missing: true }} />;
   return (
     <div className="site">
-      <a href="#brief" className="button skip-link">Go to the summary</a>
+      <a href="#brief" className="button skip-link">{t("Go to the summary")}</a>
       <div className="on-sheet">
         <SiteNav tone="sheet" />
       </div>

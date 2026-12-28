@@ -7,6 +7,7 @@ import { miniature } from "../src/architecture-renderer/miniature.js";
 import { compose } from "../src/architecture-renderer/objects/compose.js";
 import { OUTLINE, TINTS } from "../src/architecture-renderer/objects/paints.js";
 import { FINE, picture } from "../src/architecture-renderer/objects/picture.js";
+import { frenchFiles, frenchOf } from "./french.js";
 
 // Draws the architectures at build time:
 //
@@ -17,6 +18,10 @@ import { FINE, picture } from "../src/architecture-renderer/objects/picture.js";
 //   import robot from "../objects/robot.js?emblem"               or any other one, as a picture file
 //   import card from "./medianet/project.json?card"              the few facts that a list shows
 //
+// And in French: "?fr" gives any of the files of a project with its texts translated (french.js), and
+// "?fr-drawing", "?fr-thumb" and "?fr-card" what is made from them. A French name is often longer, so
+// the drawing is laid out again for it.
+//
 // Finding the best way for every line takes a second or two per project, so nobody's browser has
 // to do it. Results are kept in node_modules/.cache until the data or the layout changes.
 
@@ -25,10 +30,10 @@ const root = resolve(here, "..");
 const RENDERER = resolve(here, "../src/architecture-renderer");
 const LAYOUT = join(RENDERER, "layout.js");
 const CACHE = resolve(here, "../node_modules/.cache/drawings");
-const ASKED = /([\w-]+)\.(json|js)\?(drawing|solids|thumb|emblem|card)$/;
+const ASKED = /([\w-]+)\.(json|js)\?(fr|(?:fr-)?(?:drawing|thumb|card)|solids|emblem)$/;
 // The name the module gets, architecture.drawing: not one ending in .json, or Vite's own JSON plugin
 // would parse it again, nor in .js, or Vite would look for the file when it starts
-const MADE = /[\\/]([\w-]+)\.(drawing|solids|thumb|emblem|card)$/;
+const MADE = /[\\/]([\w-]+)\.(fr|(?:fr-)?(?:drawing|thumb|card)|solids|emblem)$/;
 
 // Read once, with the code itself: a server that is still running the old layout must not save its
 // results under the name of the new one
@@ -102,14 +107,23 @@ export const drawings = () => {
       return path.replace(/\\/g, "/").replace(/\.(json|js)$/, `.${kind}`);
     },
     async load(id) {
-      const [, file, kind] = id.match(MADE) ?? [];
-      if (!kind) return null;
+      const [, file, asked] = id.match(MADE) ?? [];
+      if (!asked) return null;
       const folder = dirname(id);
+      const french = asked.startsWith("fr") ? frenchOf(folder) : null;
+      const kind = asked.replace(/^fr-/, "");
+      if (french) frenchFiles(folder).forEach((name) => this.addWatchFile(name));
       const read = (name) => {
         this.addWatchFile(join(folder, name));
         return readFileSync(join(folder, name), "utf8");
       };
-      if (kind === "card") return asModule(cardOf(JSON.parse(read("project.json"))));
+      /** The file itself, or the same in French. */
+      const given = (name) => {
+        const text = read(`${name}.json`);
+        return french ? french.file(name) : JSON.parse(text);
+      };
+      if (kind === "fr") return asModule(given(file));
+      if (kind === "card") return asModule(cardOf(given("project")));
       const watchObjects = (specs) => new Set(specs.flatMap((s) => s.split("+"))).forEach((name) => this.addWatchFile(fileOf(name)));
       const look = file === "look" || file === "architecture" ? JSON.parse(read("look.json")) : { emblem: file };
       if (kind === "emblem") {
@@ -136,11 +150,11 @@ export const drawings = () => {
           map: null,
         };
       }
-      const source = read("architecture.json");
+      const architecture = given("architecture");
       this.addWatchFile(LAYOUT);
-      const drawing = draw(source);
+      const drawing = draw(french ? JSON.stringify(architecture) : read("architecture.json"));
       const objects = await picturesOf(look.parts);
-      return asModule(kind === "drawing" ? { ...drawing, objects } : miniature(JSON.parse(source), drawing, objects));
+      return asModule(kind === "drawing" ? { ...drawing, objects } : miniature(architecture, drawing, objects));
     },
   };
 };

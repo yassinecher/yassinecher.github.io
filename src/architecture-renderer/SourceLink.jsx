@@ -1,3 +1,4 @@
+import { named } from "../i18n/language.js";
 import { inside } from "../lib/words.js";
 
 // A piece of evidence: "code:services/ai/…/ChatGateway.java". Public code opens at the exact version
@@ -44,7 +45,7 @@ export const SourceLink = ({ reference, sources, name, long = false, inText = fa
   const source = sources[key];
   if (!source) return <span>{inText ? inside(reference) : reference.charAt(0).toUpperCase() + reference.slice(1)}</span>;
   const isFile = /[./]/.test(path) && source.commit;
-  const label = isFile && !long ? name ?? path.split("/").pop() : path;
+  const label = isFile && !long ? name ?? path.split("/").pop() : named(path); // (the chapters of a report have a French name)
   const url = isFile ? sourceUrl(source, path) : null;
   if (url)
     return (
