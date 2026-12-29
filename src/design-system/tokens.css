@@ -8,7 +8,7 @@
  * every section of the home page.
  *   ground, card, ink ... the page you read
  *   sheet ............... the coloured board a system is drawn on: the light itself
- *   pencil .............. red pencil: problems, limits, parts that were never built. Never decoration.
+ *   pencil .............. red pencil: an error, and nothing else. Never decoration.
  *   mark ................ the lamp: what you have selected, and the step being followed. Never decoration.
  */
 @theme static {
@@ -22,7 +22,6 @@
   --color-mark: #ffc845;
   --color-on-mark: #3b1a1c;
   --color-chalk: #fff1e0;
-  --color-pencil-chalk: #ffcdbe;
   /* A part standing on the board, and the words on it */
   --color-part: #ffeedd;
   --color-part-ink: #3b1a1c;

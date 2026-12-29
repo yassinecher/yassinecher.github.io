@@ -35,10 +35,7 @@
       "visibility": "public"
     }
   },
-  "evidence": { "level": "stated", "note": "There is no source code to read: the pages can be seen on Behance." },
+  "large": false,
   "links": [{"label": "Behance case", "url": "https://www.behance.net/gallery/195545695/Auxstargroup"}],
-  "cover": { "src": "projects/auxtar.jpg", "alt": "Pages of the Auxtar Group website" },
-  "lessons": [],
-  "limitations": [],
-  "improvements": []
+  "cover": { "src": "projects/auxtar.jpg", "alt": "Pages of the Auxtar Group website" }
 }

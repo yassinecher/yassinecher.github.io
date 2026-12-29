@@ -17,7 +17,6 @@
       "does": "The map, the circle around the patient, and the calendar of each doctor.",
       "why": "Distance is easier to see than to read.",
       "size": { "lines": 716 },
-      "status": "verified",
       "evidence": ["code:src/app/components/patient/search-doctor/search-doctor.component.ts"]
     },
     {
@@ -29,7 +28,6 @@
       "tech": ["angular@15", "chartjs", "typescript"],
       "does": "Two spaces with their dashboard, appointments, accounts and lists.",
       "size": { "lines": 2802 },
-      "status": "verified",
       "evidence": ["code:src/app/app-routing.module.ts"]
     },
     {
@@ -41,7 +39,6 @@
       "tech": ["angular@15", "apirtc", "typescript"],
       "does": "Messages, and video calls between a patient and a doctor.",
       "size": { "lines": 532 },
-      "status": "verified",
       "evidence": ["code:src/app/components/main/chat-window/chat-window.component.ts"]
     },
     {
@@ -52,9 +49,7 @@
       "at": [0, 4.6],
       "tech": ["angular@15", "typescript"],
       "does": "A small robot on the home page that answers questions. Each answer starts with a feeling, and the robot plays it.",
-      "size": { "lines": 179 },
-      "status": "verified",
-      "evidence": ["Read in the code of the home page"]
+      "size": { "lines": 179 }
     },
     {
       "id": "authservice",
@@ -66,7 +61,6 @@
       "does": "Signs people in and keeps who they are. Guards send each role to its own space.",
       "why": "Every other service asks it who is there.",
       "size": { "lines": 139 },
-      "status": "verified",
       "evidence": ["code:src/app/services/spring-auth.service.ts", "code:src/app/models/guard/authguard.guard.ts"]
     },
     {
@@ -78,7 +72,6 @@
       "tech": ["angular@15", "typescript"],
       "does": "All the calls about doctors, specialities and appointments.",
       "size": { "lines": 108 },
-      "status": "verified",
       "evidence": ["code:src/app/services/doctor-services.service.ts"]
     },
     {
@@ -91,7 +84,6 @@
       "does": "Says if a person is online, away or offline.",
       "why": "Nobody calls a doctor who has left.",
       "size": { "lines": 251 },
-      "status": "verified",
       "evidence": ["code:src/app/services/presence.service.ts"]
     },
     {
@@ -103,7 +95,6 @@
       "tech": ["angular@15", "firebase", "typescript"],
       "does": "Opens a conversation, sends messages and listens for new ones.",
       "size": { "lines": 473 },
-      "status": "verified",
       "evidence": ["code:src/app/services/chats.service.ts"]
     },
     {
@@ -116,8 +107,6 @@
       "tech": ["spring-boot", "java"],
       "does": "Accounts, doctors, specialities, appointments and cities.",
       "why": "The lasting facts.",
-      "status": "unknown",
-      "statusNote": "Seen only from the application: about twenty addresses under /api. Its code and its database are not in the repository.",
       "evidence": ["code:src/app/services/doctor-services.service.ts"]
     },
     {
@@ -127,7 +116,6 @@
       "zone": "back",
       "at": [2, -0.4],
       "does": "Turns the name of a town into coordinates.",
-      "status": "verified",
       "evidence": ["code:src/app/components/patient/search-doctor/search-doctor.component.ts"],
       "outside": true
     },
@@ -140,7 +128,6 @@
       "tech": ["firebase"],
       "does": "Profiles, conversations, calls and presence. Everybody who listens receives a change at once.",
       "holds": ["users", "usersD", "chats", "status", "branche"],
-      "status": "verified",
       "evidence": ["code:src/app/services/presence.service.ts", "code:src/app/services/chats.service.ts"],
       "outside": true
     },
@@ -152,7 +139,6 @@
       "at": [2, 4.1],
       "tech": ["apirtc"],
       "does": "Carries sound and picture between two browsers.",
-      "status": "verified",
       "evidence": ["code:src/app/components/main/chat-window/chat-window.component.ts"],
       "outside": true
     },
@@ -164,8 +150,6 @@
       "at": [2, 5.2],
       "tech": ["openai"],
       "does": "Writes what the robot answers.",
-      "status": "verified",
-      "evidence": ["Read in the code of the home page"],
       "outside": true
     }
   ],

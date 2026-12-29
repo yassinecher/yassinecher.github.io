@@ -313,9 +313,6 @@
   .doc-body li::marker {
     color: var(--color-soft);
   }
-  .doc-body .penciled li::marker {
-    color: var(--color-pencil);
-  }
   .doc-body :not(pre) > code {
     font-family: var(--font-code);
     font-size: 0.94em;
@@ -366,7 +363,7 @@
     font-weight: 640;
   }
 
-  /* Text, and its proof in the margin */
+  /* Text, and in the margin its parts and its files */
   .beside {
     display: grid;
     grid-template-columns: var(--doc-columns);
@@ -380,14 +377,22 @@
   .beside-margin p {
     margin: 0;
   }
+  .beside-margin:empty {
+    display: none;
+  }
+  .beside-margin .margin-title {
+    color: var(--color-soft);
+  }
+  .beside-margin .where + .margin-title {
+    margin-top: 0.75rem;
+  }
   .beside-margin .where {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 0.875rem;
-    margin-top: 0.75rem;
   }
   .beside-margin .proofs {
-    margin: 0.625rem 0 0;
+    margin: 0.25rem 0 0;
     padding: 0;
     list-style: none;
     font-size: var(--text-note);
@@ -432,12 +437,6 @@
     text-wrap: pretty;
   }
 
-  .why-status {
-    display: block;
-    font-family: var(--font-sans);
-    font-size: var(--text-ui);
-    color: var(--color-soft);
-  }
   .changes {
     margin-block: 1rem 1.5rem;
   }
@@ -525,18 +524,7 @@
     font-size: 1.0625rem;
     line-height: 1.65rem;
   }
-  .doc-body .delivery-proof {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1rem;
-  }
   .results td:nth-child(2) {
-    color: var(--color-soft);
-  }
-  .doc-body .source-line {
-    margin-top: -1rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-ui);
     color: var(--color-soft);
   }
 
@@ -602,21 +590,9 @@
     padding-top: clamp(4rem, 8vw, 7rem);
     scroll-margin-top: 0;
   }
-  .sources-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    gap: 2rem clamp(2rem, 6vw, 6rem);
+  .sources .table {
     margin-top: 1.375rem;
-  }
-  .marks {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 2rem;
-    margin-top: 2rem;
-  }
-  .marks dd {
-    margin-top: 0.125rem;
-    color: var(--color-soft);
+    max-width: 52rem;
   }
   .siblings {
     padding-top: clamp(4rem, 8vw, 7rem);
@@ -643,7 +619,7 @@
   }
 
   @media (max-width: 80rem) {
-    /* No room for a margin: the proof goes under the title it proves */
+    /* No room for a margin: the files go under the title */
     .doc-body {
       --doc-columns: minmax(0, 1fr);
     }
@@ -772,8 +748,7 @@
     }
   }
   @media (max-width: 47.9375rem) {
-    .brief-parts,
-    .marks {
+    .brief-parts {
       grid-template-columns: minmax(0, 1fr);
     }
     .doc-body h2 {

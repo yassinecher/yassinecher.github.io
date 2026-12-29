@@ -34,9 +34,9 @@ const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const useColors = (evening, sheet) =>
   useMemo(() => {
     const lines = Object.values(LINES).map(({ color }) => color);
-    const colors = readColors(["sheet", "zone", "part", "part-ink", "chalk", "chalk-soft", "mark", "on-mark", "pencil-chalk", ...lines.map((c) => `line-${c}`)], { element: sheet.current ?? undefined });
+    const colors = readColors(["sheet", "zone", "part", "part-ink", "chalk", "chalk-soft", "mark", "on-mark", ...lines.map((c) => `line-${c}`)], { element: sheet.current ?? undefined });
     for (const color of lines) colors[color] = colors[`line-${color}`];
-    return { ...colors, pencil: colors["pencil-chalk"], soft: colors["chalk-soft"] };
+    return { ...colors, soft: colors["chalk-soft"] };
   }, [evening]);
 
 export const heightOf = (part, measure, largest) => {
@@ -69,7 +69,6 @@ const Block = ({ part, solids, tint, high, value, state, focused, colors, onPick
   const [hover, setHover] = useState(false);
   const solid = useMemo(() => block(box.w, box.h), [part]);
   const on = state === "on";
-  const doubt = part.status === "planned" || part.status === "unknown";
   const hollow = isHollow(part);
   const top = useMemo(() => topOf(part, colors, { on, hollow, tint }), [part, colors, on]);
   const front = useMemo(() => (value ? label(digits(value), on ? colors["on-mark"] : hollow ? colors.chalk : colors["part-ink"], 17, 640) : null), [value, colors, on]);
@@ -84,7 +83,7 @@ const Block = ({ part, solids, tint, high, value, state, focused, colors, onPick
     };
   }, [hover]);
   const opacity = state === "off" ? 0.16 : 1;
-  const line = hollow && !on ? (doubt ? colors.pencil : colors.chalk) : OUTLINE;
+  const line = hollow && !on ? colors.chalk : OUTLINE;
   const edge = focused ? colors.mark : line;
   return (
     <group position={[box.x, 0, box.y]}>
@@ -104,7 +103,7 @@ const Block = ({ part, solids, tint, high, value, state, focused, colors, onPick
         >
           <meshBasicMaterial vertexColors side={THREE.DoubleSide} color={on ? colors.mark : hollow ? colors.zone : colors.part} transparent opacity={opacity} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
         </mesh>
-        <Line points={solid.edges} segments color={edge} lineWidth={focused ? 3.6 : hover ? 2.6 : 1.25} transparent opacity={opacity} {...((part.outside || doubt) && !on && { dashed: true, dashSize: 4, gapSize: 3 })} />
+        <Line points={solid.edges} segments color={edge} lineWidth={focused ? 3.6 : hover ? 2.6 : 1.25} transparent opacity={opacity} {...(part.outside && !on && { dashed: true, dashSize: 4, gapSize: 3 })} />
       </group>
       <group ref={(el) => register(part.id, "top", el, high)}>
         <mesh position={[box.w / 2, 0.6, box.h / 2]} rotation-x={-Math.PI / 2} raycast={() => null}>
@@ -128,7 +127,7 @@ const Block = ({ part, solids, tint, high, value, state, focused, colors, onPick
 /** Lines painted on the floor. What is selected also shows, faintly, through the blocks. */
 const Net = ({ line, lit, colors }) => {
   const { dash, wide, color } = LINES[line.type];
-  const paintWith = line.status === "planned" || line.status === "unknown" ? colors.pencil : colors[color];
+  const paintWith = colors[color];
   const [normal, bright] = useMemo(() => {
     const on = (ids) => lit && ids.some((id) => lit.has(id));
     const width = (line.main ? 3 : 2) + (wide ? 0.8 : 0);

@@ -107,20 +107,13 @@
     stroke: var(--color-part);
     stroke-width: 1.4;
   }
-  /* Not built here: the card is only an outline, and so is its object */
-  .part:is([data-outside], [data-doubt], [data-stated]) .shape {
+  /* Run by another company: the card is only an outline, and so is its object */
+  .part[data-outside] .shape {
     fill: transparent;
     stroke: var(--color-chalk);
   }
   .part[data-outside] .shape {
     stroke-dasharray: 4 3;
-  }
-  .part[data-doubt] .shape {
-    stroke: var(--color-pencil-chalk);
-    stroke-dasharray: 6 4;
-  }
-  .part[data-stated] .doubt-word {
-    fill: var(--color-chalk-soft);
   }
   .part .name {
     font-size: 13.5px;
@@ -131,10 +124,10 @@
     font-size: 12px;
     fill: var(--color-part-soft);
   }
-  .part:is([data-outside], [data-doubt], [data-stated]) .name {
+  .part[data-outside] .name {
     fill: var(--color-chalk);
   }
-  .part:is([data-outside], [data-doubt], [data-stated]) .made {
+  .part[data-outside] .made {
     fill: var(--color-chalk-soft);
   }
   .part .tag {
@@ -146,10 +139,10 @@
     text-anchor: middle;
     fill: var(--color-part);
   }
-  .part:is([data-outside], [data-doubt], [data-stated]) .tag {
+  .part[data-outside] .tag {
     fill: var(--color-chalk);
   }
-  .part:is([data-outside], [data-doubt], [data-stated]) .tag-number {
+  .part[data-outside] .tag-number {
     fill: var(--color-sheet);
   }
 
@@ -173,17 +166,6 @@
   .hollow .l {
     fill: none;
     stroke: var(--object-line, var(--color-chalk));
-  }
-  .part[data-doubt] {
-    --object-line: var(--color-pencil-chalk);
-  }
-  .part .doubt-word {
-    font-size: 12px;
-    text-anchor: end;
-    fill: var(--color-pencil-chalk);
-    paint-order: stroke;
-    stroke: var(--color-sheet); /* on the board's own colour, where it can be read */
-    stroke-width: 5px;
   }
   .part:hover .shape {
     stroke: var(--color-mark);
@@ -288,12 +270,6 @@
     stroke: var(--color-chalk);
     stroke-width: 4;
     stroke-dasharray: 13 9;
-  }
-  .thumb .block[data-hollow="doubt"] rect {
-    stroke: var(--color-pencil-chalk);
-  }
-  .thumb .block[data-hollow="stated"] rect {
-    stroke-dasharray: none;
   }
   .thumb .block[data-on] rect {
     fill: var(--color-mark);
@@ -430,10 +406,6 @@
     font-size: 1rem;
     line-height: 1.55rem;
     max-width: 38em;
-  }
-  .strip-doubt {
-    margin-top: 0.5rem;
-    color: var(--color-pencil-chalk);
   }
   .talks > li {
     display: grid;

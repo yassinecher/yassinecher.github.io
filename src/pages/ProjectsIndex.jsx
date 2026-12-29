@@ -22,7 +22,7 @@ import { branches } from "../projects/tree";
 
 const COLUMNS = 6;
 let kept = null; // the branches you had open, for when you come back
-const isLarge = (p) => p.level === "source"; // there is code, so there is a drawing to show
+const isLarge = (p) => p.large; // shows its drawing
 
 /** Where the cards of a branch go: a large one takes half a row, a small one a third if they are three. */
 const inRows = (list) => {
@@ -106,7 +106,7 @@ export const ProjectsIndex = () => {
         <header className="tree-head">
           <div>
             <h1 className="title-1">{t("Projects")}</h1>
-            <p className="lead">{t("Choose a branch, then a project. Where the code could be read, the card shows the drawing I made from it.")}</p>
+            <p className="lead">{t("Choose a branch, then a project. Each one opens on its architecture, then the problems I solved and the decisions I took.")}</p>
           </div>
           <form className="tree-filter" onSubmit={(e) => e.preventDefault()}>
             <label>

@@ -4,7 +4,6 @@
       "id": "fair-marks",
       "title": "A contest winner and a bad talk got the same mark",
       "area": "Business logic",
-      "status": "verified",
       "problem": "The first version was too kind, so I made it stricter with hard limits: without the team or the request for money, the whole mark could not go above 4. A pitch that had won a contest and a deliberately bad student talk then both got 3 out of 10.",
       "difficulty": "There is no correct answer to compare with, and a language model writes a convincing explanation for any mark.",
       "alternatives": [
@@ -48,19 +47,14 @@
           ["A parody of a conference talk", "2.6", "2"]
         ]
       },
-      "tradeoffs": "Five videos are a small sample: enough to see a change go the wrong way, not enough to prove the marks are right for every pitch.",
       "impact": "The gap between the best and the worst went from 1.4 to 5.0 points, and both winners now stand above the bad talk and the parody. Nothing changed in the videos, only in the rules.",
       "parts": ["admin-ai-service", "llm"],
-      "evidence": [
-        "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java",
-        "report:Chapter 7"
-      ]
+      "evidence": ["code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java"]
     },
     {
       "id": "stale-token",
       "title": "A permission was removed, but the old token still worked",
       "area": "Security",
-      "status": "verified",
       "problem": "Each token carries the user's permissions and stays valid until it expires. When an admin removed a permission, an open session kept it.",
       "difficulty": "Each service checks tokens alone, without asking auth-service. That is what keeps the services independent, and also why none of them could know that a token was out of date.",
       "alternatives": [
@@ -75,7 +69,6 @@
       ],
       "solution": "Every token carries a version number. A change of role, permission or account state raises the user's version. The gateway compares the two and refuses an older token; the application then gets a fresh one and repeats the request.",
       "how": "The version is raised in its own transaction, after the change is saved, and only then is the browser told over Server-Sent Events. The gateway keeps each version for 10 seconds, so auth-service is not asked every time.",
-      "tradeoffs": "A removed permission can last up to 10 seconds more. In exchange, most requests need no extra call.",
       "impact": "A change of rights reaches an open session without signing out.",
       "code": {
         "file": "TokenVersionFilter.java",
@@ -95,7 +88,6 @@
       "id": "lost-hesitations",
       "title": "The transcript hid every \"euh\"",
       "area": "AI",
-      "status": "verified",
       "problem": "Whisper cleans up what it hears. \"Euh\" and \"um\" disappeared from the text, so a hesitant speaker looked fluent.",
       "difficulty": "Nothing fails: the transcript reads well, and only someone who listens to the sound sees what is missing.",
       "alternatives": [
@@ -105,7 +97,6 @@
         }
       ],
       "solution": "The model first receives a short hesitant sentence in the speaker's language, and then writes what it hears in the same way. The language is detected beforehand on 30 seconds of sound, so that this sentence cannot influence it.",
-      "tradeoffs": "It needs one sample sentence per language. French and English are covered.",
       "impact": "On the same recording: 0 hesitations before, 59 after, with nearly the same words (0.94 similarity) and no extra time.",
       "code": {
         "file": "app.py",
@@ -114,17 +105,15 @@
         "source": "VERBATIM_PROMPTS = {\n    \"en\": \"Um, uh, so... like, you know, hmm. Er, I mean, uhh, basically.\",\n    \"fr\": \"Euh, hum... bah, voilà, enfin, je veux dire. Euh, du coup, genre.\",\n}"
       },
       "parts": ["pitch-media-service"],
-      "evidence": ["code:backend/pitch-media-service/app.py", "report:Chapter 7"]
+      "evidence": ["code:backend/pitch-media-service/app.py"]
     },
     {
       "id": "stretched-words",
       "title": "Every pause made the previous word look too long",
       "area": "AI",
-      "status": "verified",
       "problem": "The service looks for words that are drawn out (\"aaand\"). It found dozens in pitches that had none.",
       "difficulty": "Whisper ends a word where the next one starts, so a breath is counted as part of the word before it.",
       "solution": "Silences are measured on the sound itself, and subtracted from the length of each word.",
-      "tradeoffs": "It relies on the silence threshold: a noisy room hides short pauses.",
       "impact": "70 drawn-out words became 17 on the same recording.",
       "code": {
         "file": "app.py",
@@ -133,43 +122,37 @@
         "source": "def _voiced_sec(w: dict, silences: list) -> float:\n    s, e = w[\"start\"], w[\"end\"]\n    held = e - s\n    for sil in silences:\n        overlap = min(e, sil[\"end\"]) - max(s, sil[\"start\"])\n        if overlap > 0:\n            held -= overlap\n    return max(0.0, held)"
       },
       "parts": ["pitch-media-service"],
-      "evidence": ["code:backend/pitch-media-service/app.py", "report:Chapter 7"]
+      "evidence": ["code:backend/pitch-media-service/app.py"]
     },
     {
       "id": "slow-analysis",
       "title": "A founder waited a minute and a half before the AI even started",
       "area": "Performance",
-      "status": "verified",
       "problem": "Extracting the sound, writing the transcript, measuring the voice and looking at images ran one after the other: about 89 seconds, on a server without a graphics card.",
       "difficulty": "Each step is slow for a different reason: the transcript uses the processor, the image model waits for the network.",
       "solution": "The three analyses now run side by side, fewer images are read, and the transcript is kept: a second analysis of the same video only asks the language model again.",
-      "tradeoffs": "Fewer images (4 to 10 per video) mean less certainty about gestures, which count for little anyway.",
       "impact": "About 89 seconds down to about 13 for the same work.",
       "parts": ["pitch-media-service", "ollama"],
-      "evidence": ["code:backend/pitch-media-service/app.py", "report:Chapter 7"]
+      "evidence": ["code:backend/pitch-media-service/app.py"]
     },
     {
       "id": "unsteady-eyes",
       "title": "The image model saw crossed arms where a hand was raised",
       "area": "AI",
-      "status": "verified",
       "problem": "A small image model described gestures wrongly, and changed its answer from one run to the next.",
       "difficulty": "Only a small model fits on the server, and the videos may not be sent to a bigger one outside.",
-      "solution": "One simple question per image, no randomness and a fixed seed. What it sees is given to the evaluator as a weak clue, never as a fact, and the feature is off by default.",
-      "tradeoffs": "Body language weighs little in the final mark.",
+      "solution": "One simple question per image, no randomness and a fixed seed. What it sees is given to the evaluator as a weak clue, never as a fact.",
       "impact": "The same image, asked five times, now gives the same correct answer.",
       "parts": ["ollama", "pitch-media-service"],
-      "evidence": ["code:backend/pitch-media-service/app.py", "report:Chapter 7"]
+      "evidence": ["code:backend/pitch-media-service/app.py"]
     },
     {
       "id": "impossible-advice",
       "title": "The coach promised more points than the pitch could still win",
       "area": "Business logic",
-      "status": "verified",
       "problem": "The advice came with the points to gain (\"+3 if you name your market\"). Added up, it could take a pitch above 10.",
       "difficulty": "The model writes each piece of advice on its own and does not keep count.",
       "solution": "The server keeps the count. The final mark is an average, so a part marked 4 out of 10 can bring at most 6 points divided by the number of parts. Promised gains above that are scaled down, all the advice about one part shares the same room, and the mark to hope for is computed again from what is left.",
-      "tradeoffs": "The gains stay estimates. They are now possible ones.",
       "code": {
         "file": "AdminAiService.java",
         "path": "backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java",
@@ -183,11 +166,9 @@
       "id": "broken-llm-output",
       "title": "Free language models stop halfway, refuse, or run out of quota",
       "area": "Integration",
-      "status": "verified",
       "problem": "Answers arrived cut in the middle of their JSON, and providers refused calls when a quota was reached.",
       "difficulty": "A failed analysis wastes the founder's wait, and the cause changes from one provider to another.",
       "solution": "A cut answer is repaired from its last complete part. When the provider is busy, the service waits up to 25 seconds, then tries the backup models the admin has chosen. A signal every 3 seconds keeps the connection open during long answers.",
-      "tradeoffs": "A repaired answer can miss its last pieces of advice; the marks are kept.",
       "parts": ["admin-ai-service", "llm", "api-gateway"],
       "evidence": [
         "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java",
@@ -198,11 +179,9 @@
       "id": "two-http-versions",
       "title": "Java and Python did not speak the same HTTP",
       "area": "Integration",
-      "status": "verified",
       "problem": "The first calls from admin-ai-service to the Python service came back as \"422\", with nothing wrong in the request.",
       "difficulty": "The error speaks about the content of the request, when the cause is the protocol under it.",
       "solution": "Java's HTTP client starts by proposing HTTP/2, and Uvicorn (the Python server) only speaks HTTP/1.1. The version is now fixed to 1.1 for this call.",
-      "tradeoffs": "None here: the two services make one long call at a time.",
       "parts": ["admin-ai-service", "pitch-media-service"],
       "evidence": ["code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java"]
     },
@@ -210,11 +189,9 @@
       "id": "upload-limit",
       "title": "Large videos were refused although the limit had been raised",
       "area": "Deployment",
-      "status": "verified",
       "problem": "The service accepted 2 GB in its settings, and still refused a long video.",
       "difficulty": "Four places set a limit (web server, gateway, service, web page), and Docker Compose variables silently replaced the one in the settings file.",
       "solution": "The same 2 GB limit is set in all four, and the variable that replaced it was corrected.",
-      "tradeoffs": "One upload can fill a small disk. It is accepted because videos stay inside the incubator.",
       "parts": ["nginx", "api-gateway", "programme-service", "frontoffice"],
       "evidence": [
         "code:docker-compose.yml",
@@ -226,11 +203,9 @@
       "id": "roster",
       "title": "Two services must agree on who takes part in a programme",
       "area": "Data consistency",
-      "status": "verified",
       "problem": "candidature-service decides who is accepted, and programme-service owns the participants. They have separate databases, so no SQL query can join them.",
       "difficulty": "The copy can run twice, or fail halfway, and must never bring back a startup that left.",
       "solution": "programme-service reads the accepted applications and only adds the missing participants. Running it again changes nothing, and people who left stay out.",
-      "tradeoffs": "It runs when the list is needed, not at the moment of the decision. If candidature-service is down, the list is shown as it was.",
       "parts": ["programme-service", "candidature-service", "programme-db"],
       "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/service/ParticipantService.java"]
     },
@@ -238,12 +213,10 @@
       "id": "safe-assistant",
       "title": "An assistant that can act, but never on its own",
       "area": "Security",
-      "status": "verified",
       "problem": "The admin's assistant has 52 tools, and 34 of them change something: it can create a session, write to people or edit a page.",
       "difficulty": "A language model can misunderstand, and small models even write their tool calls as plain text.",
       "solution": "Tools that read run at once, several at a time. Tools that write become a pending action that the admin confirms, cancels, or undoes later. The service calls the others with the admin's own token, so the assistant never has more rights than the person using it.",
       "how": "Tool calls written as text are found again by matching their braces. An image address made up by the model is refused, so it has to search for a real photo.",
-      "tradeoffs": "One more click for each change.",
       "parts": ["admin-ai-service", "backoffice", "programme-service", "candidature-service", "notification-service"],
       "evidence": [
         "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/tools/ToolCatalog.java",
@@ -254,11 +227,9 @@
       "id": "small-server",
       "title": "Seventeen containers on one small server",
       "area": "Deployment",
-      "status": "verified",
       "problem": "Started together, the Java services fought for memory and processor, and the first requests failed while they looked for each other.",
       "difficulty": "Each service needs its database and the registry to be ready, and all of them need more memory at the start than later.",
       "solution": "The memory of each Java service is capped (256 to 512 MB) and images are downloaded one at a time. Databases start one by one, then the storage and the registry, then the services, each waiting for the health check of what it needs. Images are built for the server's own processor instead of being emulated.",
-      "tradeoffs": "A full restart is slower, but it works each time.",
       "parts": ["auth-service", "programme-service", "admin-ai-service", "eureka"],
       "evidence": ["code:docker-compose.yml", "code:.github/workflows/deploy.yml"]
     },
@@ -266,11 +237,9 @@
       "id": "session-types",
       "title": "One kind of session was not enough",
       "area": "Data model",
-      "status": "verified",
       "problem": "At first a programme had one fixed kind of step. Real programmes mix preselections, pitch days, training days and demo days, and one can contain another.",
-      "difficulty": "Data already existed, and there was no migration tool: a new required column fails on a table that already has rows.",
+      "difficulty": "Data already existed, and a new required column fails on a table that already has rows.",
       "solution": "One table, ProgrammePhase, now holds every session with its type, its parent and its visibility. New columns come with a default value so the old rows stay valid, and days inside a session move with it.",
-      "tradeoffs": "Some columns only make sense for some types.",
       "parts": ["programme-service", "programme-db"],
       "evidence": [
         "code:backend/programme-service/src/main/java/com/medianet/programme/entity/ProgrammePhase.java",
@@ -281,11 +250,9 @@
       "id": "image-links",
       "title": "Importing an image from a link, without opening the inside of the network",
       "area": "Security",
-      "status": "verified",
       "problem": "The page editor can fetch a picture from a web address. Without care, someone could make the server call its own private services.",
       "difficulty": "An address can look public and lead to a private one, or be redirected to it.",
       "solution": "A dedicated fetcher checks the address before each request and refuses private ones.",
-      "tradeoffs": "Pictures on an internal server cannot be imported by link; they have to be uploaded.",
       "parts": ["programme-service", "backoffice"],
       "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/storage/RemoteImageFetcher.java"]
     }

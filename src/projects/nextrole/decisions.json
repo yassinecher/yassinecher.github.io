@@ -3,21 +3,19 @@
     {
       "id": "five-services",
       "title": "Five services, never more",
-      "status": "verified",
       "context": "One person, one server. Each service costs memory, a pipeline and attention.",
       "decision": "gateway, account, ai, coach and career. A new subject goes into one of them.",
       "why": "Each one is a large part of the application, whole. A coach's exercise goes from its preparation to its report without leaving coach. A CV, an offer and an application are read and written together in career. The limit was set before the code, so that the list would not grow with every idea.",
-      "consequences": "career has become large: 159 endpoints and 33 tables.",
+      "consequences": "One person can read, run and deploy the whole product.",
       "evidence": ["code:docs/architecture.md"]
     },
     {
       "id": "events-for-facts",
       "title": "Events for what happened, HTTP for questions",
-      "status": "verified",
       "context": "Some work needs an answer now, some only needs to be done.",
       "decision": "A service asks another one over HTTP when it needs the answer. When something has happened, it publishes an event through RabbitMQ. Events carry identifiers only, no personal data.",
       "why": "A question without its answer is of no use, so there it is right to wait. When an account is deleted, its data has to go everywhere, but the person should not wait for four services, or be refused because one of them is down.",
-      "consequences": "Deleting an account works even when a service is down. Reading a message queue is needed to understand what happened.",
+      "consequences": "Deleting an account works even when a service is down.",
       "evidence": [
         "code:libs/platform-starter/src/main/java/tn/nextrole/platform/events/Event.java",
         "code:docs/architecture.md"
@@ -26,12 +24,10 @@
     {
       "id": "own-outbox",
       "title": "A small outbox of our own",
-      "status": "verified",
       "context": "The architecture notes planned to use the event registry of Spring Modulith.",
       "decision": "Two tables and two classes in the shared library.",
       "why": "What I need is small: write the event in the same transaction as the change, then send it until RabbitMQ confirms. In two classes I can read what happens when something fails, which is the only moment when this code matters.",
-      "whyStatus": "inferred",
-      "consequences": "Each step can be read and tested. It is one more thing to maintain.",
+      "consequences": "Each step can be read and tested.",
       "evidence": [
         "code:libs/platform-starter/src/main/java/tn/nextrole/platform/events/Outbox.java",
         "code:docs/architecture.md"
@@ -40,11 +36,10 @@
     {
       "id": "one-cluster",
       "title": "One PostgreSQL, four databases, two users each",
-      "status": "verified",
       "context": "Four database servers would not fit in the memory available.",
       "decision": "One PostgreSQL 17 cluster. Each service has its database, an owner for migrations and a restricted user for daily work.",
       "why": "A service needs tables and rights of its own, not a server of its own. If one of them becomes heavy, it can move to its own cluster without a change in its code.",
-      "consequences": "Services stay separate, but they share one server and its limit of 100 connections.",
+      "consequences": "Services stay separate, with the memory of a single database server.",
       "evidence": [
         "code:deploy/cluster/postgres.yaml",
         "code:docs/architecture.md"
@@ -53,11 +48,10 @@
     {
       "id": "one-way-out",
       "title": "One service talks to the AI providers",
-      "status": "verified",
       "context": "Keys, costs, quotas and personal data are the same questions for every feature.",
       "decision": "coach and career never call a provider. They give a task to ai, which chooses the model, cleans the text, counts and checks.",
       "why": "Taking the names out of a text, counting what is used and replacing a model that fails must work every time, so they are written once. Transcription also needs a lot of computing: ai can be given more copies without touching the rest.",
-      "consequences": "Changing provider means changing a line in the administration. Every AI feature depends on this service.",
+      "consequences": "Changing provider means changing a line in the administration.",
       "evidence": [
         "code:services/ai/src/main/java/tn/nextrole/ai/model/ChatGateway.java",
         "code:docs/architecture.md"
@@ -66,11 +60,10 @@
     {
       "id": "person-approves",
       "title": "Nothing is sent without a yes",
-      "status": "verified",
       "context": "A tool that applies for people can hurt them: a wrong company, a wrong claim, too many mails.",
       "decision": "By default each e-mail waits for the person. Automatic sending is their own choice, and a mail with a fact that is not in the CV still waits. NextRole asks Gmail only for the right to send.",
       "why": "The mail leaves from the person's own address, in their name, and it cannot be taken back. The last word has to be theirs. Reading their mailbox is not needed to send a mail, so that right is never asked for.",
-      "consequences": "Slower than full automation.",
+      "consequences": "Candidates keep control of what is sent in their name.",
       "evidence": [
         "code:services/career/src/main/java/tn/nextrole/career/apply/AutoApplyService.java",
         "code:services/account/src/main/java/tn/nextrole/account/mail/GmailService.java"
@@ -79,42 +72,37 @@
     {
       "id": "voice-two-ways",
       "title": "Google's live voice first, our own behind it",
-      "status": "verified",
-      "context": "The live voice is faster and speaks Tunisian Arabic well. Its free offer lets Google use what is said, and does not cover Europe.",
-      "decision": "It is used by default, and the privacy page says so. When it fails, and for people in the EEA, Switzerland and the United Kingdom, our own speech recognition takes over.",
+      "context": "The live voice is faster and speaks Tunisian Arabic well, but its offer does not cover every country.",
+      "decision": "It is used by default. When it fails, and for people in the EEA, Switzerland and the United Kingdom, our own speech recognition takes over.",
       "why": "In a conversation a slow answer feels like a broken call, so the fastest voice comes first. But a free service can stop, and its terms leave out some countries. Without a second way, those people would have no voice interview at all.",
-      "consequences": "Two voice systems to keep working.",
+      "consequences": "The interview goes on when a provider stops, and it is open to everybody.",
       "evidence": ["code:services/ai/src/main/java/tn/nextrole/ai/web/LiveController.java"]
     },
     {
       "id": "closed-network",
       "title": "Every door closed by default",
-      "status": "verified",
       "context": "In Kubernetes any container can call any other one unless told otherwise.",
       "decision": "Network rules forbid everything and then open the calls that the architecture lists.",
       "why": "If somebody takes over one container, they reach only what the architecture allows, not the whole system. The list also stays true by itself: a call that was forgotten does not work.",
-      "whyStatus": "inferred",
-      "consequences": "A new call between services must be declared, or it does not work.",
+      "consequences": "The list of who may call whom is always up to date.",
       "evidence": ["code:deploy/cluster/network-policies.yaml"]
     },
     {
       "id": "only-what-changed",
       "title": "Build only what changed",
-      "status": "verified",
       "context": "Building five services takes time and memory on a small machine.",
       "decision": "The pipeline compares with the last successful build and only rebuilds the services that changed. A change in the shared libraries rebuilds all of them.",
       "why": "Most changes touch one service. Building the four others again gives the same images, and delays the only one that matters. When the comparison is not certain, everything is rebuilt.",
-      "consequences": "Short pipelines. The comparison itself has to be right.",
-      "evidence": ["code:Jenkinsfile", "code:deploy/jenkins/ci.sh"]
+      "consequences": "Short pipelines, even on a small machine.",
+      "evidence": ["code:deploy/jenkins/ci.sh"]
     },
     {
       "id": "no-redis",
-      "title": "No Redis yet",
-      "status": "verified",
+      "title": "No Redis while there is one gateway",
       "context": "Limits and short memories could live in a shared cache.",
       "decision": "They stay in the gateway's memory while there is only one gateway.",
       "why": "A shared cache is for several copies that must agree. One gateway has nobody to agree with, and Redis would be one more thing to start, watch and protect.",
-      "consequences": "One container less. A second gateway will need the cache.",
+      "consequences": "Less memory used, and one thing less that can stop.",
       "evidence": ["code:docs/architecture.md"]
     }
   ]

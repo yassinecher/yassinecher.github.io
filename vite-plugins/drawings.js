@@ -73,8 +73,8 @@ const STYLE = `<style>path{fill:currentColor;stroke:currentColor;stroke-width:1.
 const asFile = ({ box, markup }) => `<svg xmlns="http://www.w3.org/2000/svg" width="${box[2] / FINE}" height="${box[3] / FINE}" viewBox="${box.join(" ")}">${STYLE}${markup}</svg>`;
 
 // Everything but the long texts and the proofs, which come with the page of the project
-const cardOf = ({ slug, title, kind, context, tagline, categories, year, period, role, state, technologies, links, evidence, featured }) => ({
-  slug, title, kind, context, tagline, categories, year, period, role: { title: role.title, team: role.team }, state, technologies, links, level: evidence.level, featured,
+const cardOf = ({ slug, title, kind, context, tagline, categories, year, period, role, state, technologies, links, large, featured }) => ({
+  slug, title, kind, context, tagline, categories, year, period, role: { title: role.title, team: role.team }, state, technologies, links, large, featured,
 });
 
 const asModule = (value) => ({ code: `export default JSON.parse(${JSON.stringify(JSON.stringify(value))})`, map: null });

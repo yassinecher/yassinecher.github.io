@@ -7,16 +7,12 @@
     "Machine learning and platform": "Machine learning et plateforme",
     "An emergency service decides in seconds which call comes first and which ambulance goes. It also has to be ready before the calls arrive.": "Un service d'urgence décide en quelques secondes quel appel passe en premier et quelle ambulance part. Il doit aussi être prêt avant l'arrivée des appels.",
     "Four parts: ranking the calls, forecasting the demand, placing the ambulances and analysing the results.": "Quatre parties : classer les appels, prévoir la demande, placer les ambulances et analyser les résultats.",
-    "In progress. There are no results to show yet.": "En cours. Il n'y a pas encore de résultats à montrer.",
     "Rank incoming calls by urgency": "Classer les appels par urgence",
     "Forecast how many calls will come, and when": "Prévoir combien d'appels vont arriver, et quand",
     "Place ambulances where they will be needed": "Placer les ambulances là où on aura besoin d'elles",
     "Measure how well the service answers": "Mesurer si le service répond bien",
-    "The work is in progress and its code is not published. This page only repeats what my CV says.": "Le travail est en cours et son code n'est pas publié. Cette page ne fait que répéter ce que dit mon CV.",
-    "My CV": "Mon CV",
     "An emergency service works with two clocks. The first one is measured in seconds: a call comes in and somebody has to decide how urgent it is, and which ambulance goes. The second one is measured in hours: are there enough vehicles, in the right places, for what is coming?": "Un service d'urgence vit avec deux horloges. La première compte en secondes : un appel arrive, et quelqu'un doit décider s'il est urgent et quelle ambulance part. La seconde compte en heures : y a-t-il assez de véhicules, aux bons endroits, pour ce qui va arriver ?",
-    "The project uses machine learning for both.": "Le projet utilise le machine learning pour les deux.",
-    "It is still in progress, so there is no drawing of its architecture and no figure here. I will add them when they exist.": "Il est encore en cours, donc il n'y a ici ni dessin de son architecture ni chiffre. Je les ajouterai quand ils existeront."
+    "The project uses machine learning for both.": "Le projet utilise le machine learning pour les deux."
   },
   "same": [
     "Emergency AI"

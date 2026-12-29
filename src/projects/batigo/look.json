@@ -15,7 +15,6 @@
     "scheduler": "alarmclock",
     "db": "drum",
     "gmail": "envelope",
-    "twilio": "phone+bubbles",
     "n8n": "gears",
     "budget": "calculator"
   }

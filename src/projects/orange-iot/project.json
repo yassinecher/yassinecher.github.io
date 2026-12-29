@@ -24,10 +24,7 @@
   "objectives": ["Read sensors with a microcontroller", "Send the readings as they come", "Follow them on a dashboard"],
   "technologies": ["sensors", "microcontrollers", "realtime-cloud"],
   "figures": [],
-  "sources": { "cv": {"label": "My CV", "visibility": "unpublished"} },
-  "evidence": { "level": "stated", "note": "There is no source code to read. This page only repeats what my CV says." },
-  "links": [],
-  "lessons": [],
-  "limitations": [],
-  "improvements": []
+  "sources": { },
+  "large": false,
+  "links": []
 }

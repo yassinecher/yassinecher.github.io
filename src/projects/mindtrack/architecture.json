@@ -16,7 +16,6 @@
       "tech": ["flutter", "getx"],
       "does": "Creates an account on the phone, or opens one.",
       "size": { "lines": 744 },
-      "status": "verified",
       "evidence": ["code:lib/controllers/login_controller.dart", "code:lib/controllers/register_controller.dart"]
     },
     {
@@ -29,7 +28,6 @@
       "does": "Writes a mood, and shows the list, the calendar, the statistics and the trends.",
       "why": "The first tab: one tap from the start.",
       "size": { "lines": 576 },
-      "status": "verified",
       "evidence": ["code:lib/modules/moods/moods_screen.dart"]
     },
     {
@@ -41,7 +39,6 @@
       "tech": ["flutter"],
       "does": "Activities done or planned, with ideas from the AI.",
       "size": { "lines": 184 },
-      "status": "verified",
       "evidence": ["code:lib/modules/activities/activities_screen.dart"]
     },
     {
@@ -53,7 +50,6 @@
       "tech": ["flutter"],
       "does": "A conversation that ends with five pieces of advice.",
       "size": { "lines": 312 },
-      "status": "verified",
       "evidence": ["code:lib/modules/advices/ai_chat_screen.dart"]
     },
     {
@@ -65,7 +61,6 @@
       "tech": ["flutter"],
       "does": "Listens, writes down what was said with the phone's own speech recognition, and finds the emotion.",
       "size": { "lines": 201 },
-      "status": "verified",
       "evidence": ["code:lib/modules/moods/mood_voice_page.dart"]
     },
     {
@@ -77,7 +72,6 @@
       "tech": ["flutter"],
       "does": "Spoken moods, happy moments and the stress figure of the week.",
       "size": { "lines": 276 },
-      "status": "verified",
       "evidence": ["code:lib/modules/moods/mood_dashboard_page.dart"]
     },
     {
@@ -90,7 +84,6 @@
       "does": "Reads and writes the local database, and tells the screens when a mood changes.",
       "why": "Screens never write SQL.",
       "size": { "lines": 278 },
-      "status": "verified",
       "evidence": ["code:lib/services/database_helper.dart"]
     },
     {
@@ -102,7 +95,6 @@
       "tech": ["dart"],
       "does": "Asks for ideas of activities.",
       "size": { "lines": 30 },
-      "status": "verified",
       "evidence": ["code:lib/services/ai_service.dart"]
     },
     {
@@ -115,7 +107,6 @@
       "does": "Leads the conversation, decides when enough was said, and turns it into advice.",
       "why": "The answers of the model have to be checked before the screen can use them.",
       "size": { "lines": 236 },
-      "status": "verified",
       "evidence": ["code:lib/modules/advices/ai_chat_service.dart"]
     },
     {
@@ -127,7 +118,6 @@
       "tech": ["dart"],
       "does": "Sends a sentence and keeps the emotion with the highest score.",
       "size": { "lines": 42 },
-      "status": "verified",
       "evidence": ["code:lib/services/emotion_analyzer.dart"]
     },
     {
@@ -139,7 +129,6 @@
       "tech": ["dart"],
       "does": "The stress figure of the week: an average in which anger and fear weigh 1.3, sadness 1.15 and joy 0.85.",
       "size": { "lines": 67 },
-      "status": "verified",
       "evidence": ["code:lib/services/stress_predictor.dart"]
     },
     {
@@ -151,7 +140,6 @@
       "tech": ["flutter"],
       "does": "The package that asks the phone to show a reminder every day, even when the application is closed.",
       "why": "At eight in the morning, until the person chooses another hour or switches it off.",
-      "status": "verified",
       "evidence": ["code:lib/modules/moods/moods_screen.dart"]
     },
     {
@@ -164,7 +152,6 @@
       "does": "The journal, on the phone.",
       "why": "It works without a network, and the journal is not sent anywhere.",
       "holds": ["users", "moods", "activities", "advices"],
-      "status": "verified",
       "evidence": ["code:lib/services/database_helper.dart"]
     },
     {
@@ -175,7 +162,6 @@
       "at": [2, 1.6],
       "tech": ["gemini"],
       "does": "Answers in the conversation, writes advice and ideas of activities.",
-      "status": "verified",
       "evidence": ["code:lib/modules/advices/ai_chat_service.dart"],
       "outside": true
     },
@@ -187,8 +173,6 @@
       "at": [2, 3],
       "port": 3000,
       "does": "Returns the emotions of a sentence with a score for each.",
-      "status": "unknown",
-      "statusNote": "The call is in the code. The server itself is not in the repository.",
       "evidence": ["code:lib/services/emotion_analyzer.dart"]
     },
     {
@@ -200,7 +184,6 @@
       "tech": ["firestore"],
       "does": "Spoken moods and happy moments.",
       "holds": ["moods", "happyMoments"],
-      "status": "verified",
       "evidence": ["code:lib/modules/moods/mood_voice_page.dart", "code:lib/modules/moods/happy_moment_page.dart"],
       "outside": true
     },
@@ -212,20 +195,7 @@
       "at": [2, 5],
       "tech": ["cloudinary"],
       "does": "The pictures of happy moments.",
-      "status": "verified",
       "evidence": ["code:lib/modules/moods/happy_moment_page.dart"],
-      "outside": true
-    },
-    {
-      "id": "firebase-auth",
-      "name": "Firebase Auth",
-      "kind": "external",
-      "zone": "stores",
-      "at": [2, 6],
-      "tech": ["firebase-auth"],
-      "does": "Installed. The application asks it who is signed in, but nobody signs in through it: accounts are in SQLite.",
-      "status": "planned",
-      "evidence": ["code:lib/main.dart", "code:lib/controllers/login_controller.dart"],
       "outside": true
     }
   ],

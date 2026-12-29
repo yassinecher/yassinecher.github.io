@@ -15,7 +15,7 @@
     "problem": "An emergency service decides in seconds which call comes first and which ambulance goes. It also has to be ready before the calls arrive.",
     "built": "Four parts: ranking the calls, forecasting the demand, placing the ambulances and analysing the results.",
     "hardest": "",
-    "result": "In progress. There are no results to show yet."
+    "result": ""
   },
   "objectives": [
     "Rank incoming calls by urgency",
@@ -25,13 +25,7 @@
   ],
   "technologies": ["machine-learning"],
   "figures": [],
-  "sources": { "cv": {"label": "My CV", "visibility": "unpublished"} },
-  "evidence": {
-    "level": "stated",
-    "note": "The work is in progress and its code is not published. This page only repeats what my CV says."
-  },
-  "links": [],
-  "lessons": [],
-  "limitations": [],
-  "improvements": []
+  "sources": { },
+  "large": false,
+  "links": []
 }

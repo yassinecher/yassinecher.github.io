@@ -17,7 +17,6 @@
       "tech": ["twig"],
       "does": "Public pages and back office, prepared by the server.",
       "by": "both",
-      "status": "verified",
       "evidence": ["code:templates/base.html.twig"]
     },
     {
@@ -30,7 +29,6 @@
       "tech": ["symfony@5.4", "php@8.1"],
       "does": "Checks the password and refuses an account that was blocked.",
       "by": "me",
-      "status": "verified",
       "evidence": ["code:src/Security/CustomAuthenticator.php"]
     },
     {
@@ -44,7 +42,6 @@
       "why": "My subject.",
       "size": { "endpoints": 16 },
       "by": "me",
-      "status": "verified",
       "evidence": ["code:src/Controller/ActivityController.php", "code:src/Controller/EventController.php"]
     },
     {
@@ -57,7 +54,6 @@
       "does": "Places to stay and their reservations. I made the pages for travellers.",
       "size": { "endpoints": 17 },
       "by": "both",
-      "status": "verified",
       "evidence": ["code:src/Controller/HebergementClientController.php", "code:src/Controller/ReservationController.php"]
     },
     {
@@ -70,7 +66,6 @@
       "does": "Accounts, registration, password reset, and messages between two people.",
       "size": { "endpoints": 14 },
       "by": "team",
-      "status": "verified",
       "evidence": ["code:src/Controller/UserController.php", "code:src/Controller/ChatController.php"]
     },
     {
@@ -83,7 +78,6 @@
       "does": "Reviews, deals and the weather of a place.",
       "size": { "endpoints": 22 },
       "by": "team",
-      "status": "verified",
       "evidence": ["code:src/Controller/AvisController.php", "code:src/Controller/BonPlanController.php"]
     },
     {
@@ -96,7 +90,6 @@
       "does": "Products and their categories.",
       "size": { "endpoints": 17 },
       "by": "team",
-      "status": "verified",
       "evidence": ["code:src/Controller/ProduitController.php"]
     },
     {
@@ -110,7 +103,6 @@
       "why": "One upload for all the forms.",
       "size": { "endpoints": 1 },
       "by": "me",
-      "status": "verified",
       "evidence": ["code:src/Controller/ImageUploadApi.php"]
     },
     {
@@ -123,7 +115,6 @@
       "tech": ["mysql", "doctrine"],
       "does": "One database for the whole site.",
       "holds": ["Activity", "Event", "Hebergement", "Reservation", "User", "Avis", "Bonplan", "Produit", "Categorie"],
-      "status": "verified",
       "evidence": ["code:src/Entity/Activity.php"]
     },
     {
@@ -134,7 +125,6 @@
       "at": [3, 5],
       "does": "The pictures, on the server's disk.",
       "by": "me",
-      "status": "verified",
       "evidence": ["code:src/Controller/ImageUploadApi.php"]
     },
     {
@@ -147,7 +137,6 @@
       "does": "The messages of the chat.",
       "holds": ["chats"],
       "by": "team",
-      "status": "verified",
       "evidence": ["code:src/Repository/ChatRepository.php"],
       "outside": true
     },
@@ -159,7 +148,6 @@
       "at": [4, 3],
       "does": "The forecast for a place.",
       "by": "team",
-      "status": "verified",
       "evidence": ["code:src/Service/OpenWeatherMapService.php"],
       "outside": true
     },
@@ -172,7 +160,6 @@
       "tech": ["mapbox"],
       "does": "The map in the form and in the page of an activity.",
       "by": "me",
-      "status": "verified",
       "evidence": ["code:templates/activity/_form.html.twig"],
       "outside": true
     }

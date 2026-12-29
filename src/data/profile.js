@@ -19,7 +19,7 @@ export const stack = [
   { group: msg("Data"), items: ["postgresql", "mysql", "rabbitmq", "minio"] },
   { group: msg("Delivery"), items: ["docker", "github-actions", "nginx", "azure"] },
   { group: msg("AI"), items: ["llm", "whisper", "machine-learning", "sklearn"] },
-  { group: msg("Mobile"), items: ["flutter", "firebase-auth"] },
+  { group: msg("Mobile"), items: ["flutter", "firebase"] },
 ];
 
 export const languages = [
@@ -30,7 +30,7 @@ export const languages = [
 
 export const experience = [
   {
-    period: msg("Feb – Jul 2026"),
+    period: msg("Feb – Aug 2026"),
     title: msg("Full-stack developer, final-year project"),
     org: "Medianet, Tunis",
     text: msg("Designed, built and deployed the Medianet Incubator platform: Spring Boot microservices, two Next.js applications and an AI coach for pitches."),
@@ -65,5 +65,5 @@ export const experience = [
 
 export const education = [
   { period: "2023 – 2026", title: msg("Engineering degree in Computer Science"), org: "ESPRIT, Ariana" },
-  { period: "2020 – 2023", title: msg("Higher technician diploma in Computer Science"), org: "ISET Le Kef" },
+  { period: "2020 – 2023", title: msg("Bachelor's degree in Computer Science"), org: "ISET Le Kef" },
 ];

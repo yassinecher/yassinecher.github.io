@@ -1,13 +1,13 @@
 # Yassine Cherni — Portfolio
 
-My portfolio. Each project has a case study, and nearly every one has a drawing of its architecture that can be explored. The drawings are made from facts read in the code of the project. Where there was no code to read, the page says so.
+My portfolio. Each project has a case study, and nearly every one has a drawing of its architecture that can be explored: the services, what travels between them, the problems I solved and the reason for each choice.
 
 **Live portfolio:** https://yassinecher.github.io/
 
 ## Overview
 
 - **A tree of the projects**, in five branches, on large cards. A project opens the same way: its chapters are cards.
-- **A page for each project** under `/projects/<slug>`: a summary to read in two minutes, then the decisions, the problems and their solutions, with links to the files that prove them.
+- **A page for each project** under `/projects/<slug>`: a summary to read in two minutes, then the decisions, the problems and their solutions, with links to the code.
 - **A drawing for each architecture**, as a plan, as a 3D model and as a list. On a phone it is one column that opens in place. Every part is an object of its own: a safe for the accounts, a bell for the notifications. Choose one to see who it talks to, or follow a request step by step.
 - **A home page with a 3D room**, where I type, drink coffee and answer when I am called. The room comes from [My Room in 3D](https://github.com/brunosimon/my-room-in-3d) by Bruno Simon.
 - **English and French**: the French pages are under `/fr`, and the menu switches from a page to the same one in the other language.

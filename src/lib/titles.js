@@ -6,7 +6,7 @@ import { t } from "../i18n/language.js";
 
 export const aboutSite = () => ({
   title: t("Yassine Cherni, full-stack software engineer"),
-  description: t("Systems I built, drawn as they are in the code: how each part works, the problems I met and how I solved them. Yassine Cherni, full-stack software engineer in Tunisia."),
+  description: t("Systems I designed and built, from the database to the live site: how they work inside, the problems I solved and why I chose each solution. Yassine Cherni, full-stack software engineer in Tunisia."),
 });
 
 export const aboutProjects = (projects) => ({

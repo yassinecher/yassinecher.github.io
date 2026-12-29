@@ -3,10 +3,10 @@
 // `npm run check` to make sure that no sentence was forgotten.
 
 const TEXTS = {
-  project: ["title", "tagline", "kind", "context", "period.label", "state", "role.title", "role.team", "role.mine.*", "role.others.*", "role.othersTitle", "users.*.name", "users.*.needs", "brief.problem", "brief.built", "brief.hardest", "brief.solved", "brief.result", "objectives.*", "figures.*.value", "figures.*.label", "figures.*.source", "cover.alt", "gallery.*.caption", "gallery.*.alt", "evidence.note", "sources.*.label", "lessons.*", "limitations.*", "improvements.*", "results.intro", "results.source", "results.rows.*.what", "results.rows.*.before", "results.rows.*.after"],
-  architecture: ["summary", "zones.*.label", "height.label", "height.says", "components.*.name", "components.*.does", "components.*.why", "components.*.statusNote", "components.*.holds.*", "components.*.evidence.*", "connections.*.label", "connections.*.statusNote", "connections.*.evidence.*", "flows.*.title", "flows.*.steps.*.who", "flows.*.steps.*.text", "delivery.*.name", "delivery.*.does", "delivery.*.evidence.*"],
-  challenges: ["title", "area", "problem", "difficulty", "solution", "changes.*.what", "changes.*.before", "changes.*.after", "measures.caption", "measures.columns.*", "measures.rows.*.*", "how", "alternatives.*.option", "alternatives.*.why", "tradeoffs", "impact", "code.note", "evidence.*"].map((path) => `challenges.*.${path}`),
-  decisions: ["title", "context", "decision", "why", "consequences", "evidence.*"].map((path) => `decisions.*.${path}`),
+  project: ["title", "tagline", "kind", "context", "period.label", "state", "role.title", "role.team", "role.mine.*", "role.others.*", "role.othersTitle", "users.*.name", "users.*.needs", "brief.problem", "brief.built", "brief.hardest", "brief.solved", "brief.result", "objectives.*", "figures.*.value", "figures.*.label", "cover.alt", "gallery.*.caption", "gallery.*.alt", "sources.*.label", "lessons.*", "results.intro", "results.rows.*.what", "results.rows.*.before", "results.rows.*.after"],
+  architecture: ["summary", "zones.*.label", "height.label", "height.says", "components.*.name", "components.*.does", "components.*.why", "components.*.holds.*", "connections.*.label", "flows.*.title", "flows.*.steps.*.who", "flows.*.steps.*.text", "delivery.*.name", "delivery.*.does"],
+  challenges: ["title", "area", "problem", "difficulty", "solution", "changes.*.what", "changes.*.before", "changes.*.after", "measures.caption", "measures.columns.*", "measures.rows.*.*", "how", "alternatives.*.option", "alternatives.*.why", "impact", "code.note"].map((path) => `challenges.*.${path}`),
+  decisions: ["title", "context", "decision", "why", "consequences"].map((path) => `decisions.*.${path}`),
 };
 /** What the cards and lists show of a project (vite-plugins/drawings.js, cardOf). */
 export const CARD = ["title", "tagline", "kind", "context", "period.label", "state", "role.title", "role.team"];

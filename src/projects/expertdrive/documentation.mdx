@@ -10,7 +10,7 @@ ExpertDriveTN helps a driving school bring clients, instructors and hours togeth
 
 ## Architecture
 
-I can still read the first version of the API, so its parts are certain. The rest is drawn as empty boxes.
+The Angular application calls one Spring Boot API. The token of each request is read first, then the subject that owns the answer takes over.
 
 <FlowLinks />
 
@@ -21,7 +21,3 @@ I can still read the first version of the API, so its parts are certain. The res
 A client keeps the hours they studied, the progress of their course and the licences they already have, from A for motorcycles to H for tractors. A subscription has a level, a type of vehicle and a state: pending, active, expired or cancelled.
 
 <Stores />
-
-## Limits
-
-<Limits />

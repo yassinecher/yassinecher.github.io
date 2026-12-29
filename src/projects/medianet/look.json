@@ -20,7 +20,6 @@
     "admin-ai-db": "drum+robot",
     "minio": "bucket",
     "ollama": "llama",
-    "rabbitmq": "conveyor",
     "google": "passport",
     "brevo": "envelope",
     "canva": "palette",

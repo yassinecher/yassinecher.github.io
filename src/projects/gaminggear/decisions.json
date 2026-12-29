@@ -3,34 +3,28 @@
     {
       "id": "one-app",
       "title": "Shop and back office in one application",
-      "status": "verified",
       "context": "One developer, one database, the same products on both sides.",
       "decision": "Two groups of pages in the same Next.js project.",
       "why": "A product is typed in on one side and shown on the other. In one project, both sides read the same definition of a product: when a field changes, the forgotten screen shows an error while I write the code, not a hole in the shop.",
-      "whyStatus": "inferred",
-      "consequences": "Types and components are shared. Both sides are published together.",
+      "consequences": "Types and components are shared, and both sides are always at the same version.",
       "evidence": ["code:src/middleware.ts"]
     },
     {
       "id": "filters-in-address",
       "title": "The filters are the address",
-      "status": "verified",
       "context": "Customers compare, go back, and send links.",
       "decision": "The server reads category, price, search, order and page from the address.",
       "why": "Kept only in the page, the choices would be lost on a reload, and nobody could send them. In the address the server can read them as well, and it sends only the products that match.",
-      "whyStatus": "inferred",
-      "consequences": "The back button works and a list can be shared. The addresses are long.",
+      "consequences": "The back button works and a list can be shared.",
       "evidence": ["code:src/app/(storefront)/shop/page.tsx"]
     },
     {
       "id": "cart-in-browser",
       "title": "The cart stays in the browser",
-      "status": "verified",
       "context": "Most visitors have no account.",
       "decision": "A small store saved in the browser.",
       "why": "Asking for an account before the first click drives people away, and a cart that was abandoned is of no use to the shop. The database only needs to know about an order.",
-      "whyStatus": "inferred",
-      "consequences": "Nothing to clean in the database. The cart does not follow the customer to another device.",
+      "consequences": "Anybody can fill a cart, and there is nothing to clean in the database.",
       "evidence": ["code:src/hooks/use-cart.tsx"]
     }
   ]

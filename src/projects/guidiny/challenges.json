@@ -4,11 +4,9 @@
       "id": "several-places",
       "title": "A hike has no address",
       "area": "Data model",
-      "status": "inferred",
       "problem": "An event has one place. An activity can have several: a start, stops, an end.",
       "difficulty": "Forms are made for one address, and typing coordinates by hand is not an option.",
       "solution": "The form contains a map. Each point is placed with a click, and the list of points is saved with the activity as JSON. The page of the activity asks for them and draws them again.",
-      "tradeoffs": "Simple to save and to read. The database cannot search for activities near a place.",
       "code": {
         "file": "_form.html.twig",
         "path": "templates/activity/_form.html.twig",

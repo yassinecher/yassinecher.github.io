@@ -5,8 +5,7 @@
   "kind": "Freelance and personal project",
   "context": "An online shop for gaming hardware in Tunisia, designed and built alone.",
   "period": {
-    "label": "Oct 2023 – May 2024",
-    "note": "Eight months of work, with a last update in June 2025 to connect the recommender."
+    "label": "Oct 2023 – May 2024"
   },
   "year": 2023,
   "state": "Finished",
@@ -53,9 +52,9 @@
     "cloudinary"
   ],
   "figures": [
-    { "value": "104", "label": "database models", "source": "code:prisma/schema.prisma" },
-    { "value": "68", "label": "database migrations", "source": "counted in the code" },
-    { "value": "187", "label": "route handler files", "source": "counted in the code" }
+    { "value": "104", "label": "database models" },
+    { "value": "68", "label": "database migrations" },
+    { "value": "187", "label": "route handler files" }
   ],
   "sources": {
     "code": {
@@ -65,21 +64,10 @@
       "visibility": "public"
     }
   },
-  "evidence": {
-    "level": "source",
-    "note": "Read in the source code at commit 6f30f13. The reasons behind some choices are deduced from it, and marked as such."
-  },
+  "large": true,
   "links": [
     { "label": "Source code", "url": "https://github.com/yassinecher/GamingGear-store" },
     { "label": "Behance case", "url": "https://www.behance.net/gallery/195543119/GamingGear" }
   ],
-  "cover": { "src": "projects/gaminggear.jpg", "alt": "GamingGear home page" },
-  "lessons": [],
-  "limitations": [
-    "There is no online payment: the owner marks an order as paid.",
-    "The recommender is called at a local address, so suggestions only work on the machine where both run.",
-    "There are no automated tests.",
-    "The repository also contains 10,000 files saved by the editor, which should not be there."
-  ],
-  "improvements": ["Online payment", "Put the recommender on a server the shop can reach", "Update from Next.js 13.4"]
+  "cover": { "src": "projects/gaminggear.jpg", "alt": "GamingGear home page" }
 }

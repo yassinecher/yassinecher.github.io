@@ -4,10 +4,10 @@ One folder for each project. A fact is written here once, and everything on the 
 
 | File | What it holds |
 |---|---|
-| `project.json` | The facts: role, dates, brief, figures, technologies, sources, limits, ideas for later |
+| `project.json` | The facts: role, dates, brief, figures, technologies, repositories |
 | `architecture.json` | The parts, what travels between them, the requests to follow, the steps of a delivery |
-| `challenges.json` | The problems, how they were solved (`changes`: each rule before and after, `measures`: a table) and what the solution costs |
-| `decisions.json` | The choices: situation, decision, `why`, consequences. `whyStatus: "inferred"` when the reason is not written anywhere |
+| `challenges.json` | The problems, how they were solved (`changes`: each rule before and after, `measures`: a table) |
+| `decisions.json` | The choices: situation, decision, `why`, and what it brings (`consequences`) |
 | `documentation.mdx` | The text of the page. It calls the facts with the blocks below and does not copy them |
 | `look.json` | How it looks: its light, its emblem, and the object of each part. No facts here |
 | `fr.json` | The French of every sentence in the files above |
@@ -28,26 +28,18 @@ After a change of a sentence, `npm run check` says which ones have no French, an
 
 ## What may be written
 
-Every part, problem and decision has a `status`, and the page shows it.
-
-| `status` | Meaning | On the drawing |
-|---|---|---|
-| `verified` | Read in the source code or in a written report | A filled box |
-| `inferred` | The code strongly suggests it, but nothing states it | A filled box |
-| `stated` | It comes from the CV, and there is no code to read | An empty box, "from my CV" |
-| `planned` | Installed or planned, and nothing uses it | Red pencil, "installed, not used" |
-| `unknown` | The code does not settle it | Red pencil, "not seen in the code" |
+The site is there to show what I can do. A page says what was built, the problems that were solved and why each choice was made. What was never finished, never used or never checked is left out: it is neither listed nor presented as if it worked.
 
 - **A part has its name in the code**: `OffresService`, not "Backend". The reader should be able to search for it.
 - **Being in the repository is not enough**. Look for who calls it. Code that nothing calls is not a part.
-- **A figure has a source**, or it is not written.
-- **A problem has a trace** in the code or in its history. A difficulty that anybody could have had is not a story.
-- **What is not built goes in `improvements`**, never in the text as if it existed.
+- **A figure was counted or measured**, or it is not written.
+- **A problem comes with its solution**, and both can be found in the code or in its history.
+- **On a team project, the parts of the others are theirs** (`by`).
 - **Nothing that would help an attack** on a system that is online, no address of a server, no name of a teammate.
 
-### Proofs
+### Links to the code
 
-A proof is `"<source>:<path>"`. The source is a key of `sources` in `project.json`, with the commit that was read:
+`evidence` lists the files behind a part, a problem or a decision. Each one is `"<source>:<path>"`. The source is a key of `sources` in `project.json`, with the commit that was read:
 
 ```json
 "sources": {
@@ -55,7 +47,7 @@ A proof is `"<source>:<path>"`. The source is a key of `sources` in `project.jso
 }
 ```
 
-A `public` file is linked at that exact commit, so the link never changes its meaning. A `private` or `unpublished` one is named and not linked. A sentence is allowed too: `"Counted in the code"`.
+A `public` file is linked at that exact commit, so the link never changes its meaning. A `private` one is not shown to the visitor.
 
 ## `architecture.json`
 
@@ -69,7 +61,6 @@ A `public` file is linked at that exact commit, so the link never changes its me
   "tech": ["spring-boot@3.1", "jpa"],
   "does": "Offers, applications and the search with its ten filters.",
   "size": { "endpoints": 12 },
-  "status": "verified",
   "evidence": ["api:src/main/java/…/OffresService.java"]
 }
 ```
@@ -80,7 +71,7 @@ A `public` file is linked at that exact commit, so the link never changes its me
 - `by` is `me`, `team` or `both`, for a project made with others.
 - `outside: true` is a service run by another company.
 
-A connection goes from the one who asks to the one who answers. Its `type` decides how it looks: `http`, `call`, `auth`, `sql`, `file`, `event`, `mail`, `stream`, `discovery`, or `unknown` when they are linked and the code does not say how ([lines.js](../architecture-renderer/lines.js)).
+A connection goes from the one who asks to the one who answers. Its `type` decides how it looks: `http`, `call`, `auth`, `sql`, `file`, `event`, `mail`, `stream`, `discovery`, or `link` for the rest ([lines.js](../architecture-renderer/lines.js)).
 
 A flow is a request that can be followed step by step. Each step starts where the last one ended, unless it says `who` starts again. `"back": true` is the answer, on the same connections in reverse. **It ends with the person who asked**: a database answers the service, and the service answers the person.
 
@@ -113,7 +104,7 @@ Every `##` becomes a line of the menu beside the text, under one of the chapters
 | `<Stores />` `<Outside />` | The databases and files, the services of other companies |
 | `<Delivery />` | The way from a change to the live site |
 | `<Results />` `<Gallery />` | Measures before and after, pictures |
-| `<Lessons />` `<Limits />` `<Improvements />` | What I learned, what does not work, what I would do next |
+| `<Lessons />` | What I learned |
 
 Code goes in a normal block with the name of its file: ```` ```java title="OffresService.java" ````.
 

@@ -12,7 +12,7 @@ Everything on a drawing is an object that you could pick up: a safe for the acco
 | [base.css](base.css) | Elements without a class: focus, selection, links, headings |
 | [components.css](components.css) | What pages share: cards, titles, buttons, links, tables, code |
 | [fonts.css](fonts.css) | The three typefaces, served with the site ([how they are made](../../scripts/shrink/README.md)) |
-| `Emblem` `Numeral` `Evidence` `Code` `Segmented` | An object on its tile, the number of a part, how sure a statement is, a piece of code, a choice between views |
+| `Emblem` `Numeral` `Code` `Segmented` | An object on its tile, the number of a part, a piece of code, a choice between views |
 | [../architecture-renderer](../architecture-renderer) | The drawing: plan, 3D model, parts list, key, and the strip that explains a selection |
 | [../architecture-renderer/objects](../architecture-renderer/objects) | One file for each object |
 | [../components/project](../components/project) | The card of a project, its chapters, the blocks of a case study, the menu beside the text |
@@ -34,10 +34,10 @@ A light is dark, warm or earthy, and white words have to be readable on it: at l
 |---|---|
 | `sheet` | Under a drawing, on the card that opens it, and nowhere else |
 | `mark` | The lamp: what the reader has selected or points at, and the step being followed |
-| `pencil` | A problem, a limit, a part that was never built |
+| `pencil` | An error in a form |
 | `ground` `wash` `card` `ink` `soft` `rule` | The page |
 
-Nothing is said by colour alone. A line also has a pattern, a status also has a word and a square, a selected button also has `aria-pressed`.
+Nothing is said by colour alone. A line also has a pattern, a selected button also has `aria-pressed`.
 
 ## The objects
 
@@ -73,7 +73,7 @@ Text is 13, 15 or 18 pixels, then the titles. A line of text stays under 80 char
 
 - The colour of a line is its family, and its pattern is the exact kind: a full line is an HTTP request, a dashed one is a call inside the same program.
 - A dot is a branch. Two lines that cross without a dot are not connected.
-- A card in outline is a service run by another company. An empty one is known from the CV only. Red pencil does not exist, or could not be found.
+- A card in outline is a service run by another company.
 - The 3D model starts exactly over the plan, then stands up. Its height is a measure counted in the code, written in the key.
 
 ## 3D

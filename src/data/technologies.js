@@ -78,7 +78,6 @@ export const groups = [
     name: msg("Accounts and calls"),
     items: {
       nextauth: "NextAuth",
-      "firebase-auth": "Firebase Auth",
       apirtc: "ApiRTC",
     },
   },

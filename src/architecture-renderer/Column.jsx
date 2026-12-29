@@ -7,7 +7,7 @@ import { KINDS, isHollow, madeBy, stopsOf } from "./graph.js";
 import { Key } from "./Key.jsx";
 import { LINES } from "./lines.js";
 import { PartObject } from "./PartObject.jsx";
-import { NOTES, Plan } from "./Plan.jsx";
+import { Plan } from "./Plan.jsx";
 import { MadeWith } from "./Strip.jsx";
 import { calm } from "./useViewer.js";
 
@@ -36,7 +36,6 @@ const Talks = ({ title, empty, lines, end, index, onOpen }) => (
               <span>
                 <b><Numeral n={part.n} tone="chalk" /> {part.called}</b>
                 <span className="strip-quiet">{t("{what}: {says}", { what: t(LINES[line.type].name), says: inside(line.label) })}</span>
-                {line.statusNote && <span className="near-doubt">{line.statusNote}</span>}
               </span>
             </button>
           </li>
@@ -57,7 +56,6 @@ const Row = ({ part, viewer, sources, open, onToggle, onOpen, trail, onBack }) =
           <span className="row-words">
             <span className="row-name"><Numeral n={part.n} tone="row" /> {part.name}</span>
             <span className="row-made">{technologies || t(KINDS[part.kind])}</span>
-            {NOTES[part.status] && <span className="row-note">{t(NOTES[part.status])}</span>}
             {index.team && part.by && <span className="row-made">{madeBy(part)}</span>}
           </span>
         </button>
@@ -71,7 +69,6 @@ const Row = ({ part, viewer, sources, open, onToggle, onOpen, trail, onBack }) =
             </p>
             <p className="strip-says">{part.does}</p>
             {part.why && <p className="strip-why">{part.why}</p>}
-            {part.statusNote && <p className="strip-doubt">{part.statusNote}</p>}
           </div>
           <Talks title={t("Receives from")} empty={part.kind === "web" || part.kind === "mobile" ? t("The person using it.") : t("Nothing in this drawing.")} lines={index.into(part.id)} end="from" index={index} onOpen={onOpen} />
           <Talks title={t("Sends to")} empty={t("Nothing. It answers whoever asks.")} lines={index.outOf(part.id)} end="to" index={index} onOpen={onOpen} />

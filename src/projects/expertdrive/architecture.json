@@ -1,5 +1,5 @@
 {
-  "summary": "An Angular application in front of one Spring Boot API. Filled boxes were read in the code; empty ones come from my CV.",
+  "summary": "An Angular application in front of one Spring Boot API with a MySQL database.",
   "zones": [
     { "id": "browser", "label": "Browser" },
     { "id": "entry", "label": "Entry" },
@@ -14,9 +14,7 @@
       "zone": "browser",
       "at": [0, 1],
       "tech": ["angular@16"],
-      "does": "Three spaces: administrator, instructor and client.",
-      "status": "stated",
-      "evidence": ["cv:Projects"]
+      "does": "Three spaces: administrator, instructor and client."
     },
     {
       "id": "security",
@@ -27,7 +25,6 @@
       "span": 4,
       "tech": ["spring-security", "jwt"],
       "does": "Reads the token of each request and the role inside it.",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/config/SecurityConfiguration.java"]
     },
     {
@@ -38,7 +35,6 @@
       "at": [2, 0],
       "tech": ["spring-boot@3.1", "java@17"],
       "does": "Sign-up, sign-in and token renewal.",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/auth/AuthenticationController.java"]
     },
     {
@@ -49,7 +45,6 @@
       "at": [2, 1],
       "tech": ["spring-boot@3.1", "java@17"],
       "does": "A client with their hours, the progress of their course and the licences they already have.",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Client/Client.java"]
     },
     {
@@ -60,7 +55,6 @@
       "at": [2, 2],
       "tech": ["spring-boot@3.1", "java@17"],
       "does": "Subscriptions with a level, a state, a price and a type of vehicle. A client only sees their own.",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Subscription/SubscriptionService.java"]
     },
     {
@@ -70,9 +64,7 @@
       "zone": "app",
       "at": [2, 3],
       "tech": ["spring-boot@3.1"],
-      "does": "Lessons between a client and an instructor.",
-      "status": "stated",
-      "evidence": ["cv:Projects"]
+      "does": "Lessons between a client and an instructor."
     },
     {
       "id": "db",
@@ -84,7 +76,6 @@
       "tech": ["mysql", "jpa"],
       "does": "One database.",
       "holds": ["User", "Token", "Client", "DrivingLicence", "Subscription"],
-      "status": "verified",
       "evidence": ["api:src/main/resources/application.yml"]
     }
   ],
@@ -126,8 +117,7 @@
       "from": "security",
       "to": "appointments",
       "type": "call",
-      "label": "From my CV",
-      "status": "stated"
+      "label": "Schedule"
     },
     { "id": "auth-db", "from": "auth", "to": "db", "type": "sql", "label": "JPA", "main": true },
     { "id": "client-db", "from": "client", "to": "db", "type": "sql", "label": "JPA", "main": true },
@@ -137,8 +127,7 @@
       "from": "appointments",
       "to": "db",
       "type": "sql",
-      "label": "From my CV",
-      "status": "stated"
+      "label": "Lessons and hours"
     }
   ],
   "flows": [

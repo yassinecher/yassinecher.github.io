@@ -16,15 +16,14 @@
     "Let the client change texts and pictures": "Laisser le client changer les textes et les images",
     "Work on phones as well as on computers": "Fonctionner aussi bien sur téléphone que sur ordinateur",
     "Pages of the Auxtar Group website": "Pages du site d'Auxtar Group",
-    "There is no source code to read: the pages can be seen on Behance.": "Il n'y a pas de code source à lire : on peut voir les pages sur Behance.",
     "Behance case": "Présentation sur Behance",
     "WordPress instead of code": "WordPress plutôt que du code",
     "The client wanted to change the site without a developer.": "Le client voulait modifier le site sans développeur.",
     "WordPress for the content, Elementor for the pages.": "WordPress pour le contenu, Elementor pour les pages.",
-    "The client works with blocks on a screen. The site depends on two products that have to be updated.": "Le client travaille avec des blocs sur un écran. Le site dépend de deux produits qu'il faut mettre à jour.",
     "Auxtar Group needed a site that presents the company and that its team can change without a developer. I built its pages with WordPress and Elementor.": "Auxtar Group avait besoin d'un site qui présente l'entreprise et que son équipe puisse modifier sans développeur. J'ai fait ses pages avec WordPress et Elementor.",
-    "There is no architecture to draw here: WordPress does the work, and the value is in the pages. They can be seen on Behance.": "Il n'y a pas d'architecture à dessiner ici : WordPress fait le travail, et la valeur est dans les pages. On peut les voir sur Behance.",
-    "What changes on a company's site is its words and pictures, not its logic. With code, every new sentence would have needed a developer.": "Ce qui change sur le site d'une entreprise, ce sont ses textes et ses images, pas sa logique. Avec du code, chaque nouvelle phrase aurait demandé un développeur."
+    "What changes on a company's site is its words and pictures, not its logic. With code, every new sentence would have needed a developer.": "Ce qui change sur le site d'une entreprise, ce sont ses textes et ses images, pas sa logique. Avec du code, chaque nouvelle phrase aurait demandé un développeur.",
+    "The pages can be seen on [Behance](https://www.behance.net/gallery/195545695/Auxstargroup).": "Les pages sont visibles sur [Behance](https://www.behance.net/gallery/195545695/Auxstargroup).",
+    "The client changes texts and pictures alone, with blocks on a screen.": "Le client change seul les textes et les images, avec des blocs à l'écran."
   },
   "same": [
     "Auxtar Group"

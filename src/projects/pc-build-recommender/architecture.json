@@ -16,7 +16,6 @@
       "zone": "source",
       "at": [0, 0.5],
       "does": "People publish the PCs they built, part by part.",
-      "status": "verified",
       "evidence": ["code:data_verify.py"],
       "outside": true
     },
@@ -29,7 +28,6 @@
       "tech": ["selenium", "python"],
       "does": "Opens the page of each part in a real browser and reads its details.",
       "why": "The list of a PC names its parts, not their details.",
-      "status": "verified",
       "evidence": ["code:data_verify.py"]
     },
     {
@@ -41,7 +39,6 @@
       "tech": ["pandas"],
       "does": "One table per kind of part, 25 in all: 542 graphics cards, 434 motherboards, 424 memory kits, 415 power supplies, 149 processors…",
       "size": { "items": 3645 },
-      "status": "verified",
       "evidence": ["code:video_card_components.csv", "code:cpu_components.csv"]
     },
     {
@@ -53,7 +50,6 @@
       "tech": ["pandas"],
       "does": "1,100 PCs in 10,822 lines, one per part.",
       "size": { "items": 1100 },
-      "status": "verified",
       "evidence": ["code:BuildDataSet.csv"]
     },
     {
@@ -65,7 +61,6 @@
       "tech": ["jupyter", "sklearn", "pandas", "numpy"],
       "does": "Cleans the units, joins PCs with their parts, compares three methods and saves the chosen one.",
       "why": "Each step can be read and run again.",
-      "status": "verified",
       "evidence": ["code:TrainingNoteBook.ipynb"]
     },
     {
@@ -77,7 +72,6 @@
       "tech": ["sklearn"],
       "does": "The 447 complete PCs, the scale of each feature and the nearest-neighbour model.",
       "size": { "items": 447 },
-      "status": "verified",
       "evidence": ["code:models/build_table.csv"]
     },
     {
@@ -91,7 +85,6 @@
       "does": "POST /recommend: checks the request, fills what is missing with the median, and returns the five closest PCs.",
       "why": "The shop is in TypeScript and the model in Python.",
       "size": { "endpoints": 1 },
-      "status": "verified",
       "evidence": ["code:main.py"]
     },
     {
@@ -103,7 +96,6 @@
       "tech": ["react@18"],
       "does": "Asks for five PCs to start from.",
       "project": "gaminggear",
-      "status": "verified",
       "evidence": ["code:main.py"]
     }
   ],

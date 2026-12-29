@@ -20,7 +20,7 @@ const RULE = "#e3b593";
 const MARK = "#ffc845";
 const VEIL = "rgba(255,241,226,0.95)"; // over a message that has been sent
 /** The colours of a project's board (design-system/tokens.css), under its own light. */
-const boardOf = (light) => readColors(["sheet", "zone", "part", "chalk", "pencil-chalk", ...new Set(Object.values(LINES).map(({ color }) => `line-${color}`))], { light });
+const boardOf = (light) => readColors(["sheet", "zone", "part", "chalk", ...new Set(Object.values(LINES).map(({ color }) => `line-${color}`))], { light });
 
 const roundRect = (ctx, x, y, w, h, r) => {
   ctx.beginPath();
@@ -275,9 +275,9 @@ export const createPcScreen = () => {
       ctx.fillStyle = hollow ? c.zone : c.part;
       ctx.fill();
       if (hollow) {
-        ctx.strokeStyle = hollow === 2 ? c["pencil-chalk"] : c.chalk;
+        ctx.strokeStyle = c.chalk;
         ctx.lineWidth = 4;
-        ctx.setLineDash(hollow === 3 ? [] : [13, 9]);
+        ctx.setLineDash([13, 9]);
         ctx.stroke();
         return;
       }

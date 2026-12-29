@@ -21,9 +21,9 @@ const CHAPTERS = [
   { id: "delivery", title: msg("How it is delivered"), object: "truck", sections: ["Deployment", "Testing and quality"] },
   {
     id: "lessons",
-    title: msg("Problems and lessons"),
+    title: msg("Problems and results"),
     object: "lightbulb",
-    sections: ["Challenges and solutions", "Results", "What I learned", "Limits and next steps", "Limits", "What is missing here", "Where it stands"],
+    sections: ["Challenges and solutions", "Results", "What I learned"],
   },
 ];
 

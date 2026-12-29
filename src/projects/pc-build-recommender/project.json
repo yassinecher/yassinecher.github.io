@@ -4,7 +4,7 @@
   "tagline": "Describe the machine you want; it answers with the five closest PCs that people really built.",
   "kind": "Personal project",
   "context": "Made to suggest a starting point in the PC builder of my shop, GamingGear.",
-  "period": { "label": "June 2025", "note": "Published on 16 June 2025." },
+  "period": { "label": "June 2025" },
   "year": 2025,
   "state": "Finished",
   "categories": ["AI"],
@@ -30,9 +30,9 @@
   ],
   "technologies": ["python", "flask", "sklearn", "pandas", "numpy", "selenium", "jupyter"],
   "figures": [
-    { "value": "1,100", "label": "real PCs collected", "source": "code:BuildDataSet.csv" },
-    { "value": "447", "label": "kept, with every detail known", "source": "code:models/build_table.csv" },
-    { "value": "5", "label": "features to describe a PC", "source": "code:main.py" }
+    { "value": "1,100", "label": "real PCs collected" },
+    { "value": "447", "label": "kept, with every detail known" },
+    { "value": "5", "label": "features to describe a PC" }
   ],
   "sources": {
     "code": {
@@ -42,14 +42,6 @@
       "visibility": "public"
     }
   },
-  "evidence": { "level": "source", "note": "Read in the source code, the notebook and the data files at commit 3d21eb4." },
-  "links": [{"label": "Source code", "url": "https://github.com/yassinecher/PcPartsRecommendationAi"}],
-  "lessons": [],
-  "limitations": [
-    "The processor speed was learnt in megahertz, while the example in the README gives gigahertz: a request must use the first.",
-    "447 PCs are few. A rare request gets the closest ones, even if they are far.",
-    "Price is not one of the five features.",
-    "Only the shop on the same machine may call the API."
-  ],
-  "improvements": ["Accept a budget", "Say how close each answer is", "Refuse a value given in the wrong unit"]
+  "large": true,
+  "links": [{"label": "Source code", "url": "https://github.com/yassinecher/PcPartsRecommendationAi"}]
 }

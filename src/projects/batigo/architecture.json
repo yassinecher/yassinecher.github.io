@@ -20,7 +20,6 @@
       "does": "The public pages and the back office: boards, calendars, charts, PDF and Excel exports.",
       "why": "One application for every subject, with one menu.",
       "by": "both",
-      "status": "verified",
       "evidence": ["web:src/app/app-routing.module.ts", "web:src/app/back/back.module.ts"]
     },
     {
@@ -34,7 +33,6 @@
       "does": "Reads the token of each request and says who is asking. Answers on port 9090, under /server.",
       "why": "No session is kept on the server.",
       "by": "me",
-      "status": "verified",
       "evidence": [
         "api:src/main/java/com/batigobackend/batigo/config/JwtAuthenticationFilter.java",
         "api:src/main/java/com/batigobackend/batigo/config/SecurityConfiguration.java"
@@ -51,7 +49,6 @@
       "why": "Every other subject needs to know the person.",
       "size": { "endpoints": 14 },
       "by": "me",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/AuthenticationController.java"]
     },
     {
@@ -65,7 +62,6 @@
       "why": "It is where the proposed tasks are saved.",
       "size": { "endpoints": 10 },
       "by": "me",
-      "status": "verified",
       "evidence": [
         "api:src/main/java/com/batigobackend/batigo/Controller/TaskController.java",
         "api:src/main/java/com/batigobackend/batigo/Controller/WorkflowController.java"
@@ -81,7 +77,6 @@
       "does": "Projects, their deliverables and their statistics.",
       "size": { "endpoints": 17 },
       "by": "team",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/ProjetController.java"]
     },
     {
@@ -94,7 +89,6 @@
       "does": "Products, categories, suppliers and stock figures.",
       "size": { "endpoints": 21 },
       "by": "team",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/ProduitController.java"]
     },
     {
@@ -107,7 +101,6 @@
       "does": "Cart, orders and deliveries.",
       "size": { "endpoints": 15 },
       "by": "team",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/CommandeController.java"]
     },
     {
@@ -120,7 +113,6 @@
       "does": "Accounts, income, expenses and a financial summary.",
       "size": { "endpoints": 17 },
       "by": "team",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/ExpenseController.java"]
     },
     {
@@ -133,7 +125,6 @@
       "does": "Incidents and inspections, with an Excel export.",
       "size": { "endpoints": 14 },
       "by": "team",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/Controller/IncidentController.java"]
     },
     {
@@ -143,10 +134,9 @@
       "zone": "app",
       "at": [2, 7],
       "tech": ["spring-boot@3.4", "java@17"],
-      "does": "Hears that an incident or an inspection was created and writes a message in the server's log.",
+      "does": "Hears that an incident or an inspection was created, and records it.",
       "why": "Reporting an incident does not wait for the notification.",
       "by": "team",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/event/NotificationEventListener.java"]
     },
     {
@@ -158,7 +148,6 @@
       "tech": ["spring-boot@3.4", "java@17"],
       "does": "Every minute, looks for products with three units or fewer.",
       "by": "team",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/scheduler/LowStockScheduler.java"]
     },
     {
@@ -191,7 +180,6 @@
         "Incidents",
         "Inspections"
       ],
-      "status": "verified",
       "evidence": ["api:src/main/resources/application.properties"]
     },
     {
@@ -202,20 +190,7 @@
       "at": [4, 0],
       "does": "Sends the link to choose a new password.",
       "by": "me",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/config/MailConfig.java"],
-      "outside": true
-    },
-    {
-      "id": "twilio",
-      "name": "Twilio",
-      "kind": "external",
-      "zone": "outside",
-      "at": [4, 8],
-      "does": "Would send the low-stock message by SMS. The line that sends it is switched off.",
-      "by": "team",
-      "status": "planned",
-      "evidence": ["api:src/main/java/com/batigobackend/batigo/Service/SmsService.java"],
       "outside": true
     },
     {
@@ -228,8 +203,6 @@
       "tech": ["n8n"],
       "does": "Receives five figures about a building and returns a list of tasks.",
       "why": "The steps of the workflow can be changed without touching the application.",
-      "status": "unknown",
-      "statusNote": "The call is in the code. The workflow itself is not in the repository.",
       "evidence": ["web:src/app/back/task/component/generate-by-ai/generate-by-ai.component.ts"]
     },
     {
@@ -243,7 +216,6 @@
       "does": "Estimates the final cost of a project from seven facts, with a decision tree.",
       "size": { "endpoints": 1 },
       "by": "team",
-      "status": "verified",
       "evidence": ["web:EstimateBudget-Model/main.py"]
     }
   ],
@@ -350,15 +322,7 @@
       "label": "NewIncidentEvent, NewInspectionEvent",
       "main": true
     },
-    { "id": "auth-gmail", "from": "auth", "to": "gmail", "type": "mail", "label": "SMTP" },
-    {
-      "id": "scheduler-twilio",
-      "from": "scheduler",
-      "to": "twilio",
-      "type": "http",
-      "label": "SMS, switched off",
-      "status": "planned"
-    }
+    { "id": "auth-gmail", "from": "auth", "to": "gmail", "type": "mail", "label": "SMTP" }
   ],
   "flows": [
     {

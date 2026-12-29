@@ -1,4 +1,3 @@
-import { Evidence } from "../design-system/Evidence.jsx";
 import { Numeral } from "../design-system/Numeral.jsx";
 import { t } from "../i18n/language.js";
 import { KINDS, madeBy } from "./graph.js";
@@ -32,7 +31,6 @@ export const PartsList = ({ viewer, title }) => {
             <th scope="col">{t("Part")}</th>
             <th scope="col">{t("What it does")}</th>
             <th scope="col">{t("Sends to")}</th>
-            <th scope="col">{t("Proof")}</th>
           </tr>
         </thead>
         {index.zones.map((z) => {
@@ -41,7 +39,7 @@ export const PartsList = ({ viewer, title }) => {
           return (
             <tbody key={z.id}>
               <tr className="zone-row">
-                <th scope="colgroup" colSpan={4}>{z.label}</th>
+                <th scope="colgroup" colSpan={3}>{z.label}</th>
               </tr>
               {parts.map((part) => (
                 <tr key={part.id} data-state={lit?.parts.get(part.id)}>
@@ -58,7 +56,6 @@ export const PartsList = ({ viewer, title }) => {
                   </th>
                   <td>{part.does}</td>
                   <td>{index.outOf(part.id).length ? <ul>{talk(part)}</ul> : <span className="strip-quiet">{t("Nothing. It answers whoever asks.")}</span>}</td>
-                  <td><Evidence status={part.status} /></td>
                 </tr>
               ))}
             </tbody>

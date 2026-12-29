@@ -116,7 +116,7 @@ const Intro = ({ onJump }) => {
         <a className="button" href="#work" onClick={to("work")}>{t("See my projects")}</a>
         <a className="link" href="#contact" onClick={to("contact")}>{t("Write to me")}</a>
       </div>
-      <p className="read home-second">{t("Most of them are drawn here from their own code, so you can see how they work before you ask.")}</p>
+      <p className="read home-second">{t("Two of them are online today: a platform for a startup incubator, and a coach for job interviews. Open any project to see how it works inside, the problems I solved and why I chose each solution.")}</p>
     </>
   );
 };

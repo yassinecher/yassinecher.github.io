@@ -4,12 +4,10 @@
       "id": "really-online",
       "title": "Who is really online?",
       "area": "Real time",
-      "status": "verified",
       "problem": "A page can say \"I am here\". It cannot say \"I am gone\" when the laptop closes or the network drops.",
       "difficulty": "Asking every few seconds is slow and costly, and still wrong between two questions.",
       "solution": "Before writing \"online\", the application leaves an instruction with Firebase: when this connection ends, write \"offline\". The server applies it, so it works even when the page can no longer do anything.",
       "how": "A third state, \"away\", is written when the tab is hidden.",
-      "tradeoffs": "Two open tabs share one state: hiding one shows the person as away.",
       "code": {
         "file": "presence.service.ts",
         "path": "src/app/services/presence.service.ts",
@@ -23,11 +21,9 @@
       "id": "near-me",
       "title": "Near me, on that day",
       "area": "Business logic",
-      "status": "inferred",
       "problem": "A patient looks for a speciality, a day and a distance at the same time.",
       "difficulty": "Each doctor has their own week, with several shifts and days off.",
       "solution": "The radius is drawn as a circle on the map and sent with the search. For each doctor found, the calendar only lets the patient choose days with a shift, and only the hours of that shift.",
-      "tradeoffs": "Appointments start on the hour.",
       "parts": ["search", "doctors", "api"],
       "evidence": ["code:src/app/components/patient/search-doctor/search-doctor.component.ts"]
     },
@@ -35,11 +31,9 @@
       "id": "half-registered",
       "title": "People who stop half-way",
       "area": "Edge cases",
-      "status": "inferred",
       "problem": "Registration has two parts: the account, then the profile. Some people close the page between the two.",
       "difficulty": "Such an account can sign in, but has no speciality, no address and no hours.",
       "solution": "The account keeps a status. As long as it says \"in registration\", every page sends the person back to the form that is missing.",
-      "tradeoffs": "One more check on each page.",
       "parts": ["authservice", "spaces"],
       "evidence": ["code:src/app/models/guard/authguard.guard.ts"]
     }

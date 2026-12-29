@@ -4,9 +4,9 @@
   "tagline": "Lessons, licences and subscriptions for driving schools.",
   "kind": "Academic and personal project",
   "context": "An application for driving schools in Tunisia.",
-  "period": { "label": "2024", "note": "The first version of the API is dated 10 August 2024." },
+  "period": { "label": "2024" },
   "year": 2024,
-  "state": "First version",
+  "state": "",
   "categories": ["Full-stack"],
   "featured": false,
   "role": {
@@ -15,7 +15,7 @@
     "mine": [
       "The Angular application, with its three spaces",
       "Its connection to the API",
-      "The first version of the API"
+      "The Spring Boot API"
     ]
   },
   "users": [
@@ -27,7 +27,7 @@
     "problem": "A driving school has to bring clients, instructors and hours together, and each of them needs another view of the same schedule.",
     "built": "An Angular application with three spaces, and a Spring Boot API for clients, licences and subscriptions.",
     "hardest": "",
-    "result": "The API later became the base of OscarRecrutement."
+    "result": "One application with three spaces, and an API that later became the base of OscarRecrutement."
   },
   "objectives": [
     "Give clients, instructors and the school their own space",
@@ -38,13 +38,11 @@
   "figures": [
     {
       "value": "6",
-      "label": "types of licence, from motorcycles to tractors",
-      "source": "api:src/main/java/com/Backend/DriveExpertTN/Client/DrivingLicenceType.java"
+      "label": "types of licence, from motorcycles to tractors"
     },
     {
       "value": "4",
-      "label": "levels of subscription",
-      "source": "api:src/main/java/com/Backend/DriveExpertTN/Subscription/SubscriptionType.java"
+      "label": "levels of subscription"
     }
   ],
   "sources": {
@@ -52,17 +50,8 @@
       "label": "AfkarBackend, first version",
       "commit": "0e489a34548a2d713cd32b20321d965c389f4ec0",
       "visibility": "private"
-    },
-    "cv": { "label": "My CV", "visibility": "unpublished" }
+    }
   },
-  "evidence": {
-    "level": "partial",
-    "note": "The first version of the API was read in the code. The Angular application and the appointments are described from my CV only."
-  },
-  "links": [],
-  "lessons": [],
-  "limitations": [
-    "In the version I can still read, the API has accounts, clients, licences and subscriptions, but no appointments yet."
-  ],
-  "improvements": []
+  "large": false,
+  "links": []
 }

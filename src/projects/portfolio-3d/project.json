@@ -44,20 +44,15 @@
     "hardest": "Lines between services that a person can follow. And a man who drinks his coffee without the mug going through his face.",
     "solved": "Each line looks for its own way on a fine grid where a bend or a crossing has a price, and the cheapest drawing is kept. For the coffee, the mug leads: its rim goes to the lips, and the arm is worked out backwards from the hand.",
     "solvedIn": ["readable-lines", "mug-and-face"],
-    "result": "Every project is told the same way, and each page says what was read in the code and what was not."
+    "result": "Every project is told the same way: how it works, the problems it had, and the reason for each choice."
   },
   "results": {
-    "intro": "The pictures in the graphics memory were measured in October 2026, the rest in December 2026, on the built site. The slow phone is a simulation: 1.4 Mbit/s, and a processor four times slower than mine.",
+    "intro": "Measured on the built site, between October and December 2026. The slow phone is a simulation.",
     "rows": [
       {
         "what": "First words of the home page, on a slow phone",
         "before": "5.2 s",
         "after": "1.5 s"
-      },
-      {
-        "what": "The room in 3D, on the same phone",
-        "before": "26 s",
-        "after": "13 s"
       },
       {
         "what": "Downloaded for the home page",
@@ -74,12 +69,11 @@
         "before": "369 MB",
         "after": "87 MB"
       }
-    ],
-    "source": "Commits 86e33f1 and 1b2e1b9 (October), and visits to the built site (December)"
+    ]
   },
   "objectives": [
     "Two minutes for a recruiter, and as long as they like for an engineer",
-    "Say nothing about a project that its code does not say",
+    "Show how a project works, not only what it looks like",
     "Use 3D where it explains something, or where it is a pleasure, and nowhere else",
     "Keep the reading pages light"
   ],
@@ -99,23 +93,19 @@
   "figures": [
     {
       "value": "8 px",
-      "label": "the grid on which each line looks for its way",
-      "source": "code:src/architecture-renderer/layout.js"
+      "label": "the grid on which each line looks for its way"
     },
     {
       "value": "1.5 s",
-      "label": "before the first words on a slow phone, after 5.2 s",
-      "source": "Measured on the built site, December 2026"
+      "label": "before the first words on a slow phone, after 5.2 s"
     },
     {
       "value": "87 MB",
-      "label": "of pictures in the graphics memory, after 369 MB",
-      "source": "Commit 86e33f1"
+      "label": "of pictures in the graphics memory, after 369 MB"
     },
     {
       "value": "30",
-      "label": "frames a second when nobody moves",
-      "source": "code:src/scene/Scene.jsx"
+      "label": "frames a second when nobody moves"
     }
   ],
   "sources": {
@@ -126,10 +116,7 @@
       "visibility": "public"
     }
   },
-  "evidence": {
-    "level": "source",
-    "note": "The code of the site itself. The links open it as it is today."
-  },
+  "large": true,
   "links": [
     {
       "label": "Source code",
@@ -142,15 +129,5 @@
   },
   "lessons": [
     "Measure before moving things. The keys, the handle of the mug and the lips are positions read on the models, not guesses."
-  ],
-  "limitations": [
-    "On a slow phone the room still needs about 13 seconds. A picture of it stands there meanwhile.",
-    "The 3D models of the architectures need a wide screen. A phone shows the parts in one column, the requests step by step, and the plan.",
-    "The check reads the data. Nothing tests the pages by itself: I look at them.",
-    "Three.js is still at version 0.146, the one of the first version of the site."
-  ],
-  "improvements": [
-    "A search across all the projects",
-    "Tests that open every page and follow every request"
   ]
 }

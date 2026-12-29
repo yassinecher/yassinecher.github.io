@@ -22,8 +22,6 @@ For a candidate, an invented line is worse than an empty one. They will be asked
 
 The architecture was written down before the code: which services, what each one owns, how they talk, what a failure looks like. That document is in the repository, together with the plans of the voice interview and of the CV studio.
 
-It is a plan, not a description. Some of it was built differently and some was never built, so everything on this page comes from the code instead.
-
 <Decisions only={["five-services", "own-outbox", "no-redis"]} />
 
 ## Architecture
@@ -93,13 +91,13 @@ Everything runs on Kubernetes: Docker Desktop on my computer, k3s on the server.
 
 ## Testing and quality
 
-303 tests at this version, 222 of them in career, where the rules are the most numerous. The database tests run on a real PostgreSQL, because access rules cannot be tested on an imitation.
+303 automated tests. The database tests run on a real PostgreSQL, because access rules cannot be tested on an imitation.
 
 Tests often start from a real case: an offer that was read wrongly, a sentence the AI wrote, a title that should have matched.
 
 ## Challenges and solutions
 
-Each of these can be checked in the public repository. Many of the figures are written next to the line that solved the problem, with the day it was seen.
+Each of these links to the code that solved it.
 
 <Challenges />
 
@@ -110,9 +108,3 @@ Each of these can be checked in the public repository. Many of the figures are w
 ## What I learned
 
 <Lessons />
-
-## Limits and next steps
-
-<Limits />
-
-<Improvements />

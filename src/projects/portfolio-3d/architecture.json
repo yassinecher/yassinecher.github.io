@@ -49,7 +49,6 @@
         "decisions.json",
         "documentation.mdx"
       ],
-      "status": "verified",
       "evidence": [
         "code:src/projects"
       ]
@@ -65,7 +64,6 @@
       ],
       "does": "More than a hundred objects for the parts of the drawings, each in a file of its own: a safe, a bell, a cash register, a rocket.",
       "why": "A part can be told from the others before its name is read.",
-      "status": "verified",
       "evidence": [
         "code:src/architecture-renderer/objects"
       ]
@@ -87,7 +85,6 @@
       "size": {
         "lines": 292
       },
-      "status": "verified",
       "evidence": [
         "code:scripts/check-projects.mjs"
       ]
@@ -109,7 +106,6 @@
       "size": {
         "lines": 767
       },
-      "status": "verified",
       "evidence": [
         "code:vite-plugins/drawings.js",
         "code:src/architecture-renderer/layout.js",
@@ -134,7 +130,6 @@
       "size": {
         "lines": 102
       },
-      "status": "verified",
       "evidence": [
         "code:vite-plugins/case-study.js"
       ]
@@ -157,7 +152,6 @@
       "size": {
         "lines": 225
       },
-      "status": "verified",
       "evidence": [
         "code:vite-plugins/pages.js",
         "code:src/prerender.jsx",
@@ -180,7 +174,6 @@
       "size": {
         "lines": 82
       },
-      "status": "verified",
       "evidence": [
         "code:src/projects/index.js"
       ]
@@ -201,7 +194,6 @@
       "size": {
         "lines": 200
       },
-      "status": "verified",
       "evidence": [
         "code:src/pages/ProjectsIndex.jsx",
         "code:src/projects/tree.js"
@@ -224,7 +216,6 @@
       "size": {
         "lines": 894
       },
-      "status": "verified",
       "evidence": [
         "code:src/pages/ProjectDetail.jsx",
         "code:src/components/project/blocks.jsx",
@@ -250,7 +241,6 @@
       "size": {
         "lines": 746
       },
-      "status": "verified",
       "evidence": [
         "code:src/pages/Home.jsx"
       ]
@@ -274,7 +264,6 @@
       "size": {
         "lines": 1793
       },
-      "status": "verified",
       "evidence": [
         "code:src/architecture-renderer/Sheet.jsx",
         "code:src/architecture-renderer/Plan.jsx",
@@ -309,7 +298,6 @@
       "size": {
         "lines": 1126
       },
-      "status": "verified",
       "evidence": [
         "code:src/scene/HomeRoom.jsx",
         "code:src/scene/Scene.jsx",
@@ -339,7 +327,6 @@
       "size": {
         "lines": 1369
       },
-      "status": "verified",
       "evidence": [
         "code:src/components/Avatar.jsx",
         "code:src/scene/avatarLook.js",
@@ -362,7 +349,6 @@
       "size": {
         "lines": 1091
       },
-      "status": "verified",
       "evidence": [
         "code:src/scene/screens.js",
         "code:src/scene/tvFilm.js"
@@ -379,7 +365,6 @@
       ],
       "does": "Receives the contact form and forwards it to my mailbox.",
       "why": "There is no server of mine to send an e-mail.",
-      "status": "verified",
       "evidence": [
         "code:src/pages/Home.jsx"
       ],

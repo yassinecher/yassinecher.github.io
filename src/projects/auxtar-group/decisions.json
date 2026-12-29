@@ -3,13 +3,10 @@
     {
       "id": "wordpress",
       "title": "WordPress instead of code",
-      "status": "stated",
       "context": "The client wanted to change the site without a developer.",
       "decision": "WordPress for the content, Elementor for the pages.",
       "why": "What changes on a company's site is its words and pictures, not its logic. With code, every new sentence would have needed a developer.",
-      "whyStatus": "inferred",
-      "consequences": "The client works with blocks on a screen. The site depends on two products that have to be updated.",
-      "evidence": ["behance:Case"]
+      "consequences": "The client changes texts and pictures alone, with blocks on a screen."
     }
   ]
 }

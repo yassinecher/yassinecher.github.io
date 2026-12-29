@@ -4,7 +4,7 @@
   "tagline": "Find a doctor near you, book an hour in their week, and talk by message or video.",
   "kind": "Bachelor's final project",
   "context": "The final project of my bachelor's degree, made during my internship.",
-  "period": { "label": "Mar – Jun 2023", "note": "From the first and the last change in the code." },
+  "period": { "label": "Mar – Jun 2023" },
   "year": 2023,
   "state": "Finished",
   "categories": ["Full-stack"],
@@ -52,15 +52,13 @@
   "figures": [
     {
       "value": "20",
-      "label": "km around the patient, to start the search",
-      "source": "code:src/app/components/patient/search-doctor/search-doctor.component.ts"
+      "label": "km around the patient, to start the search"
     },
     {
       "value": "3",
-      "label": "states: online, away, offline",
-      "source": "code:src/app/services/presence.service.ts"
+      "label": "states: online, away, offline"
     },
-    { "value": "2", "label": "spaces: patient and doctor", "source": "code:src/app/app-routing.module.ts" }
+    { "value": "2", "label": "spaces: patient and doctor" }
   ],
   "sources": {
     "code": {
@@ -70,20 +68,10 @@
       "visibility": "public"
     }
   },
-  "evidence": {
-    "level": "partial",
-    "note": "The Angular application was read in the source code. The Spring Boot API is not in the repository: it is described only from the calls the application makes."
-  },
+  "large": false,
   "links": [
     { "label": "Source code", "url": "https://github.com/yassinecher/AppointmentEase" },
     { "label": "Behance case", "url": "https://www.behance.net/gallery/195540733/AppoitmentEase" }
   ],
-  "cover": { "src": "projects/appotmentease.jpg", "alt": "AppointmentEase on a laptop" },
-  "lessons": [],
-  "limitations": [
-    "The source code of the API is not in the repository.",
-    "The booking page of the public site and the figures of the doctor's space are only screens.",
-    "There are no tests beyond the ones Angular creates."
-  ],
-  "improvements": ["Move the assistant's calls behind the API", "Reminders before an appointment"]
+  "cover": { "src": "projects/appotmentease.jpg", "alt": "AppointmentEase on a laptop" }
 }

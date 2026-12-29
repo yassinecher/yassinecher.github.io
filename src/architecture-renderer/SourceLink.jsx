@@ -1,8 +1,5 @@
-import { named } from "../i18n/language.js";
-import { inside } from "../lib/words.js";
-
-// A piece of evidence: "code:services/ai/…/ChatGateway.java". Public code opens at the exact version
-// that was read. Private code is named, not linked: a link that ends on a 404 proves nothing.
+// Where something is in the code: "code:services/ai/…/ChatGateway.java". Public code opens at the
+// exact version that is described. What a visitor cannot open is not shown.
 
 const split = (reference) => {
   const at = reference.indexOf(":");
@@ -28,6 +25,13 @@ const nameIn = (references) => {
   };
 };
 
+/** The references that a visitor can open. */
+export const openable = (references = [], sources) =>
+  references.filter((reference) => {
+    const [key, path] = split(reference);
+    return /[./]/.test(path) && sourceUrl(sources[key], path);
+  });
+
 export const SourceList = ({ references, sources }) => {
   const name = nameIn(references);
   return (
@@ -39,24 +43,11 @@ export const SourceList = ({ references, sources }) => {
   );
 };
 
-/** `long`: with its whole path. `inText`: at the end of a sentence, so without a capital. */
-export const SourceLink = ({ reference, sources, name, long = false, inText = false }) => {
+export const SourceLink = ({ reference, sources, name }) => {
   const [key, path] = split(reference);
-  const source = sources[key];
-  if (!source) return <span>{inText ? inside(reference) : reference.charAt(0).toUpperCase() + reference.slice(1)}</span>;
-  const isFile = /[./]/.test(path) && source.commit;
-  const label = isFile && !long ? name ?? path.split("/").pop() : named(path); // (the chapters of a report have a French name)
-  const url = isFile ? sourceUrl(source, path) : null;
-  if (url)
-    return (
-      <a className="link file" href={url} target="_blank" rel="noreferrer" title={`${source.label}, ${path}`}>
-        {label}
-      </a>
-    );
   return (
-    <span title={isFile ? `${source.label}, ${path}` : undefined}>
-      {isFile ? <span className="file">{label}</span> : label}
-      <span className="strip-quiet">{isFile ? "" : `, ${inside(source.label)}`}</span>
-    </span>
+    <a className="link file" href={sourceUrl(sources[key], path)} target="_blank" rel="noreferrer" title={`${sources[key].label}, ${path}`}>
+      {name ?? path.split("/").pop()}
+    </a>
   );
 };

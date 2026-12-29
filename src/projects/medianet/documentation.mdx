@@ -30,7 +30,7 @@ The last one became a research question of its own: **how objective, repeatable 
 
 I first described the incubator's real process with the product owner, then cut it into 18 user stories and three releases: the foundations and the programme builder (42 points), applications, scoring and the pitch analysis (45), then visibility, participants and communication (18).
 
-The first architecture was too ambitious. It had a document database, a cache, a distributed file system and a model trained to match mentors with startups. None of them answered a need we could name, so I removed them one after the other. What stayed is PostgreSQL, one object store and services cut by subject.
+I kept only what answered a need we could name: PostgreSQL, one object store and services cut by subject. The document database, the cache and the distributed file system of the first design went out, because nothing needed them.
 
 <Decisions only={["merged-services", "next-over-angular"]} />
 
@@ -40,7 +40,7 @@ A browser only knows one address. <Part id="nginx" /> receives everything and pa
 
 <FlowLinks />
 
-<Decisions only={["db-per-service", "compose", "two-fronts", "sse", "rabbitmq"]} />
+<Decisions only={["db-per-service", "compose", "two-fronts", "sse"]} />
 
 ## Core features
 
@@ -116,17 +116,17 @@ Nobody deploys by hand: a change on the main branch is online after a few steps.
 
 <Delivery />
 
-The server is small, and this shaped the deployment more than anything else: see <ChallengeLink id="small-server" /> and <ChallengeLink id="upload-limit" />.
+Seventeen containers share one server. Making them start in order and stay light shaped the deployment more than anything else: see <ChallengeLink id="small-server" /> and <ChallengeLink id="upload-limit" />.
 
 ## Testing and quality
 
-There are 85 unit tests on the rules that must not break: tokens, permissions, weighted scores, session dates, invitations. I then checked the main scenarios by hand on the deployed platform: sign-in, a permission changed during a session, a draft programme picked up later, a 2 GB upload, a full pitch analysis, and what a visitor may not see.
+There are 85 unit tests on the rules that must not break: tokens, permissions, weighted scores, session dates, invitations. I also went through the main scenarios on the deployed platform: sign-in, a permission changed during a session, a draft programme picked up later, a 2 GB upload, a full pitch analysis, and what a visitor may not see.
 
 The evaluation of pitches has its own test: five public videos whose ranking is known, replayed after every change.
 
 ## Challenges and solutions
 
-These are the problems that took real work. Each one can be checked in the code or in my report.
+These are the problems that took real work, each with its solution.
 
 <Challenges />
 
@@ -137,9 +137,3 @@ These are the problems that took real work. Each one can be checked in the code 
 ## What I learned
 
 <Lessons />
-
-## Limits and next steps
-
-<Limits />
-
-<Improvements />

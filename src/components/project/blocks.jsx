@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { SourceLink, SourceList, sourceUrl } from "../../architecture-renderer/SourceLink.jsx";
+import { SourceList, openable, sourceUrl } from "../../architecture-renderer/SourceLink.jsx";
 import { Code } from "../../design-system/Code.jsx";
-import { Evidence } from "../../design-system/Evidence.jsx";
 import { Numeral } from "../../design-system/Numeral.jsx";
-import { rich, t } from "../../i18n/language";
+import { t } from "../../i18n/language";
 import { asset } from "../../lib/asset";
 import { withUnits, withVersion } from "../../lib/words";
 import { useCase } from "./CaseContext";
@@ -30,7 +29,7 @@ export const Part = ({ id }) => {
   );
 };
 
-/** Text on the left, its proof in the margin. */
+/** Text on the left; in the margin, its parts on the drawing and its files in the code. */
 const Beside = ({ margin, children, className = "" }) => (
   <div className={`beside ${className}`}>
     <div className="beside-text">{children}</div>
@@ -38,13 +37,18 @@ const Beside = ({ margin, children, className = "" }) => (
   </div>
 );
 
-const Proof = ({ status, evidence = [], children }) => {
-  const { project } = useCase();
+const Files = ({ references, children }) => {
+  const { sources } = useCase().project;
+  const files = openable(references, sources);
   return (
     <>
-      <p><Evidence status={status} /></p>
       {children}
-      {evidence.length > 0 && <SourceList references={evidence} sources={project.sources} />}
+      {files.length > 0 && (
+        <>
+          <p className="margin-title">{t("In the code")}</p>
+          <SourceList references={files} sources={sources} />
+        </>
+      )}
     </>
   );
 };
@@ -105,7 +109,7 @@ export const Decisions = ({ only }) => {
   return (
     <div className="decisions">
       {list.map((d) => (
-        <Beside key={d.id} className="decision" margin={<Proof status={d.status} evidence={d.evidence} />}>
+        <Beside key={d.id} className="decision" margin={<Files references={d.evidence} />}>
           <h3 id={d.id}>{d.title}</h3>
           <dl className="reasons">
             <div>
@@ -118,13 +122,10 @@ export const Decisions = ({ only }) => {
             </div>
             <div>
               <dt>{t("Why")}</dt>
-              <dd>
-                {d.why}
-                {d.whyStatus && <span className="why-status"><Evidence status={d.whyStatus} /></span>}
-              </dd>
+              <dd>{d.why}</dd>
             </div>
             <div>
-              <dt>{t("What it brings and costs")}</dt>
+              <dt>{t("What it brings")}</dt>
               <dd>{d.consequences}</dd>
             </div>
           </dl>
@@ -228,7 +229,7 @@ const Challenge = ({ challenge: c, open, onToggle }) => {
       </summary>
       <Beside
         margin={
-          <Proof status={c.status} evidence={c.evidence}>
+          <Files references={c.evidence}>
             {viewer.index && c.parts?.length > 0 && (
               <p className="where">
                 {c.parts.map((id) => (
@@ -236,7 +237,7 @@ const Challenge = ({ challenge: c, open, onToggle }) => {
                 ))}
               </p>
             )}
-          </Proof>
+          </Files>
         }
       >
         <p>{c.problem}</p>
@@ -257,8 +258,6 @@ const Challenge = ({ challenge: c, open, onToggle }) => {
             </ul>
           </>
         )}
-        <h4>{t("What it costs")}</h4>
-        <p>{c.tradeoffs}</p>
         {c.impact && (
           <>
             <h4>{t("What changed")}</h4>
@@ -291,7 +290,7 @@ export const Challenges = () => {
     <div className="challenges">
       {challenges.length > 2 && (
         <p className="challenges-head">
-          <span>{t("{n} problems I met.", { n: challenges.length })}</span>
+          <span>{t("{n} problems I solved.", { n: challenges.length })}</span>
           <button type="button" className="link" onClick={() => setOpen(new Set(all ? [] : challenges.map((c) => c.id)))}>
             {all ? t("Close all") : t("Open all")}
           </button>
@@ -395,20 +394,13 @@ export const Outside = () => {
 
 /** How the code gets to where it runs. A real sequence, so it is numbered. */
 export const Delivery = () => {
-  const { architecture, project } = useCase();
+  const { architecture } = useCase();
   return (
     <ol className="delivery">
       {architecture.delivery.map((step) => (
         <li key={step.name}>
           <h3>{step.name}</h3>
           <p>{step.does}</p>
-          {step.evidence?.length > 0 && (
-            <p className="delivery-proof">
-              {step.evidence.map((reference) => (
-                <SourceLink key={reference} reference={reference} sources={project.sources} />
-              ))}
-            </p>
-          )}
         </li>
       ))}
     </ol>
@@ -441,11 +433,6 @@ export const Results = () => {
           </tbody>
         </table>
       </div>
-      {results.source && (
-        <p className="source-line">
-          {rich("Written in {source}", { source: <SourceLink key="source" reference={results.source} sources={project.sources} long inText /> })}
-        </p>
-      )}
     </>
   );
 };
@@ -456,28 +443,6 @@ export const Lessons = () => (
       <li key={lesson}>{lesson}</li>
     ))}
   </ul>
-);
-
-export const Limits = () => (
-  <>
-    <h3>{t("What does not work, or not yet")}</h3>
-    <ul className="penciled">
-      {useCase().project.limitations.map((limit) => (
-        <li key={limit}>{limit}</li>
-      ))}
-    </ul>
-  </>
-);
-
-export const Improvements = () => (
-  <>
-    <h3>{t("What I would do next. None of this is built")}</h3>
-    <ul>
-      {useCase().project.improvements.map((improvement) => (
-        <li key={improvement}>{improvement}</li>
-      ))}
-    </ul>
-  </>
 );
 
 export const Gallery = () => {
@@ -513,7 +478,7 @@ export const Gallery = () => {
 
 /** Markdown's own elements. Everything else keeps its plain tag, styled by `.doc-body`. */
 export const mdxComponents = {
-  Users, Goals, Mine, Decisions, Part, MyParts, FlowLinks, Gallery, Challenges, ChallengeLink, Stores, Outside, Delivery, Results, Lessons, Limits, Improvements,
+  Users, Goals, Mine, Decisions, Part, MyParts, FlowLinks, Gallery, Challenges, ChallengeLink, Stores, Outside, Delivery, Results, Lessons,
   a: ({ href, children }) =>
     href.startsWith("/") ? (
       <Link className="link" to={href}>{children}</Link>

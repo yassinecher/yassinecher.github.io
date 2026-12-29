@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Sheet } from "../architecture-renderer/Sheet";
-import { SourceLink } from "../architecture-renderer/SourceLink";
 import { useViewer } from "../architecture-renderer/useViewer";
 import { CaseProvider } from "../components/project/CaseContext";
 import { Chapters } from "../components/project/Chapters";
@@ -10,8 +9,7 @@ import { SectionNav } from "../components/project/SectionNav";
 import { mdxComponents } from "../components/project/blocks";
 import { ContactBand, SiteFooter } from "../components/site/SiteChrome";
 import { SiteNav } from "../components/site/Nav";
-import { EVIDENCE, EvidenceMark } from "../design-system/Evidence";
-import { msg, rich, t } from "../i18n/language";
+import { t } from "../i18n/language";
 import { asset } from "../lib/asset";
 import { useLight } from "../lib/light";
 import { goTo, usePlace } from "../lib/place";
@@ -22,8 +20,9 @@ import { withVersion } from "../lib/words";
 import { getProject, inFolder, loadCase, loadSolids, readyCase } from "../projects";
 import { inChapters } from "../projects/chapters";
 
+const codeOf = (project) => Object.values(project.sources).filter((s) => s.commit);
 const sourcesChapter = () => {
-  const title = t("Where this comes from");
+  const title = t("The code");
   return { id: "sources", title, object: "magnifier", sections: [{ id: "sources", title }] };
 };
 
@@ -115,10 +114,7 @@ const Brief = ({ project }) => {
                   {figures.map((f) => (
                     <tr key={f.label}>
                       <th scope="row">{f.value}</th>
-                      <td>
-                        {f.label}
-                        <span className="quiet"><SourceLink reference={f.source} sources={project.sources} /></span>
-                      </td>
+                      <td>{f.label}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -131,52 +127,27 @@ const Brief = ({ project }) => {
   );
 };
 
-const access = ({ visibility, commit }) => {
-  if (visibility === "private") return t("Private repository. I can show it on request.");
-  if (visibility === "unpublished") return t("Not published. I can send it on request.");
-  if (commit === "main") return t("Public. The links open it as it is today.");
-  return commit ? t("Public. You can open the exact version I describe.") : t("Public.");
-};
-
 const Sources = ({ project }) => (
   <section id="sources" className="sources page-width">
-    <h2 className="title-2">{t("Where this comes from")}</h2>
-    <div className="sources-grid">
-      <p className="read">{project.evidence.note}</p>
-      <div>
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">{t("Source")}</th>
-              <th scope="col">{t("Access")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.values(project.sources).map((s) => (
-              <tr key={s.label}>
-                <th scope="row">
-                  {s.url ? (
-                    <a className="link" href={s.commit ? `${s.url}/tree/${s.commit}` : s.url} target="_blank" rel="noreferrer">{s.label}</a>
-                  ) : (
-                    s.label
-                  )}
-                  {s.commit && <span className="quiet"> {rich("at {commit}", { commit: <span key="commit" className="file">{s.commit.slice(0, 7)}</span> })}</span>}
-                </th>
-                <td>{access(s)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <dl className="marks">
-          {["verified", "inferred", "stated", "unknown"].map((status) => (
-            <div key={status} data-status={status}>
-              <dt className="evidence" data-status={status}><EvidenceMark status={status} />{t(EVIDENCE[status].label)}</dt>
-              <dd>{t(EVIDENCE[status].says)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </div>
+    <h2 className="title-2">{t("The code")}</h2>
+    <table className="table">
+      <thead>
+        <tr>
+          <th scope="col">{t("Repository")}</th>
+          <th scope="col">{t("Access")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {codeOf(project).map((s) => (
+          <tr key={s.label}>
+            <th scope="row">
+              {s.url ? <a className="link" href={`${s.url}/tree/${s.commit}`} target="_blank" rel="noreferrer">{s.label}</a> : s.label}
+            </th>
+            <td>{s.url ? t("Public, on GitHub") : t("Private. I can show it on request.")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </section>
 );
 
@@ -208,7 +179,7 @@ const CaseStudy = ({ content }) => {
   const chapters = useMemo(() => inChapters(toc), [toc]);
   const groups = useMemo(() => {
     const alone = (id, title) => ({ id, title, sections: [{ id, title }] });
-    return [...(architecture ? [alone("drawing", t("The drawing"))] : []), alone("brief", t("In two minutes")), ...chapters, sourcesChapter()];
+    return [...(architecture ? [alone("drawing", t("The drawing"))] : []), alone("brief", t("In two minutes")), ...chapters, ...(codeOf(project).length ? [sourcesChapter()] : [])];
   }, [chapters, architecture]);
 
   // The page is long and arrives in two steps: go to the asked section once it exists.
@@ -226,14 +197,14 @@ const CaseStudy = ({ content }) => {
       </div>
       <div className="on-page">
         <Brief project={project} />
-        {chapters.length > 2 && <Chapters chapters={[...chapters, sourcesChapter()]} />}
+        {chapters.length > 2 && <Chapters chapters={groups.filter((group) => !["drawing", "brief"].includes(group.id))} />}
         <div className="doc page-width">
           <SectionNav groups={groups} title={project.title} />
           <article className="doc-body">
             <Documentation components={mdxComponents} />
           </article>
         </div>
-        <Sources project={project} />
+        {codeOf(project).length > 0 && <Sources project={project} />}
         <Siblings project={project} />
       </div>
     </CaseProvider>

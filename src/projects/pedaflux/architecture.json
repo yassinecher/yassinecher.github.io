@@ -1,5 +1,5 @@
 {
-  "summary": "Only the three parts named in my CV. The boxes are empty because the code could not be read.",
+  "summary": "An Angular application, a Spring Boot API and a MySQL database.",
   "zones": [{"id": "browser", "label": "Browser"}, {"id": "app", "label": "Server"}, {"id": "data", "label": "Data"}],
   "components": [
     {
@@ -9,9 +9,7 @@
       "zone": "browser",
       "at": [0, 0],
       "tech": ["angular"],
-      "does": "Courses, teachers, groups, assessments and the dashboard.",
-      "status": "stated",
-      "evidence": ["cv:Projects"]
+      "does": "Courses, teachers, groups, assessments and the dashboard."
     },
     {
       "id": "api",
@@ -20,9 +18,7 @@
       "zone": "app",
       "at": [1, 0],
       "tech": ["spring-boot"],
-      "does": "The rules, and the notifications.",
-      "status": "stated",
-      "evidence": ["cv:Projects"]
+      "does": "The rules, and the notifications."
     },
     {
       "id": "db",
@@ -31,9 +27,7 @@
       "zone": "data",
       "at": [2, 0],
       "tech": ["mysql"],
-      "does": "The data of the school.",
-      "status": "stated",
-      "evidence": ["cv:Projects"]
+      "does": "The data of the school."
     }
   ],
   "connections": [
@@ -43,7 +37,6 @@
       "to": "api",
       "type": "http",
       "label": "REST",
-      "status": "stated",
       "main": true
     },
     {
@@ -52,7 +45,6 @@
       "to": "db",
       "type": "sql",
       "label": "SQL",
-      "status": "stated",
       "main": true
     }
   ],

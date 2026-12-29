@@ -4,11 +4,9 @@
       "id": "holes",
       "title": "Six PCs out of ten had a hole",
       "area": "Data",
-      "status": "verified",
       "problem": "Of 1,100 PCs, 550 had no usable power supply, 122 no case, 56 no graphics card and 25 no motherboard.",
       "difficulty": "Filling the holes with guesses would suggest PCs that nobody ever built.",
       "solution": "Only PCs with every detail are kept.",
-      "tradeoffs": "447 PCs remain. The answers are true, but there are fewer of them.",
       "impact": "Every suggestion is a machine that exists.",
       "parts": ["builds", "notebook", "models"],
       "evidence": ["code:BuildDataSet.csv", "code:models/build_table.csv", "code:TrainingNoteBook.ipynb"]
@@ -17,11 +15,9 @@
       "id": "names-without-details",
       "title": "A list of names is not data",
       "area": "Data",
-      "status": "verified",
       "problem": "A published PC says \"GeForce RTX 3070\", not how much memory it has.",
       "difficulty": "The details are on another page for each part, and the site is made for people, not for scripts.",
       "solution": "A script drives a real browser that is already open and reads the page of each part.",
-      "tradeoffs": "Slow, and it breaks when the site changes. It only had to run once.",
       "parts": ["scraper", "pcpartpicker", "tables"],
       "evidence": ["code:data_verify.py"]
     },
@@ -29,22 +25,20 @@
       "id": "which-method",
       "title": "How to say that two PCs are close",
       "area": "AI",
-      "status": "verified",
       "problem": "There is no \"right\" PC to learn from: only PCs that look more or less like what is asked.",
       "difficulty": "Without a right answer, usual scores do not apply.",
       "alternatives": [
         {
           "option": "Groups of similar PCs (K-Means, 8 groups)",
-          "why": "Compared in the notebook. Its file is loaded by the API but not used"
+          "why": "Compared in the notebook"
         },
         { "option": "Angle between two PCs (cosine similarity)", "why": "Compared in the notebook" },
         {
           "option": "Reducing the features first (truncated SVD)",
-          "why": "An earlier version, kept in model.py and not used"
+          "why": "Tried in an earlier version"
         }
       ],
       "solution": "The five nearest neighbours, after putting all features on the same scale.",
-      "tradeoffs": "Easy to explain: these PCs are the closest ones. It learns nothing about taste or price.",
       "code": {
         "file": "main.py",
         "path": "main.py",
@@ -58,11 +52,9 @@
       "id": "half-a-request",
       "title": "People rarely know all five figures",
       "area": "Edge cases",
-      "status": "verified",
       "problem": "Someone may only care about the graphics card.",
       "difficulty": "A distance needs a value for every feature.",
       "solution": "What is missing takes the median of the known PCs, a middle value that pulls in no direction.",
-      "tradeoffs": "Someone who says little gets rather average PCs.",
       "parts": ["api"],
       "evidence": ["code:main.py"]
     }

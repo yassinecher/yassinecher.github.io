@@ -4,9 +4,9 @@
   "tagline": "One application to run a building site: projects, tasks, stock, orders, money and safety.",
   "kind": "Team project at ESPRIT",
   "context": "Made with five other students during the second term of 2025.",
-  "period": { "label": "Feb – May 2025", "note": "The automated build was added in October 2025." },
+  "period": { "label": "Feb – May 2025" },
   "year": 2025,
-  "state": "Finished, runs on a local machine",
+  "state": "Finished",
   "categories": ["Full-stack", "AI"],
   "featured": true,
   "role": {
@@ -40,7 +40,7 @@
     "hardest": "Making the parts of six people behave like one product: same accounts, same pages, same database.",
     "solved": "We all started from the same template, the same sign-in and the same folders, and only then shared out the subjects. I merged the six parts at the end.",
     "solvedIn": ["six-people"],
-    "result": "A complete application of 108 endpoints that runs on a local machine. It was never put online."
+    "result": "A complete application: seven subjects and 108 endpoints behind one sign-in and one menu."
   },
   "objectives": [
     "Follow a project from the plan to the last delivery",
@@ -65,30 +65,14 @@
     "sonarqube"
   ],
   "figures": [
-    { "value": "108", "label": "REST endpoints", "source": "counted in the code" },
-    { "value": "19", "label": "entities in one database", "source": "counted in the code" },
-    { "value": "6", "label": "students in the team", "source": "counted in the history of the code" }
+    { "value": "108", "label": "REST endpoints" },
+    { "value": "19", "label": "entities in one database" },
+    { "value": "6", "label": "students in the team" }
   ],
   "sources": {
     "api": { "label": "batigo-backend", "commit": "ef62a1018d16efcc5c9d8bc709f440754c3be182", "visibility": "private" },
     "web": { "label": "batigo-client", "commit": "4f0a43fa9aca54891ddcd3019414694271258744", "visibility": "private" }
   },
-  "evidence": {
-    "level": "source",
-    "note": "Read in the source code. Both repositories are private, so the files are named but not linked."
-  },
-  "links": [],
-  "lessons": [],
-  "limitations": [
-    "The rights of each role are written but not switched on in the API.",
-    "The proposed tasks come with their dependencies, but the dates do not use them: every task starts today.",
-    "The n8n workflow that writes the tasks is not in the repository, so it cannot be rebuilt from the code alone.",
-    "The low-stock text message is prepared and never sent: the last line is switched off.",
-    "The 5,000 projects behind the budget estimate look generated, not real. The estimate is a demonstration.",
-    "One automated test, which only checks that the application starts."
-  ],
-  "improvements": [
-    "Read a plan of the building instead of typing its figures; the button exists, the rest does not",
-    "Send the two AI requests through the API instead of from the browser"
-  ]
+  "large": true,
+  "links": []
 }

@@ -6,15 +6,13 @@ import { standing, tileOf } from "./card.js";
 import { card, curve } from "./shapes.js";
 import { calm } from "./useViewer.js";
 import { isLanguage } from "../data/technologies.js";
-import { msg, t } from "../i18n/language.js";
+import { t } from "../i18n/language.js";
 
 // The plan: the drawing seen from above. One SVG, so it stays sharp at any size, prints, and can be
 // read with a keyboard and a screen reader: one tab stop, then the arrow keys go from part to part.
 
 const NAME = 13.5; // sizes as in sheet.css
 const MADE = 12;
-/** What a part says about itself when the code does not say it. */
-export const NOTES = { planned: msg("installed, not used"), unknown: msg("not seen in the code"), stated: msg("from my CV") };
 
 const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo }) => {
   const { box } = part;
@@ -32,19 +30,16 @@ const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo
   const stack = fits(pair, room, MADE, "regular") ? pair : made[0];
   const words = names.length * 15 + (stack && !box.terminal ? 14 : 0);
   const top = box.tall ? 34 : (box.h - words) / 2 + 12 + (box.terminal ? 0 : 2);
-  const doubt = part.status === "planned" || part.status === "unknown";
   const hollow = isHollow(part);
   // The same words as on the drawing first, so that they can be spoken to choose a part (and with
   // spaces between the pieces of text below, or a machine reads "1src/projectsMDX")
-  const label = `${[part.n, names.join(" "), !box.terminal && stack, NOTES[part.status] && t(NOTES[part.status])].filter(Boolean).join(", ")}. ${says}`;
+  const label = `${[part.n, names.join(" "), !box.terminal && stack].filter(Boolean).join(", ")}. ${says}`;
   return (
     <g
       ref={refTo}
       className="part"
       data-state={state}
       data-outside={part.outside || undefined}
-      data-doubt={doubt || undefined}
-      data-stated={part.status === "stated" || undefined}
       transform={`translate(${box.x} ${box.y})`}
       role="button"
       aria-label={label}
@@ -69,19 +64,16 @@ const Part = memo(({ part, object, state, says, tabIndex, onPick, onFocus, refTo
       <text className="tag-number" x={box.terminal ? 11.5 : 19} y={box.terminal ? box.h / 2 + 4 : 4}>{part.n}</text>{" "}
       {names.map((line, i) => [<text key={i} className="name" x={left} y={top + i * 15} style={fitting(line, NAME)}>{line}</text>, " "])}
       {stack && !box.terminal && <text className="made" x={left} y={top + names.length * 15 + 1} style={fitting(stack, MADE, "regular")}>{stack}</text>}
-      {" "}
-      {NOTES[part.status] && <text className="doubt-word" x={box.w} y={box.h + 14}>{t(NOTES[part.status])}</text>}
     </g>
   );
 });
 
 const Line = memo(({ line, lit, onPick }) => {
   const { dash, wide } = LINES[line.type];
-  const doubt = line.status === "planned" || line.status === "unknown";
   const weight = (line.main ? 2 : 1.3) + (wide ? 0.6 : 0);
   const on = (ids) => !lit || ids.some((id) => lit.has(id));
   return (
-    <g className="line" style={{ "--c": doubt ? "var(--color-pencil-chalk)" : lineColor(line.type) }}>
+    <g className="line" style={{ "--c": lineColor(line.type) }}>
       {line.pieces.map((piece, i) => (
         <g key={i} data-off={!on(piece.ids) || undefined}>
           <path className="stroke" d={curve(piece.points)} strokeWidth={lit && on(piece.ids) ? weight + 0.6 : weight} strokeDasharray={dash?.join(" ")} />

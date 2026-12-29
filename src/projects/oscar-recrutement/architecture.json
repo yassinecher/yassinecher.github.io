@@ -17,7 +17,6 @@
       "tech": ["angular@15", "typescript", "primeng", "tailwind"],
       "does": "Offers, applications and the space of each company.",
       "why": "Candidates and companies share the same offers and the same pages.",
-      "status": "verified",
       "evidence": ["web:src/app/app-routing.module.ts"]
     },
     {
@@ -29,7 +28,6 @@
       "tech": ["angular@15", "angular-material", "tailwind", "typescript"],
       "does": "Companies, categories, specialities and applications.",
       "why": "Kept apart, so nothing about the administration is sent to visitors.",
-      "status": "verified",
       "evidence": ["admin:src/app/app-routing.module.ts"]
     },
     {
@@ -42,7 +40,6 @@
       "tech": ["angular-ssr", "express", "node", "typescript"],
       "does": "Prepares each page before it is sent.",
       "why": "A search engine reads the offer without running the application.",
-      "status": "verified",
       "evidence": ["web:server.ts"]
     },
     {
@@ -55,7 +52,6 @@
       "tech": ["spring-security", "jwt"],
       "does": "Reads the token of each request. A token lasts a day and can be renewed for a week.",
       "why": "Tokens are also stored, so a sign-out really ends them.",
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/config/SecurityConfiguration.java"]
     },
     {
@@ -67,7 +63,6 @@
       "tech": ["spring-boot@3.1", "java@17"],
       "does": "Accounts, sign-in, token renewal, password reset by e-mail.",
       "size": { "endpoints": 12 },
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/auth/AuthenticationController.java"]
     },
     {
@@ -82,7 +77,6 @@
       "in": "Filters, or an application with its CV",
       "out": "A page of offers",
       "size": { "endpoints": 12 },
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Offres/OffresService.java"]
     },
     {
@@ -94,7 +88,6 @@
       "tech": ["spring-boot@3.1", "java@17"],
       "does": "Remembers the words people search, and suggests five of them while somebody types.",
       "size": { "endpoints": 1 },
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Search/SearchService.java"]
     },
     {
@@ -106,7 +99,6 @@
       "tech": ["spring-boot@3.1", "java@17"],
       "does": "Companies, their logo and specialities, and the profiles of candidates.",
       "size": { "endpoints": 16 },
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Employeur/EmployeurController.java"]
     },
     {
@@ -118,7 +110,6 @@
       "tech": ["spring-boot@3.1", "java@17"],
       "does": "Opens and closes company accounts.",
       "size": { "endpoints": 3 },
-      "status": "verified",
       "evidence": ["api:src/main/java/com/Backend/DriveExpertTN/Admin/AdminService.java"]
     },
     {
@@ -142,7 +133,6 @@
         "Candidature",
         "Search"
       ],
-      "status": "verified",
       "evidence": ["api:docker-compose.yml"]
     },
     {
@@ -152,7 +142,6 @@
       "zone": "data",
       "at": [3, 4.4],
       "does": "Sends the first password of a company, and links to reset one.",
-      "status": "verified",
       "evidence": ["api:src/main/resources/application.yml"],
       "outside": true
     },
@@ -164,7 +153,6 @@
       "at": [1, 5.4],
       "tech": ["cloudinary"],
       "does": "Stores logos, pictures and CVs. The browser uploads to it directly.",
-      "status": "verified",
       "evidence": ["web:src/app/app.module.ts"],
       "outside": true
     },
@@ -175,7 +163,6 @@
       "zone": "entry",
       "at": [1, 6.2],
       "does": "Turns the name of a place into coordinates.",
-      "status": "verified",
       "evidence": ["web:src/app/app.module.ts"],
       "outside": true
     }
@@ -338,8 +325,7 @@
   "delivery": [
     {
       "name": "Dockerfile", "tech": ["docker"],
-      "does": "Compiles the API with Maven, then keeps only Java and the result.",
-      "evidence": ["api:Dockerfile"]
+      "does": "Compiles the API with Maven, then keeps only Java and the result."
     },
     {
       "name": "docker-compose.yml", "tech": ["docker"],

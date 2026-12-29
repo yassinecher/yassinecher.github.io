@@ -14,9 +14,6 @@
     "Read sensors with a microcontroller": "Lire des capteurs avec un microcontrôleur",
     "Send the readings as they come": "Envoyer les mesures dès qu'elles arrivent",
     "Follow them on a dashboard": "Les suivre sur un tableau de bord",
-    "There is no source code to read. This page only repeats what my CV says.": "Il n'y a pas de code source à lire. Cette page ne fait que répéter ce que dit mon CV.",
-    "My CV": "Mon CV",
-    "The four steps named in my CV, from the sensor to the screen. How they were connected was not written down.": "Les quatre étapes citées dans mon CV, du capteur à l'écran. La façon dont elles étaient reliées n'a pas été notée.",
     "On the table": "Sur la table",
     "Screen": "Écran",
     "Sensors": "Capteurs",
@@ -31,7 +28,8 @@
     "Sends the readings": "Envoie les mesures",
     "Shows them": "Les affiche",
     "Orange Digital Center in Tunis gave teams a challenge and a short time to answer it. Ours connected sensors to a microcontroller, sent the readings to a real-time platform and showed them on a dashboard.": "L'Orange Digital Center de Tunis a donné aux équipes un défi et peu de temps pour y répondre. La nôtre a relié des capteurs à un microcontrôleur, envoyé les mesures à une plateforme en temps réel et les a affichées sur un tableau de bord.",
-    "I have no code or wiring plan to show, so the drawing stops at these four steps. I also hold the Orange IoT certification, on sensors, communication and their use in real products.": "Je n'ai ni code ni plan de câblage à montrer, donc le dessin s'arrête à ces quatre étapes. J'ai aussi la certification Orange IoT, sur les capteurs, la communication et leur usage dans de vrais produits."
+    "I also hold the Orange IoT certification, on sensors, communication and their use in real products.": "J'ai aussi la certification Orange IoT, sur les capteurs, la communication et leur usage dans de vrais produits.",
+    "Four steps, from the sensor on the table to the screen.": "Quatre étapes, du capteur sur la table jusqu'à l'écran."
   },
   "same": [
     "Hackathon",

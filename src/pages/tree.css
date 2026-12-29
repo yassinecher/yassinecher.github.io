@@ -181,13 +181,13 @@
     grid-column: 1 / -1;
   }
   .project-card[data-size="drawing"] {
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
     align-content: stretch;
   }
   /* No drawing: its object takes that place */
   .project-card[data-size="object"] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(8rem, 1fr) auto;
+    grid-template-rows: auto auto minmax(8rem, 1fr);
     align-content: stretch;
   }
   .project-card[data-size="object"] .emblem {
@@ -215,15 +215,6 @@
     height: auto;
     max-height: 13.5rem;
     align-self: center;
-  }
-  .card-proof {
-    align-self: end;
-    font-size: var(--text-note);
-    line-height: var(--text-note--line-height);
-    color: var(--color-chalk-soft);
-  }
-  .card-proof .evidence {
-    font-weight: 500;
   }
 
   @media (max-width: 63.9375rem) {

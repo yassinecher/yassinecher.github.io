@@ -3,22 +3,19 @@
     {
       "id": "one-application",
       "title": "One application, not microservices",
-      "status": "inferred",
       "context": "Six people, one term, one server to start on each computer.",
       "decision": "One Spring Boot application with folders for controllers, services, entities and repositories.",
       "why": "The subjects share the same accounts and the same tables. Separate services would have had to call each other for most pages, and each of us would have had to start all of them to test one screen.",
-      "consequences": "Simple to start and to join. Each subject is less separate than it looks on the drawing.",
+      "consequences": "One application to start, and one place to join our work.",
       "evidence": ["api:src/main/resources/application.properties"]
     },
     {
       "id": "reused-sign-in",
       "title": "The sign-in came from an earlier project",
-      "status": "verified",
       "context": "I had already built accounts, tokens and password reset for OscarRecrutement.",
       "decision": "Start from that code instead of writing it again.",
       "why": "Every other subject needs somebody to be signed in, so nobody could start before this part worked. The quickest way was code I had written and already understood.",
-      "whyStatus": "inferred",
-      "consequences": "The team could begin with working accounts. Some rules of the first project stayed in the configuration.",
+      "consequences": "The team could begin with working accounts.",
       "evidence": ["api:src/main/java/com/batigobackend/batigo/config/SecurityConfiguration.java"]
     }
   ]

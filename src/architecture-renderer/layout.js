@@ -122,8 +122,7 @@ export function groupNets(connections) {
   while (left.size) {
     const groups = new Map();
     for (const c of left) {
-      const state = c.status || "verified"; // a line that isn't built never hides in a trunk that is
-      for (const key of [`${c.type}|${weight(c)}|${state}|from|${c.from}`, `${c.type}|${weight(c)}|${state}|to|${c.to}`]) {
+      for (const key of [`${c.type}|${weight(c)}|from|${c.from}`, `${c.type}|${weight(c)}|to|${c.to}`]) {
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(c);
       }
@@ -562,7 +561,6 @@ export function layout(architecture, { tries = 14 } = {}) {
     lines.push({
       type: net.type,
       main: net.main,
-      status: net.connections[0].status || "verified",
       ids: net.connections.map((c) => c.id),
       pieces: list,
       dots,

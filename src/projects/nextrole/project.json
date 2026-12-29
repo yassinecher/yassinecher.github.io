@@ -5,8 +5,7 @@
   "kind": "Personal product",
   "context": "A product I design, build and run alone.",
   "period": {
-    "label": "Since Nov 2026",
-    "note": "The public code starts on 24 November 2026. This page describes the version of 21 December."
+    "label": "Since Nov 2026"
   },
   "year": 2026,
   "state": "Online, in active development",
@@ -61,13 +60,13 @@
     "docker"
   ],
   "figures": [
-    { "value": "5", "label": "services, and a rule: never more", "source": "code:docs/architecture.md" },
-    { "value": "332", "label": "REST endpoints", "source": "counted in the code" },
-    { "value": "112", "label": "access rules inside the databases", "source": "counted in the code" },
-    { "value": "303", "label": "automated tests", "source": "counted in the code" }
+    { "value": "5", "label": "services, and a rule: never more" },
+    { "value": "332", "label": "REST endpoints" },
+    { "value": "112", "label": "access rules inside the databases" },
+    { "value": "303", "label": "automated tests" }
   ],
   "results": {
-    "intro": "Measured on the test server and written down in the code or in the voice roadmap.",
+    "intro": "Measured on the test server.",
     "rows": [
       {
         "what": "Eight seconds of speech turned into text on our own server",
@@ -78,19 +77,8 @@
         "what": "Writing interview questions, first and second model of the list",
         "before": "26 s",
         "after": "3 s"
-      },
-      {
-        "what": "Feedback that stopped before the corrected answers",
-        "before": "1 in 5",
-        "after": "the shape of the answer is now imposed"
-      },
-      {
-        "what": "One page of ranked offers",
-        "before": "9 s",
-        "after": "fixed; the new time was not written down"
       }
-    ],
-    "source": "code:deploy/helm/service/files/whisper/server.py"
+    ]
   },
   "sources": {
     "code": {
@@ -100,10 +88,7 @@
       "visibility": "public"
     }
   },
-  "evidence": {
-    "level": "source",
-    "note": "Read in the public source code at commit 49ed072 (21 December 2026). Newer work that is not public yet is left out."
-  },
+  "large": true,
   "links": [
     { "label": "Live site", "url": "https://thenextrole.tech" },
     { "label": "Source code", "url": "https://github.com/yassinecher/nextrole" }
@@ -112,19 +97,6 @@
     "Checking an AI is a program, not a prompt. A rule written in code is the same every time.",
     "Silence does not mean that someone has finished. The last words say more than the clock.",
     "Free models are slow and stop often. Measuring them every day beats trusting a ranking.",
-    "Rules inside the database protect against the mistake I will make one day in a query."
-  ],
-  "limitations": [
-    "The coach service has 4 tests, against 222 for career.",
-    "There are no automated tests of the complete application in a browser.",
-    "The voice interview was mostly tested with synthetic voices, not yet with enough real microphones and rooms.",
-    "The live server is updated by a script. Jenkins only deploys to the local cluster.",
-    "One server: if it stops, everything stops."
-  ],
-  "improvements": [
-    "Storage for recordings, planned in the architecture notes and not built",
-    "Traces that follow one request through all services",
-    "Tests of the main paths in a real browser",
-    "A second and third server"
+    "Rules inside the database protect every query, even one that forgets its filter."
   ]
 }

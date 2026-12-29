@@ -4,9 +4,9 @@
   "tagline": "A travel site for Tunisia: events, activities on a map, places to stay and reviews.",
   "kind": "Team project at ESPRIT",
   "context": "Made with three other students.",
-  "period": { "label": "Feb – May 2024", "note": "66 changes in the code, from 10 February to 16 May." },
+  "period": { "label": "Feb – May 2024" },
   "year": 2024,
-  "state": "Finished, runs on a local machine",
+  "state": "Finished",
   "categories": ["Full-stack", "Web"],
   "featured": false,
   "role": {
@@ -40,7 +40,7 @@
     "hardest": "An activity is rarely one address: a hike has a start, stops and an end. Each one is marked on a map.",
     "solved": "The form contains a map. Each point is placed with a click, and the list of points is saved with the activity, then drawn again on its page.",
     "solvedIn": ["several-places"],
-    "result": "A complete site with 91 routes that runs on a local machine."
+    "result": "A complete site with 91 routes: public pages, a back office, maps and a chat."
   },
   "objectives": [
     "Put events, activities and places to stay in one site",
@@ -49,23 +49,13 @@
   ],
   "technologies": ["symfony@5.4", "php@8.1", "doctrine", "twig", "mysql", "mapbox", "firebase"],
   "figures": [
-    { "value": "91", "label": "routes", "source": "counted in the code" },
-    { "value": "11", "label": "entities", "source": "counted in the code" },
-    { "value": "4", "label": "students in the team", "source": "counted in the history of the code" }
+    { "value": "91", "label": "routes" },
+    { "value": "11", "label": "entities" },
+    { "value": "4", "label": "students in the team" }
   ],
   "sources": {
     "code": { "label": "guidiny", "commit": "38514830f63264cfb77bb25676305e78c37ed0ba", "visibility": "private" }
   },
-  "evidence": {
-    "level": "source",
-    "note": "Read in the source code. The repository is private, so the files are named but not linked."
-  },
-  "links": [],
-  "lessons": [],
-  "limitations": [
-    "Pages of the back office are not limited by role in the configuration.",
-    "Shapes can be drawn on the map, but only the marked points are saved.",
-    "There are no automated tests of our own."
-  ],
-  "improvements": ["Save the drawn path of a hike, not only its points"]
+  "large": true,
+  "links": []
 }

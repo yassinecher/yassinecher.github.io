@@ -15,7 +15,7 @@ export const LINES = {
   mail: { name: msg("E-mail"), says: msg("A message sent to a person"), color: "event", dash: [2, 4] },
   stream: { name: msg("Live stream"), says: msg("Stays open, and data keeps coming"), color: "live", dash: null, wide: true },
   discovery: { name: msg("Service discovery"), says: msg("“I am here, at this address”"), color: "quiet", dash: [2, 5], hidden: true },
-  unknown: { name: msg("Not known"), says: msg("They are linked. I cannot say how"), color: "request", dash: [4, 6] },
+  link: { name: msg("Connection"), says: msg("What one part passes to the next"), color: "request", dash: [4, 6] },
 };
 
 export const lineColor = (type) => `var(--color-line-${LINES[type].color})`;

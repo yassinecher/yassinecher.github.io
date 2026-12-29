@@ -1,5 +1,5 @@
 {
-  "summary": "The four steps named in my CV, from the sensor to the screen. How they were connected was not written down.",
+  "summary": "Four steps, from the sensor on the table to the screen.",
   "zones": [
     { "id": "table", "label": "On the table" },
     { "id": "cloud", "label": "Cloud" },
@@ -13,9 +13,7 @@
       "zone": "table",
       "at": [0, 0],
       "tech": ["sensors"],
-      "does": "Measure something in the room.",
-      "status": "stated",
-      "evidence": ["cv:Hackathon"]
+      "does": "Measure something in the room."
     },
     {
       "id": "board",
@@ -24,9 +22,7 @@
       "zone": "table",
       "at": [1, 0],
       "tech": ["microcontrollers"],
-      "does": "Reads the sensors and sends the values.",
-      "status": "stated",
-      "evidence": ["cv:Hackathon"]
+      "does": "Reads the sensors and sends the values."
     },
     {
       "id": "platform",
@@ -35,9 +31,7 @@
       "zone": "cloud",
       "at": [2, 0],
       "tech": ["realtime-cloud"],
-      "does": "Receives the readings as they come.",
-      "status": "stated",
-      "evidence": ["cv:Hackathon"]
+      "does": "Receives the readings as they come."
     },
     {
       "id": "dashboard",
@@ -45,9 +39,7 @@
       "kind": "web",
       "zone": "screen",
       "at": [3, 0],
-      "does": "Shows the readings.",
-      "status": "stated",
-      "evidence": ["cv:Hackathon"]
+      "does": "Shows the readings."
     }
   ],
   "connections": [
@@ -55,27 +47,24 @@
       "id": "read",
       "from": "board",
       "to": "sensors",
-      "type": "unknown",
+      "type": "link",
       "label": "Reads",
-      "status": "stated",
       "main": true
     },
     {
       "id": "send",
       "from": "board",
       "to": "platform",
-      "type": "unknown",
+      "type": "link",
       "label": "Sends the readings",
-      "status": "stated",
       "main": true
     },
     {
       "id": "show",
       "from": "platform",
       "to": "dashboard",
-      "type": "unknown",
+      "type": "link",
       "label": "Shows them",
-      "status": "stated",
       "main": true
     }
   ],

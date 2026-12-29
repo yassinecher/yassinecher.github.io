@@ -4,9 +4,9 @@
   "tagline": "A mood journal for the phone, typed or spoken, with an AI that listens before it gives advice.",
   "kind": "Mobile application",
   "context": "An Android and iOS application to write down how the day went and see it over time.",
-  "period": { "label": "Nov 2025", "note": "From the dates of the code." },
+  "period": { "label": "Nov 2025" },
   "year": 2025,
-  "state": "Prototype",
+  "state": "Working prototype",
   "categories": ["Mobile", "AI"],
   "featured": true,
   "role": {
@@ -31,50 +31,35 @@
     "hardest": "Getting usable advice out of a language model, which does not always answer in the shape it was asked for.",
     "solved": "The answer is asked for as JSON, the useful part is looked for in what comes back, and an answer that cannot be read is asked again, five times at most.",
     "solvedIn": ["advice-shape"],
-    "result": "A working prototype. Moods, activities and advice stay on the phone."
+    "result": "A mood is written in a few seconds, and gives back a calendar, charts and advice. Typed moods, activities and advice stay on the phone."
   },
   "objectives": [
     "Write a mood in a few seconds, by hand or by voice",
     "Show the month in a calendar and the trend in a chart",
     "Give advice about what the person really said",
-    "Keep the journal on the phone"
+    "Keep the written journal on the phone"
   ],
   "technologies": [
     "flutter",
     "dart",
     "getx",
     "sqlite",
-    "firebase-auth",
     "firestore",
     "gemini",
     "cloudinary",
     "fl-chart"
   ],
   "figures": [
-    { "value": "57", "label": "Dart files", "source": "counted in the code" },
-    { "value": "4", "label": "tabs", "source": "code:lib/modules/home_shell.dart" },
+    { "value": "57", "label": "Dart files" },
+    { "value": "4", "label": "tabs" },
     {
       "value": "5",
-      "label": "pieces of advice per conversation",
-      "source": "code:lib/modules/advices/ai_chat_service.dart"
+      "label": "pieces of advice per conversation"
     }
   ],
   "sources": {
     "code": { "label": "mindtrack", "commit": "802d0178beb19b0779a843645706a2d8217f0c58", "visibility": "private" }
   },
-  "evidence": {
-    "level": "source",
-    "note": "Read in the source code. The repository is private, so the files are named but not linked."
-  },
-  "links": [],
-  "lessons": [],
-  "limitations": [
-    "Typed moods stay on the phone and spoken ones go to Firestore, so the two are never counted together.",
-    "Accounts are kept on the phone, but the spoken moods ask Firebase who is signed in. Nobody is, so they are all saved under one test name.",
-    "The weekly stress figure is a rule with fixed weights, not a trained model. It only reads the spoken moods, which are all saved with the same stress level.",
-    "The small server that reads an emotion in a sentence is not in the repository.",
-    "The automatic summary of the journal was started and has no server behind it.",
-    "The history of the reminders stays empty: a screen reads it, and nothing writes in it."
-  ],
-  "improvements": ["One place for typed and spoken moods", "Sign in through Firebase, or not use it at all", "Read the emotion on the phone, without a server"]
+  "large": true,
+  "links": []
 }

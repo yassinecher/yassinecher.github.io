@@ -28,8 +28,8 @@ export const KINDS = {
 export const madeBy = ({ by, outside }) =>
   by && (outside ? { me: t("Connected by me"), team: t("Connected by a teammate"), both: t("Connected by the team") } : { me: t("My work"), team: t("The work of a teammate"), both: t("Shared with my teammates") })[by];
 
-/** Drawn in outline only: what belongs to others, was never built, or is only stated. */
-export const isHollow = (part) => part.outside || ["planned", "unknown", "stated"].includes(part.status);
+/** Drawn in outline only: what is run by another company. */
+export const isHollow = (part) => part.outside;
 
 /** Indexes an architecture and its drawing once, for quick lookups. */
 export function indexArchitecture(architecture, drawing) {

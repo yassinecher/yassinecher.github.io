@@ -16,11 +16,9 @@ import { draw } from "../vite-plugins/drawings.js";
 import { frenchOf } from "../vite-plugins/french.js";
 import { interfaceWords } from "./interface-words.mjs";
 
-const STATUS = ["verified", "inferred", "stated", "planned", "unknown"];
-const LEVELS = ["source", "partial", "stated"];
-const VISIBILITY = ["public", "private", "unpublished"];
+const VISIBILITY = ["public", "private"];
 // The blocks a case study may use
-const BLOCKS = ["Users", "Goals", "Mine", "Decisions", "Part", "MyParts", "FlowLinks", "Gallery", "Challenges", "ChallengeLink", "Stores", "Outside", "Delivery", "Results", "Lessons", "Limits", "Improvements"];
+const BLOCKS = ["Users", "Goals", "Mine", "Decisions", "Part", "MyParts", "FlowLinks", "Gallery", "Challenges", "ChallengeLink", "Stores", "Outside", "Delivery", "Results", "Lessons"];
 const PLACEHOLDER = /\b(TODO|TBD|lorem ipsum|to be confirmed|coming soon)\b/i;
 
 const root = new URL("../", import.meta.url);
@@ -71,12 +69,11 @@ const proof = (list = [], where, sources) => {
 };
 
 function checkProfile({ folder, profile: p, architecture }) {
-  for (const key of ["slug", "title", "tagline", "kind", "context", "period", "state", "categories", "role", "technologies", "sources", "evidence", "links"])
+  for (const key of ["slug", "title", "tagline", "kind", "context", "period", "state", "categories", "role", "technologies", "sources", "large", "links"])
     if (p[key] === undefined) return say(`"${key}" is missing from project.json`);
   expect(order.filter((name) => name === folder).length === 1, "has to be in one branch of src/projects/tree.js");
   expect(slugs.filter((slug) => slug === p.slug).length === 1, `another project has the address "${p.slug}"`);
   expect(p.categories.length, "belongs to no kind of project");
-  expect(LEVELS.includes(p.evidence.level), `unknown level of proof "${p.evidence.level}"`);
   for (const id of p.technologies) expect(technologies[plain(id)], `unknown technology "${id}"`);
   for (const [key, source] of Object.entries(p.sources)) {
     expect(VISIBILITY.includes(source.visibility), `source "${key}" does not say who can open it`);
@@ -85,7 +82,6 @@ function checkProfile({ folder, profile: p, architecture }) {
   }
   if (p.cover) picture(p.cover.src);
   for (const { src } of p.gallery ?? []) picture(src);
-  for (const figure of p.figures ?? []) proof([figure.source], `the figure "${figure.label}"`, p.sources);
   // A technology that no part and no delivery step uses leaves the reader with nothing to look at
   const used = new Set([...(architecture?.components ?? []), ...(architecture?.delivery ?? [])].flatMap((c) => (c.tech ?? []).map(plain)));
   if (architecture) for (const id of p.technologies) expect(used.has(plain(id)), `"${id}" is in the technologies, but nothing is made with it`);
@@ -102,8 +98,6 @@ function checkArchitecture({ folder, profile, architecture: a }) {
     expect(c.name && c.does, `part "${c.id}" has no name or does nothing`);
     expect(KINDS[c.kind], `part "${c.id}" is of the unknown kind "${c.kind}"`);
     expect(zones.has(c.zone), `part "${c.id}" is in the unknown zone "${c.zone}"`);
-    expect(STATUS.includes(c.status), `part "${c.id}" has the unknown status "${c.status}"`);
-    expect(c.evidence?.length, `part "${c.id}" comes without a proof`);
     if (c.project) expect(slugs.includes(c.project), `part "${c.id}" is another project, "${c.project}", that does not exist`);
     // What another project is made with is written on its own page
     if (!c.project) for (const id of c.tech ?? []) expect(listed.has(plain(id)), `part "${c.id}" is made with "${id}", which is not in the technologies of the project`);
@@ -181,8 +175,7 @@ function checkFrench({ folder, architecture, text }) {
 }
 function checkInterface() {
   const dictionary = JSON.parse(read("src/i18n/interface.fr.json"));
-  const chapters = [...JSON.stringify(all).matchAll(/"report:([^"]+)"/g)].map(([, name]) => name);
-  const words = new Set([...interfaceWords().keys(), ...chapters, ...all.flatMap(({ profile }) => [...(profile?.categories ?? []), ...(profile?.links ?? []).map((link) => link.label)])]);
+  const words = new Set([...interfaceWords().keys(), ...all.flatMap(({ profile }) => [...(profile?.categories ?? []), ...(profile?.links ?? []).map((link) => link.label)])]);
   for (const english of words) expect(dictionary[english], `no French for "${english}"`);
   for (const [english, french] of Object.entries(dictionary)) {
     expect(words.has(english), `nobody says "${english}" any more`);
@@ -219,13 +212,11 @@ function checkStory({ profile, architecture, challenges, decisions, text }) {
     // The code links to its file through one of the proofs, which says in which repository it is
     if (c.code) expect(c.code.source && c.evidence?.some((reference) => reference.endsWith(`:${c.code.path}`)), `the code of challenge "${c.id}" is from "${c.code.path}", which is not one of its proofs`);
   }
-  for (const d of decisions) expect(d.context && d.decision && d.why && d.consequences, `decision "${d.id}" is not finished: it needs its situation, its reason (why) and what it costs`);
+  for (const d of decisions) expect(d.context && d.decision && d.why && d.consequences, `decision "${d.id}" is not finished: it needs its situation, its reason (why) and what it brings`);
   const { hardest, solved, solvedIn = [] } = profile.brief;
   expect(!hardest || solved, "says what the hardest part was, and not how it was solved (brief.solved)");
   for (const id of solvedIn) expect(named.ChallengeLink.has(id), `brief.solvedIn names the unknown challenge "${id}"`);
   for (const item of [...challenges, ...decisions]) {
-    expect(STATUS.includes(item.status), `"${item.id}" has the unknown status "${item.status}"`);
-    expect(item.evidence?.length, `"${item.id}" comes without a proof`);
     proof(item.evidence, `"${item.id}"`, profile.sources);
   }
   const sections = [...text.replace(/^```.*?^```/gms, "").matchAll(/^## (.+)$/gm)].map(([, title]) => title.trim());

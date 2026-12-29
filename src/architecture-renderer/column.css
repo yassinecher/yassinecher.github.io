@@ -139,11 +139,6 @@
   .row[data-hollow] .row-made {
     color: var(--color-chalk-soft);
   }
-  .row-note {
-    font-size: var(--text-ui);
-    line-height: 1.25rem;
-    color: var(--color-pencil-chalk);
-  }
   .numeral[data-tone="row"] {
     margin-right: 0.15rem;
     background: var(--color-part-ink);
@@ -179,7 +174,7 @@
     color: var(--color-on-mark);
     --object-line: var(--color-on-mark);
   }
-  .row[data-open] .row-head :is(.row-made, .row-note) {
+  .row[data-open] .row-head .row-made {
     color: var(--color-on-mark);
   }
   .row[data-open] .row-head .hollow path:not(.l) {
@@ -227,9 +222,6 @@
     width: 2.5rem;
     height: 2.5rem;
     padding: 0.125rem;
-  }
-  .near-doubt {
-    color: var(--color-pencil-chalk);
   }
 
   /* ---- a story, step after step ---- */

@@ -5,7 +5,6 @@
   "The idea": "L'idée",
   "My role": "Mon rôle",
   "Objectives": "Objectifs",
-  "Where it stands": "Où en est le projet",
   "Research and planning": "Recherche et préparation",
   "What it does": "Ce qu'il fait",
   "Core features": "Fonctionnalités principales",
@@ -23,8 +22,5 @@
   "Testing and quality": "Tests et qualité",
   "Challenges and solutions": "Problèmes et solutions",
   "Results": "Résultats",
-  "What I learned": "Ce que j'ai appris",
-  "Limits": "Limites",
-  "Limits and next steps": "Limites et suite",
-  "What is missing here": "Ce qui manque ici"
+  "What I learned": "Ce que j'ai appris"
 }

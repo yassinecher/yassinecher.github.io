@@ -21,7 +21,6 @@
       "why": "Visitors and participants never need administration code.",
       "in": "Pages from its container, JSON from the gateway, live events",
       "out": "Applications, videos, scores, bookings",
-      "status": "verified",
       "evidence": ["code:frontend/nextjs-frontoffice/src/lib/api.ts"]
     },
     {
@@ -36,7 +35,6 @@
       "why": "A separate application with its own address, so that it can be protected on its own.",
       "in": "JSON from the gateway, the assistant's answer word by word",
       "out": "Every administration action",
-      "status": "verified",
       "evidence": ["code:frontend/nextjs-backoffice/src/lib/api.ts"]
     },
     {
@@ -51,7 +49,6 @@
       "why": "One certificate and one door for three addresses.",
       "in": "HTTPS from browsers",
       "out": "HTTP inside the server",
-      "status": "verified",
       "evidence": ["code:nginx/nginx.conf"]
     },
     {
@@ -68,7 +65,6 @@
       "in": "API calls with a JWT",
       "out": "The same calls, sent to the right service",
       "depends": ["eureka", "auth-service"],
-      "status": "verified",
       "evidence": [
         "code:backend/api-gateway/src/main/resources/application.yml",
         "code:backend/api-gateway/src/main/java/com/medianet/gateway/TokenVersionFilter.java"
@@ -87,7 +83,6 @@
       "in": "Sign-in, role and account changes",
       "out": "JWT tokens, live events",
       "size": { "endpoints": 66, "entities": 14, "tests": 33 },
-      "status": "verified",
       "evidence": [
         "code:backend/auth-service/src/main/java/com/medianet/auth/service/AuthService.java",
         "code:backend/auth-service/src/main/java/com/medianet/auth/service/ModuleCatalog.java"
@@ -106,7 +101,6 @@
       "in": "Requests to invite or write",
       "out": "E-mails and invitation answers",
       "size": { "endpoints": 29, "entities": 3, "tests": 18 },
-      "status": "verified",
       "evidence": [
         "code:backend/notification-service/src/main/java/com/medianet/notification/service/NotificationService.java",
         "code:backend/notification-service/src/main/java/com/medianet/notification/service/EmailService.java"
@@ -125,7 +119,6 @@
       "in": "Programme changes, files, bookings",
       "out": "Programmes, criteria, participants",
       "size": { "endpoints": 137, "entities": 22, "tests": 18 },
-      "status": "verified",
       "evidence": [
         "code:backend/programme-service/src/main/java/com/medianet/programme/service/ProgrammeService.java",
         "code:backend/programme-service/src/main/java/com/medianet/programme/service/ParticipantService.java"
@@ -144,7 +137,6 @@
       "in": "Applications and marks",
       "out": "Weighted scores and decisions",
       "size": { "endpoints": 21, "entities": 4, "tests": 16 },
-      "status": "verified",
       "evidence": [
         "code:backend/candidature-service/src/main/java/com/medianet/candidature/service/CandidatureService.java",
         "code:backend/candidature-service/src/main/java/com/medianet/candidature/entity/Evaluation.java"
@@ -162,8 +154,7 @@
       "why": "Prompts, model choice and quotas stay in one service.",
       "in": "A question, a video to evaluate",
       "out": "Marks with reasons, answers, actions to confirm",
-      "size": { "endpoints": 22, "entities": 5, "tests": 0 },
-      "status": "verified",
+      "size": { "endpoints": 22, "entities": 5 },
       "evidence": [
         "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/AdminAiService.java",
         "code:backend/admin-ai-service/src/main/java/com/medianet/adminai/tools/ToolCatalog.java"
@@ -181,8 +172,7 @@
       "why": "Speech and video tools live in Python, and the video must stay on the server.",
       "in": "The address of a video in storage",
       "out": "Transcript and measures as JSON",
-      "size": { "endpoints": 2, "tests": 0 },
-      "status": "verified",
+      "size": { "endpoints": 2 },
       "evidence": ["code:backend/pitch-media-service/app.py"]
     },
     {
@@ -197,7 +187,6 @@
       "why": "The gateway finds services by name, not by a fixed address.",
       "in": "Registrations",
       "out": "Addresses",
-      "status": "verified",
       "evidence": ["code:backend/eureka-server/src/main/resources/application.yml"]
     },
     {
@@ -225,7 +214,6 @@
         "CoachingNote",
         "PasswordResetToken"
       ],
-      "status": "verified",
       "evidence": ["code:docker-compose.yml"]
     },
     {
@@ -238,7 +226,6 @@
       "does": "Contacts, groups and invitations.",
       "why": "Private to notification-service.",
       "holds": ["Contact", "ContactGroup", "Invitation"],
-      "status": "verified",
       "evidence": ["code:docker-compose.yml"]
     },
     {
@@ -274,7 +261,6 @@
         "SavedFormTemplate",
         "CanvaToken"
       ],
-      "status": "verified",
       "evidence": ["code:docker-compose.yml"]
     },
     {
@@ -287,7 +273,6 @@
       "does": "Applications, jury assignments and evaluations.",
       "why": "Private to candidature-service.",
       "holds": ["Candidature", "CandidatureSelection", "JuryAssignment", "Evaluation"],
-      "status": "verified",
       "evidence": ["code:docker-compose.yml"]
     },
     {
@@ -300,7 +285,6 @@
       "does": "Conversations, pending actions, memory and AI settings.",
       "why": "Private to admin-ai-service.",
       "holds": ["AiConversation", "AiMessage", "AiMemory", "AdminAction", "AiSettings"],
-      "status": "verified",
       "evidence": ["code:docker-compose.yml"]
     },
     {
@@ -315,7 +299,6 @@
       "why": "Files do not belong in a database, and stay on our server.",
       "in": "Uploads from programme-service",
       "out": "Images to browsers, videos to the analysis",
-      "status": "verified",
       "evidence": [
         "code:backend/programme-service/src/main/java/com/medianet/programme/storage/FileStorageService.java",
         "code:nginx/nginx.conf"
@@ -328,21 +311,8 @@
       "zone": "data",
       "at": [4, 6],
       "tech": ["llm"],
-      "does": "Runs a small image model on the server. Optional, off by default.",
+      "does": "Runs a small image model on the server.",
       "why": "It describes a few images without sending them outside.",
-      "status": "verified",
-      "evidence": ["code:docker-compose.yml"]
-    },
-    {
-      "id": "rabbitmq",
-      "name": "RabbitMQ",
-      "kind": "broker",
-      "zone": "data",
-      "at": [3, 6],
-      "tech": ["rabbitmq"],
-      "does": "Installed in the Compose file. No service publishes or reads a message yet.",
-      "why": "Planned to tell services about changes without waiting for each other.",
-      "status": "planned",
       "evidence": ["code:docker-compose.yml"]
     },
     {
@@ -353,7 +323,6 @@
       "at": [5, 0],
       "does": "Confirms who a founder is.",
       "why": "One password less for founders.",
-      "status": "verified",
       "evidence": ["code:backend/auth-service/src/main/java/com/medianet/auth/security/GoogleTokenVerifier.java"],
       "outside": true
     },
@@ -365,7 +334,6 @@
       "at": [5, 1],
       "does": "Delivers the e-mails.",
       "why": "A mail server of our own would end up in spam.",
-      "status": "verified",
       "evidence": ["code:backend/notification-service/src/main/java/com/medianet/notification/service/EmailService.java"],
       "outside": true
     },
@@ -377,7 +345,6 @@
       "at": [5, 2],
       "does": "Receives a presentation made in the back office's studio and gives back a link to edit it.",
       "why": "The team finishes its slides in a tool it already knows.",
-      "status": "verified",
       "evidence": ["code:backend/programme-service/src/main/java/com/medianet/programme/service/CanvaService.java"],
       "outside": true
     },
@@ -389,7 +356,6 @@
       "at": [5, 3],
       "does": "Photo search for the page editor and the assistant.",
       "why": "Real photos with a known licence.",
-      "status": "verified",
       "evidence": ["code:backend/admin-ai-service/src/main/java/com/medianet/adminai/service/ToolExecutor.java"],
       "outside": true
     },
@@ -401,8 +367,7 @@
       "at": [5, 4],
       "tech": ["llm"],
       "does": "Writes the evaluation and the assistant's answers. Any provider with an OpenAI-compatible API, chosen by the admin.",
-      "why": "A good model needs a graphics card the server does not have.",
-      "status": "verified",
+      "why": "It only receives text, so the provider can be changed at any time.",
       "evidence": ["code:backend/admin-ai-service/src/main/java/com/medianet/adminai/client/OpenRouterClient.java"],
       "outside": true
     }
@@ -876,6 +841,6 @@
     { "name": "Push on main", "does": "Starts two workflows side by side.", "evidence": ["code:.github/workflows/ci.yml", "code:.github/workflows/deploy.yml"] },
     { "name": "Checks", "tech": ["github-actions"], "does": "The seven Java services are compiled, the two web applications are checked and built, the Python service is compiled.", "evidence": ["code:.github/workflows/ci.yml"] },
     { "name": "Images", "tech": ["docker", "github-actions"], "does": "One Docker image for each service, built and sent to Docker Hub.", "evidence": ["code:.github/workflows/deploy.yml"] },
-    { "name": "Server", "tech": ["docker"], "does": "The images are fetched one by one. The databases start first, one after the other, then the files, the broker and the registry, and the services last.", "evidence": ["code:.github/workflows/deploy.yml"] }
+    { "name": "Server", "tech": ["docker"], "does": "The images are fetched one by one. The databases start first, one after the other, then the files and the registry, and the services last.", "evidence": ["code:.github/workflows/deploy.yml"] }
   ]
 }

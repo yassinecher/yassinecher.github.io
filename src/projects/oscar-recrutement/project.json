@@ -4,14 +4,14 @@
   "tagline": "A recruitment site where candidates find offers near them, and companies manage theirs.",
   "kind": "Academic and personal project",
   "context": "A job site with three spaces: candidates, companies and administrators.",
-  "period": { "label": "Aug 2024 – Mar 2025", "note": "From the first and the last change in the code of the API." },
+  "period": { "label": "Aug 2024 – Mar 2025" },
   "year": 2025,
   "state": "Finished",
   "categories": ["Full-stack"],
   "featured": false,
   "role": {
     "title": "Full-stack developer",
-    "team": "33 of the 34 changes of the API are mine.",
+    "team": "",
     "mine": ["The API and its database", "The public site, with pages prepared on the server", "The administration"]
   },
   "users": [
@@ -51,9 +51,9 @@
     "docker"
   ],
   "figures": [
-    { "value": "44", "label": "REST endpoints", "source": "counted in the code" },
-    { "value": "3", "label": "separate spaces, in two web applications", "source": "counted in the code" },
-    { "value": "10", "label": "entities", "source": "counted in the code" }
+    { "value": "44", "label": "REST endpoints" },
+    { "value": "3", "label": "separate spaces, in two web applications" },
+    { "value": "10", "label": "entities" }
   ],
   "sources": {
     "api": { "label": "AfkarBackend", "commit": "f3dd5f69afaaf1c9aabedf16c5dafa101cc4ab8b", "visibility": "private" },
@@ -70,19 +70,9 @@
       "visibility": "public"
     }
   },
-  "evidence": {
-    "level": "source",
-    "note": "Read in the source code of the three repositories. The API's repository is private, so its files are named but not linked."
-  },
+  "large": true,
   "links": [
     { "label": "Public site code", "url": "https://github.com/yassinecher/OscarFrontend" },
     { "label": "Administration code", "url": "https://github.com/yassinecher/OscarRecrutement---admin" }
-  ],
-  "lessons": [],
-  "limitations": [
-    "There are no automated tests.",
-    "Offers are not scored for a candidate: a \"related\" offer is one with the same category or the same company.",
-    "The distance is a square around the person, not a circle."
-  ],
-  "improvements": ["Suggest offers from the content of a CV", "Tests of the search and of the rights"]
+  ]
 }
